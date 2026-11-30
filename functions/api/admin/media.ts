@@ -40,5 +40,5 @@ export const onRequest:PagesFunction<Env>=async({request,env})=>{
   if(!object)return json({error:"El archivo no está disponible en R2."},404);
   return new Response(object.body,{headers:{"Content-Type":"audio/mpeg","Content-Length":String(row.size_bytes),"Content-Disposition":'inline; filename="'+String(row.file_name).replace(/["\\r\\n]/g,"")+'"',"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
  }
- return json({error:"Método no permitido."},405,{Allow:"GET, POST"});
+ return new Response(JSON.stringify({error:"Método no permitido."}),{status:405,headers:{"content-type":"application/json; charset=utf-8","allow":"GET, POST","cache-control":"no-store"}});
 };
