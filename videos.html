@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Videoclips, animaciones y creaciones audiovisuales de NEXORA.">
+  <title>NEXORA VIDEOS — Cine, animación y creatividad</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .videos-hero{padding:76px 0 48px;display:grid;grid-template-columns:1fr auto;gap:25px;align-items:end}
+    .videos-hero h1{font:700 clamp(42px,7vw,70px)/1 var(--display);letter-spacing:-3px;margin:16px 0}
+    .videos-hero h1 span{background:linear-gradient(100deg,var(--cyan),#a9a3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .videos-hero p{max-width:590px;color:var(--muted);line-height:1.8;font-size:14px}
+    .videos-count{border:1px solid var(--line);border-radius:10px;padding:17px 22px;background:#101827;color:var(--muted);font-size:10px;letter-spacing:1px}
+    .videos-count strong{display:block;color:var(--cyan);font:700 34px var(--display);letter-spacing:0}
+    .videos-tools{display:flex;gap:12px;margin:20px 0 28px;max-width:720px}
+    .videos-tools input,.videos-tools select{min-width:0;background:#0b1423;border:1px solid var(--line);border-radius:7px;padding:13px 14px;color:var(--text);font:inherit}
+    .videos-tools input{flex:1}
+    .videos-tools select{width:170px}
+    .video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-bottom:90px}
+    .video-card{overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#101827}
+    .video-frame{aspect-ratio:16/9;background:radial-gradient(circle at 50% 45%,#263d59,#101727 70%);position:relative;display:grid;place-items:center}
+    .video-frame video{width:100%;height:100%;object-fit:cover;display:block}
+    .video-placeholder{display:grid;place-items:center;text-align:center;color:#b8c7dc;padding:20px}
+    .video-placeholder b{font:700 42px var(--display);color:var(--cyan);text-shadow:0 0 28px #72e5e855}
+    .video-placeholder span{font-size:9px;letter-spacing:2px;margin-top:9px}
+    .video-info{padding:18px}
+    .video-meta{display:flex;justify-content:space-between;gap:10px;color:var(--cyan);font-size:9px;letter-spacing:1px}
+    .video-info h2{font:600 19px var(--display);margin:13px 0 8px}
+    .video-info p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
+    .empty-state{grid-column:1/-1;text-align:center;padding:65px 20px;border:1px dashed #52647d66;border-radius:12px;background:#0e1726}
+    .empty-state b{font:600 25px var(--display);display:block;margin-bottom:10px}
+    .empty-state p{color:var(--muted);font-size:13px;margin:0}
+    @media(max-width:800px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.videos-hero{grid-template-columns:1fr;padding-top:52px}.videos-count{display:none}.videos-tools{flex-direction:column}.videos-tools select{width:100%}.video-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="NEXORA inicio"><span class="brand-mark">N</span><span>NEXORA<span class="brand-dot">.</span></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="nav" id="mainNav" aria-label="Navegación principal">
+      <a href="index.html#ai">IA</a><a href="index.html#videojuegos">Videojuegos</a><a href="index.html#tech">Tecnología</a><a href="wallpaper.html">Fondos</a><a href="animar.html">Animar</a><a href="videos.html" aria-current="page">Videos</a><a href="acerca.html">Sobre NEXORA</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="videos-hero">
+      <div><div class="eyebrow"><span class="pulse"></span> NEXORA ORIGINALS</div><h1>Historias que<br><span>cobran vida.</span></h1><p>Un espacio para videoclips, cortometrajes, animaciones y proyectos audiovisuales creados en el universo NEXORA.</p></div>
+      <div class="videos-count"><strong id="videoCount">0</strong> VIDEOS PUBLICADOS</div>
+    </section>
+    <div class="videos-tools">
+      <input id="videoSearch" type="search" placeholder="Buscar videos..." aria-label="Buscar videos">
+      <select id="videoCategory" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option><option value="Animación">Animación</option><option value="Videoclip">Videoclip</option><option value="Cortometraje">Cortometraje</option><option value="Otros">Otros</option></select>
+    </div>
+    <section class="video-grid" id="videoGrid" aria-live="polite">
+      <div class="empty-state"><b>El primer estreno está en producción.</b><p>Muy pronto aparecerán aquí los videos de NEXORA, con reproductor integrado.</p></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark">N</span><span>NEXORA<span class="brand-dot">.</span></span></a><span>Historias que cobran vida.</span><div class="footer-links"><a href="index.html">Inicio</a><a href="animar.html">NEXORA ANIMATE</a><a href="contacto.html">Contacto</a></div><span>© <span id="year"></span> NEXORA.</span></div></footer>
+  <script>
+    document.getElementById('year').textContent=new Date().getFullYear();
+    const grid=document.getElementById('videoGrid'),search=document.getElementById('videoSearch'),category=document.getElementById('videoCategory');
+    let videos=[];
+    function render(){
+      const q=search.value.trim().toLocaleLowerCase('es'),cat=category.value;
+      const shown=videos.filter(v=>(!cat||v.category===cat)&&(!q||[v.title,v.description,v.category].join(' ').toLocaleLowerCase('es').includes(q)));
+      document.getElementById('videoCount').textContent=videos.length;
+      if(!shown.length){grid.innerHTML='<div class="empty-state"><b>'+(videos.length?'No encontramos videos.':'El primer estreno está en producción.')+'</b><p>'+(videos.length?'Prueba con otra búsqueda o categoría.':'Muy pronto aparecerán aquí los videos de NEXORA, con reproductor integrado.')+'</p></div>';return}
+      grid.innerHTML=shown.map(v=>'<article class="video-card"><div class="video-frame">'+(v.src?'<video controls preload="metadata" playsinline poster="'+(v.poster||'')+'"><source src="'+v.src+'" type="video/mp4">Tu navegador no puede reproducir este video.</video>':'<div class="video-placeholder"><b>N.</b><span>NEXORA VIDEO</span></div>')+'</div><div class="video-info"><div class="video-meta"><span>'+v.category+'</span><span>'+(v.year||'NEXORA')+'</span></div><h2>'+v.title+'</h2><p>'+v.description+'</p></div></article>').join('');
+    }
+    fetch('videos.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).then(data=>{videos=Array.isArray(data.videos)?data.videos:[];render()}).catch(()=>render());
+    search.addEventListener('input',render);category.addEventListener('change',render);
+    document.getElementById('menuToggle').addEventListener('click',()=>{const nav=document.getElementById('mainNav'),open=nav.classList.toggle('open');document.getElementById('menuToggle').setAttribute('aria-expanded',String(open))});
+  </script>
+</body>
+</html>
