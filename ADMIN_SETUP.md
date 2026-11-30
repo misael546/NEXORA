@@ -64,3 +64,19 @@ No publiques estos valores en archivos HTML/JS ni en el repositorio. Son configu
 - El sitemap estático actual contiene las páginas editoriales iniciales; al publicar nuevos artículos desde el CMS, añade sus URLs al sitemap cuando sea posible.
 - El formulario de contacto y newsletter todavía no guardan envíos.
 - Mantén la base de datos y las Functions en Production. No actives el panel sin las dos aplicaciones Access configuradas.
+
+
+## 5. Almacenamiento privado de audio para NEXORA VIDEOS / ANIMATE
+
+El formulario de audio del panel usa un bucket **Cloudflare R2 privado**. Los MP3 no se guardan en el repositorio ni se sirven públicamente.
+
+1. En Cloudflare Dashboard → **R2 Object Storage**, crea un bucket llamado `nexora-private-media`.
+2. En Workers & Pages → Pages → proyecto `nexora` → Settings → Functions → R2 bucket bindings, añade:
+   - Variable name: `MEDIA`
+   - Bucket: `nexora-private-media`
+3. Confirma que también esté conectado el binding D1 `DB` → `nexora-content`.
+4. En la consola SQL de `nexora-content`, ejecuta el archivo `private-media-schema.sql`.
+5. Vuelve a desplegar Pages.
+6. Abre `https://nexora-ey8.pages.dev/admin/`, inicia sesión y usa **SUBIR MP3**.
+
+La ruta `/api/admin/media` exige el mismo JWT válido de Cloudflare Access y el correo administrador. La descarga/reproducción privada también pasa por esa autenticación. Límite: 50 MB por MP3. No configures un dominio público para el bucket.
