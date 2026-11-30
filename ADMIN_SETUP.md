@@ -74,9 +74,14 @@ La página pública `/videos.html` incluye una biblioteca de audio. Los archivos
 
 1. La rama `media` ya está creada en GitHub.
 2. Crea un **Fine-grained personal access token** de GitHub limitado al repositorio `misael546/NEXORA`, con permiso **Contents: Read and write**.
-3. En Cloudflare Pages → proyecto `nexora` → Settings → Environment variables, agrega para Production el secreto `GITHUB_TOKEN` con ese token. No lo pongas en HTML, JavaScript ni en GitHub.
-4. Opcionalmente define `GITHUB_REPO=misael546/NEXORA` y `GITHUB_MEDIA_BRANCH=media`. Esos valores tienen defaults.
-5. Vuelve a desplegar Pages y abre `https://nexora-ey8.pages.dev/videos.html`.
+3. En Cloudflare Turnstile, registra el dominio `nexora-ey8.pages.dev` y copia la **Site Key** y la **Secret Key**.
+4. En Cloudflare Pages → proyecto `nexora` → Settings → Environment variables, agrega para Production:
+   - `GITHUB_TOKEN`: secreto Fine-grained con permiso Contents: Read and write.
+   - `TURNSTILE_SITE_KEY`: Site Key pública de Turnstile.
+   - `TURNSTILE_SECRET`: Secret Key privada de Turnstile.
+   - `TURNSTILE_HOSTNAME`: `nexora-ey8.pages.dev`.
+5. Opcionalmente define `GITHUB_REPO=misael546/NEXORA` y `GITHUB_MEDIA_BRANCH=media`. Esos valores tienen defaults.
+6. Vuelve a desplegar Pages y abre `https://nexora-ey8.pages.dev/videos.html`.
 
 ### Funcionamiento y límites
 
@@ -84,7 +89,7 @@ La página pública `/videos.html` incluye una biblioteca de audio. Los archivos
 - Los MP3 se suben mediante una Pages Function y la API de GitHub; el token permanece en el servidor.
 - Límite actual: 8 MB por archivo. Solo MP3 con firma de audio reconocible.
 - Los archivos se guardan en `media:audio/` con un identificador único. La página consulta y reproduce los archivos a través de `/api/media`.
-- Como el formulario de subida es público, cualquier visitante puede intentar subir archivos. El límite y el campo honeypot son defensas básicas, no un sistema completo contra abuso. Antes de anunciarlo públicamente a gran escala, añade Turnstile o autenticación ligera y límites por IP.
+- El formulario es público, pero exige una verificación Cloudflare Turnstile validada en el servidor. La API rechaza subidas si falta el secreto, el token no es válido, la acción no coincide o el hostname no es el configurado. Mantén el honeypot como defensa adicional.
 - GitHub no es almacenamiento multimedia/CDN dedicado: evita subir videos grandes o colecciones masivas; revisa el tamaño del repositorio y el uso de ancho de banda.
 
 No hace falta crear un bucket R2 ni una tabla D1 para esta biblioteca.
