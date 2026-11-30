@@ -1,4 +1,4 @@
-interface Env { GITHUB_TOKEN?: string; GITHUB_REPO?: string; GITHUB_MEDIA_BRANCH?: string }
+interface Env { GITHUB_TOKEN?: string; GITHUB_REPO?: string; GITHUB_MEDIA_BRANCH?: string; TURNSTILE_SECRET?: string; TURNSTILE_SITE_KEY?: string; TURNSTILE_HOSTNAME?: string }
 const MAX_BYTES=8*1024*1024;
 const OWNER_REPO=(env:Env)=>env.GITHUB_REPO||"misael546/NEXORA";
 const BRANCH=(env:Env)=>env.GITHUB_MEDIA_BRANCH||"media";
@@ -10,7 +10,9 @@ export const onRequest:PagesFunction<Env>=async({request,env})=>{
  if(!env.GITHUB_TOKEN)return json({error:"El servidor aún no tiene configurado el token de GitHub."},503);
  const repo=OWNER_REPO(env),branch=BRANCH(env),base="https://api.github.com/repos/"+repo;
  if(request.method==="GET"){
-  const file=new URL(request.url).searchParams.get("file");
+  const params=new URL(request.url).searchParams;
+  if(params.get("config")==="1")return json({siteKey:env.TURNSTILE_SITE_KEY||""});
+  const file=params.get("file");
   if(file){
    if(!/^audio\/[a-zA-Z0-9._-]+\.mp3$/.test(file))return json({error:"Archivo no válido."},400);
    const upstream=await fetch(base+"/contents/"+file.split("/").map(encodeURIComponent).join("/")+"?ref="+encodeURIComponent(branch),{headers:{...headers(env),Accept:"application/vnd.github.raw+json"}});
@@ -25,11 +27,20 @@ export const onRequest:PagesFunction<Env>=async({request,env})=>{
   return json({files});
  }
  if(request.method==="POST"){
+  if(!env.TURNSTILE_SECRET)return json({error:"La protección anti-spam aún no está configurada."},503);
   const honeypot=request.headers.get("x-nexora-website")||"";
   if(honeypot)return json({error:"Solicitud rechazada."},400);
   const length=Number(request.headers.get("content-length")||0);
   if(length>MAX_BYTES+1024*1024)return json({error:"El límite por archivo es de 8 MB."},413);
   let form:FormData;try{form=await request.formData()}catch{return json({error:"No se pudo leer el archivo."},400)}
+  const captcha=String(form.get("cf-turnstile-response")||"");
+  if(!captcha)return json({error:"Completa la verificación anti-spam."},403);
+  const verifyBody=new URLSearchParams({secret:env.TURNSTILE_SECRET,response:captcha});
+  const remoteIp=request.headers.get("CF-Connecting-IP");
+  if(remoteIp)verifyBody.set("remoteip",remoteIp);
+  let verified:any;
+  try{const check=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:verifyBody});verified=await check.json()}catch{return json({error:"No se pudo verificar el control anti-spam."},502)}
+  if(!verified?.success||verified.action!=="upload"||(env.TURNSTILE_HOSTNAME&&verified.hostname!==env.TURNSTILE_HOSTNAME))return json({error:"La verificación anti-spam no fue válida. Inténtalo de nuevo."},403);
   const file=form.get("file");
   if(!(file instanceof File)||file.size<4||file.size>MAX_BYTES)return json({error:"Selecciona un MP3 de hasta 8 MB."},413);
   if(!file.name.toLowerCase().endsWith(".mp3"))return json({error:"Solo se aceptan archivos MP3."},415);
