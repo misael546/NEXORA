@@ -17,10 +17,11 @@ export const onRequest:PagesFunction<Env>=async({request,env})=>{
    if(!upstream.ok)return json({error:upstream.status===404?"No se encontró el audio.":"GitHub no pudo entregar el audio."},upstream.status===404?404:502);
    return new Response(upstream.body,{headers:{"content-type":"audio/mpeg","cache-control":"public, max-age=3600","x-content-type-options":"nosniff","content-disposition":"inline"}});
   }
-  const tree=await fetch(base+"/git/trees/"+encodeURIComponent(branch)+"?recursive=1",{headers:headers(env)});
-  if(!tree.ok)return json({error:"No se pudo consultar la biblioteca de GitHub."},502);
-  const data:any=await tree.json();
-  const files=(data.tree||[]).filter((x:any)=>x.type==="blob"&&/^audio\/[a-zA-Z0-9._-]+\.mp3$/.test(x.path)).map((x:any)=>({name:x.path.split("/").pop().replace(/^[0-9a-f-]{36}-/,"").replace(/\.mp3$/,"").replace(/-/g," "),file:x.path,size:x.size,url:"/api/media?file="+encodeURIComponent(x.path)})).sort((a:any,b:any)=>a.name.localeCompare(b.name));
+  const listing=await fetch(base+"/contents/audio?ref="+encodeURIComponent(branch),{headers:headers(env)});
+  if(listing.status===404)return json({files:[]});
+  if(!listing.ok)return json({error:"No se pudo consultar la biblioteca de GitHub."},502);
+  const data:any=await listing.json();
+  const files=(Array.isArray(data)?data:[]).filter((x:any)=>x.type==="file"&&/^[0-9a-f-]{36}-.+\\.mp3$/i.test(x.name)).map((x:any)=>({name:x.name.replace(/^[0-9a-f-]{36}-/,"").replace(/\\.mp3$/i,"").replace(/-/g," "),file:x.path,size:x.size,url:"/api/media?file="+encodeURIComponent(x.path)})).sort((a:any,b:any)=>a.name.localeCompare(b.name));
   return json({files});
  }
  if(request.method==="POST"){
