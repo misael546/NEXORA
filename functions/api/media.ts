@@ -21,11 +21,10 @@ export const onRequest:PagesFunction<Env>=async({request,env})=>{
   if(listing.status===404)return json({files:[]});
   if(!listing.ok)return json({error:"No se pudo consultar la biblioteca de GitHub."},502);
   const data:any=await listing.json();
-  const files=(Array.isArray(data)?data:[]).filter((x:any)=>x.type==="file"&&/^[0-9a-f-]{36}-.+\\.mp3$/i.test(x.name)).map((x:any)=>({name:x.name.replace(/^[0-9a-f-]{36}-/,"").replace(/\\.mp3$/i,"").replace(/-/g," "),file:x.path,size:x.size,url:"/api/media?file="+encodeURIComponent(x.path)})).sort((a:any,b:any)=>a.name.localeCompare(b.name));
+  const files=(Array.isArray(data)?data:[]).filter((x:any)=>x.type==="file"&&/^[0-9a-f-]{36}-.+\.mp3$/i.test(x.name)).map((x:any)=>({name:x.name.replace(/^[0-9a-f-]{36}-/,"").replace(/\.mp3$/i,"").replace(/-/g," "),file:x.path,size:x.size,url:"/api/media?file="+encodeURIComponent(x.path)})).sort((a:any,b:any)=>a.name.localeCompare(b.name));
   return json({files});
  }
  if(request.method==="POST"){
-  const ip=request.headers.get("CF-Connecting-IP")||"unknown";
   const honeypot=request.headers.get("x-nexora-website")||"";
   if(honeypot)return json({error:"Solicitud rechazada."},400);
   const length=Number(request.headers.get("content-length")||0);
