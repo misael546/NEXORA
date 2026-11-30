@@ -4,7 +4,7 @@ import {json} from "../../_lib/http";
 interface Env extends AuthEnv { MEDIA?: R2Bucket }
 
 const MAX_BYTES=50*1024*1024;
-const safeName=(name:string)=>name.replace(/[\\/\\\\\\x00-\\x1f]/g,"_").replace(/[^\\p{L}\\p{N}._ -]/gu,"").slice(0,120)||"audio.mp3";
+const safeName=(name:string)=>name.replace(/[\/\\\x00-\x1f]/g,"_").replace(/[^A-Za-z0-9._ -]/g,"").slice(0,120)||"audio.mp3";
 
 export const onRequest:PagesFunction<Env>=async({request,env})=>{
  const denied=await requireAdmin(request,env);if(denied)return denied;
