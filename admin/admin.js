@@ -47,25 +47,3 @@ formReset();load();
  });
  window.addEventListener("pagehide",()=>{if(audioUrl)URL.revokeObjectURL(audioUrl)});
 })();
-/* NEXORA PRIVATE AUDIO UPLOAD — requires Cloudflare Access + private R2 bucket */
-(()=>{
- const form=$("projectAudioForm"),fileInput=$("projectAudioFile"),button=$("projectAudioUpload"),result=$("projectAudioResult"),player=$("projectAudioPlayer");
- if(!form||!fileInput||!button||!result||!player)return;
- form.addEventListener("submit",async event=>{
-  event.preventDefault();
-  const file=fileInput.files&&fileInput.files[0];
-  if(!file){result.textContent="Selecciona primero un archivo MP3.";return}
-  if(!file.name.toLowerCase().endsWith(".mp3")||file.size>50*1024*1024){result.textContent="Selecciona un MP3 de máximo 50 MB.";return}
-  button.disabled=true;button.textContent="Guardando…";result.textContent="Subiendo el archivo al almacenamiento privado de NEXORA…";
-  player.hidden=true;player.removeAttribute("src");player.load();
-  try{
-   const body=new FormData();body.append("file",file,file.name);
-   const response=await fetch("/api/admin/media",{method:"POST",body});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||("Error "+response.status));
-   result.textContent="Guardado: "+data.name+" · "+(data.size/1024/1024).toFixed(2)+" MB. Archivo privado, no publicado.";
-   player.src="/api/admin/media?id="+encodeURIComponent(data.id);player.hidden=false;player.load();
-  }catch(error){result.textContent=error.message}
-  finally{button.disabled=false;button.textContent="Guardar MP3 privado"}
- });
-})();
