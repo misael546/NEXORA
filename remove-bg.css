@@ -13,7 +13,7 @@
 .rb-toolbar strong,.rb-refine-heading strong{display:block;font:600 16px var(--display)}
 .rb-toolbar small,.rb-refine-heading small{display:block;color:var(--rb-muted);font-size:11px;margin-top:5px}
 .rb-quiet{background:transparent;border:1px solid var(--rb-line);color:#aab8cc;padding:9px 12px;border-radius:8px}
-.rb-quiet:disabled{opacity:.35}
+.rb-quiet:disabled{opacity:.8;color:#c9d6ea;border-color:rgba(160,180,220,.45)}
 .rb-upload{min-height:265px;border:1px dashed #6f8bb7;border-radius:12px;background:#101e31;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:11px;padding:25px;cursor:pointer;transition:.2s}
 .rb-upload.dragover{border-color:#72e5e8;background:#173047}
 .rb-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -33,7 +33,7 @@
 .rb-actions button{flex:1;min-height:48px;border:0;border-radius:9px;font:700 13px var(--font);cursor:pointer}
 .rb-primary{background:linear-gradient(105deg,#72e5e8,#a5b5ff);color:#09111e}
 .rb-secondary{background:#1a2b43;color:#e8f0ff;border:1px solid #526b91!important}
-.rb-actions button:disabled{opacity:.38;cursor:not-allowed}
+.rb-actions button:disabled{opacity:.7;cursor:not-allowed}
 .rb-progress{margin-top:18px;padding:15px;border:1px solid var(--rb-line);border-radius:9px;background:#0c1524}
 .rb-progress-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#cbd7e8;margin-bottom:10px}
 .rb-progress-top b{color:#72e5e8}.rb-progress-track{height:7px;border-radius:20px;background:#29364a;overflow:hidden}
@@ -47,7 +47,7 @@
 .rb-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
 .rb-tool{border:1px solid var(--rb-line);border-radius:8px;background:#172338;color:#bfcce0;padding:10px 12px;font-size:11px;cursor:pointer}
 .rb-tool.active{border-color:#72e5e8;color:#72e5e8;background:#17313d}
-.rb-tool:disabled{opacity:.35;cursor:not-allowed}
+.rb-tool:disabled{opacity:.7;cursor:not-allowed}
 .rb-brush-size{display:flex;align-items:center;gap:8px;color:#aab8cc;font-size:10px;margin-left:auto}
 .rb-brush-size input{width:100px;accent-color:#72e5e8}.rb-brush-size output{min-width:42px}
 .rb-bg-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;color:#aab8cc;font-size:11px}
