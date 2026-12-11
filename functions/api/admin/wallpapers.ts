@@ -22,9 +22,16 @@ export const onRequest:PagesFunction<Env>=async({request,env})=>{
   try{body=await request.json();}catch{return json({error:"JSON inválido"},400);}
   const ids=[...new Set((Array.isArray(body.ids)?body.ids:[]).map((x:any)=>String(x||"").trim()).filter((x:string)=>/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(x)))];
   if(!ids.length||ids.length>250)return json({error:"Lista de IDs no válida (1–250)."},400);
-  const placeholders=ids.map(() => "?").join(",");
-  const result:any=await env.DB.prepare("DELETE FROM wallpapers WHERE id IN ("+placeholders+")").bind(...ids).run();
-  return json({deleted:Number(result.meta?.changes||0),requested:ids.length});
+  // D1 admite como máximo 100 parámetros por consulta, así que los lotes
+  // de hasta 250 IDs se parten en sub-lotes de 50.
+  let deleted=0;
+  for(let i=0;i<ids.length;i+=50){
+   const chunk=ids.slice(i,i+50);
+   const placeholders=chunk.map(() => "?").join(",");
+   const result:any=await env.DB.prepare("DELETE FROM wallpapers WHERE id IN ("+placeholders+")").bind(...chunk).run();
+   deleted+=Number(result.meta?.changes||0);
+  }
+  return json({deleted,requested:ids.length});
  }
 
  if(request.method!=="POST")return json({error:"Método no permitido"},405);
