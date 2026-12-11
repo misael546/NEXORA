@@ -45,6 +45,10 @@ try{cursors=JSON.parse(readFileSync(statePath,"utf8"));}catch{cursors={};}
 const pagesPerTopic=Math.max(1,Math.min(12,Number(process.env.WALLPAPER_PAGES_PER_TOPIC||4)));
 const pageSize=50;
 const clean=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim().slice(0,500);
+// Escaneos de libros e informes de Internet Archive: no son fondos de pantalla.
+// Auditoría 2026-12-11: 3,529 de 17,575 fondos publicados eran escaneos IA.
+const bookScanMarkers=["(ia ","gov.gpo","microform","cihm","ia gov"];
+const isBookScan=title=>{const t=String(title||"").toLowerCase();return bookScanMarkers.some(m=>t.includes(m));};
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let lastRequestAt=0;
 const seen=new Set();
@@ -98,7 +102,7 @@ function saveState(){
 
 for(const topic of topics){
  let offset=Math.max(0,Number(cursors[topic.key]||0));
- let accepted=0,scanned=0;
+ let accepted=0,scanned=0,skipped=0;
  const topicBatch=[];
  for(let pageNo=0;pageNo<pagesPerTopic;pageNo++){
   const params=new URLSearchParams({
@@ -123,6 +127,7 @@ for(const topic of topics){
    if(seen.has(id))continue;
    seen.add(id);
    const title=clean(page.title).replace(/^File:/,"").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,180);
+   if(isBookScan(title)){skipped++;continue;}
    const source=String(info.descriptionurl||"");
    if(!source.startsWith("https://commons.wikimedia.org/"))continue;
    topicBatch.push({
@@ -146,7 +151,7 @@ for(const topic of topics){
  }
  cursors[topic.key]=offset;
  saveState();
- console.log("Wikimedia:",topic.key,"—",scanned,"archivos examinados;",accepted,"fondos aptos;",topicBatch.length,"enviados; offset siguiente:",offset);
+ console.log("Wikimedia:",topic.key,"—",scanned,"archivos examinados;",accepted,"fondos aptos;",skipped,"escaneos de libro descartados;",topicBatch.length,"enviados; offset siguiente:",offset);
 }
 
 
@@ -176,7 +181,7 @@ const acceptedLicenses=new Set(["cc0","pdm","by","by-sa"]);
 for(const [key,query,category] of openverseTopics){
  const stateKey="openverse:"+key;
  let page=Math.max(1,Number(cursors[stateKey]||1));
- let accepted=0,scanned=0;
+ let accepted=0,scanned=0,skipped=0;
  const topicBatch=[];
  for(let pageNo=0;pageNo<openversePages;pageNo++){
   const params=new URLSearchParams({
@@ -200,6 +205,7 @@ for(const [key,query,category] of openverseTopics){
    if(seen.has(id))continue;
    seen.add(id);
    const title=clean(item.title||"Wallpaper Openverse").slice(0,180);
+   if(isBookScan(title)){skipped++;continue;}
    const tags=Array.isArray(item.tags)?item.tags.map(tag=>tag?.name).filter(Boolean).join(", "):"";
    const provider=clean(item.provider||item.source||"Openverse").slice(0,70);
    topicBatch.push({
@@ -224,7 +230,7 @@ for(const [key,query,category] of openverseTopics){
  }
  cursors[stateKey]=page;
  saveState();
- console.log("Openverse:",key,"—",scanned,"resultados;",accepted,"fondos aptos;",topicBatch.length,"enviados; página siguiente:",page);
+ console.log("Openverse:",key,"—",scanned,"resultados;",accepted,"fondos aptos;",skipped,"escaneos de libro descartados;",topicBatch.length,"enviados; página siguiente:",page);
 }
 
 console.log("Wikimedia:",totalScanned,"archivos examinados;",totalCandidates,"candidatos;",totalInserted,"nuevos registros.");
