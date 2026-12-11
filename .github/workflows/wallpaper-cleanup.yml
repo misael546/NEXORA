@@ -1,0 +1,68 @@
+name: NEXORA Wallpaper cleanup
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "IDs de wallpapers a ocultar, separados por comas (máx. 5000 por corrida)"
+        required: true
+        type: string
+      reason:
+        description: "Motivo de la limpieza"
+        required: false
+        default: "curaduria: no es fondo / fuera de tema / duplicado / roto"
+        type: string
+permissions:
+  contents: read
+jobs:
+  hide-wallpapers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Hide wallpapers by ID
+        env:
+          WALLPAPER_INGEST_URL: ${{ secrets.WALLPAPER_INGEST_URL }}
+          WALLPAPER_INGEST_TOKEN: ${{ secrets.WALLPAPER_INGEST_TOKEN }}
+          WALLPAPER_ACCESS_CLIENT_ID: ${{ secrets.WALLPAPER_ACCESS_CLIENT_ID }}
+          WALLPAPER_ACCESS_CLIENT_SECRET: ${{ secrets.WALLPAPER_ACCESS_CLIENT_SECRET }}
+          IDS: ${{ inputs.ids }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, sys, urllib.request
+          url = os.environ["WALLPAPER_INGEST_URL"]
+          token = os.environ["WALLPAPER_INGEST_TOKEN"]
+          ids = [x.strip() for x in os.environ.get("IDS", "").split(",") if x.strip()]
+          ids = sorted(set(ids))
+          print(f"Motivo: {os.environ.get('REASON', '')}")
+          print(f"IDs a ocultar: {len(ids)}")
+          if not ids:
+              print("Sin IDs, nada que hacer.")
+              sys.exit(0)
+          headers = {
+              "Authorization": "Bearer " + token,
+              "Content-Type": "application/json",
+          }
+          cid = os.environ.get("WALLPAPER_ACCESS_CLIENT_ID", "")
+          csec = os.environ.get("WALLPAPER_ACCESS_CLIENT_SECRET", "")
+          if cid and csec:
+              headers["CF-Access-Client-Id"] = cid
+              headers["CF-Access-Client-Secret"] = csec
+          total_hidden = 0
+          for i in range(0, len(ids), 200):
+              chunk = ids[i:i + 200]
+              req = urllib.request.Request(
+                  url,
+                  data=json.dumps({"ids": chunk}).encode(),
+                  headers=headers,
+                  method="DELETE",
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as res:
+                      result = json.loads(res.read().decode())
+              except urllib.error.HTTPError as e:
+                  print(f"Error HTTP {e.code} en lote {i // 200 + 1}: {e.read().decode()[:300]}")
+                  sys.exit(1)
+              print(f"Lote {i // 200 + 1}: {result}")
+              total_hidden += int(result.get("hidden", 0))
+          print(f"Total ocultos: {total_hidden} de {len(ids)} solicitados.")
+          PYEOF
