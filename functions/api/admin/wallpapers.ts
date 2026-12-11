@@ -14,17 +14,17 @@ export const onRequest:PagesFunction<Env>=async({request,env})=>{
  if(!expected||auth!=="Bearer "+expected)return json({error:"No autorizado"},401);
  if(!env.DB)return json({error:"La base D1 no está conectada."},503);
 
- // Ocultar fondos (curaduría): los marca como 'hidden' para que ya no aparezcan
- // en la galería. No borra el registro, así que se puede revertir poniendo
- // status='published'. Máximo 250 IDs por llamada.
+ // Eliminar fondos (curaduría): borra el registro de la base de datos.
+ // Es permanente y no se puede revertir desde la galería.
+ // Máximo 250 IDs por llamada.
  if(request.method==="DELETE"){
   let body:any;
   try{body=await request.json();}catch{return json({error:"JSON inválido"},400);}
   const ids=[...new Set((Array.isArray(body.ids)?body.ids:[]).map((x:any)=>String(x||"").trim()).filter((x:string)=>/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(x)))];
   if(!ids.length||ids.length>250)return json({error:"Lista de IDs no válida (1–250)."},400);
   const placeholders=ids.map(() => "?").join(",");
-  const result:any=await env.DB.prepare("UPDATE wallpapers SET status='hidden' WHERE id IN ("+placeholders+")").bind(...ids).run();
-  return json({hidden:Number(result.meta?.changes||0),requested:ids.length});
+  const result:any=await env.DB.prepare("DELETE FROM wallpapers WHERE id IN ("+placeholders+")").bind(...ids).run();
+  return json({deleted:Number(result.meta?.changes||0),requested:ids.length});
  }
 
  if(request.method!=="POST")return json({error:"Método no permitido"},405);
