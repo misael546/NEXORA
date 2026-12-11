@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Hide wallpapers by ID
+      - name: Delete wallpapers by ID
         env:
           WALLPAPER_INGEST_URL: ${{ secrets.WALLPAPER_INGEST_URL }}
           WALLPAPER_INGEST_TOKEN: ${{ secrets.WALLPAPER_INGEST_TOKEN }}
@@ -41,6 +41,7 @@ jobs:
           headers = {
               "Authorization": "Bearer " + token,
               "Content-Type": "application/json",
+                          "User-Agent": "NEXORA-WallpaperBot/2.1 (contact: https://nexora-ey8.pages.dev/)",
           }
           cid = os.environ.get("WALLPAPER_ACCESS_CLIENT_ID", "")
           csec = os.environ.get("WALLPAPER_ACCESS_CLIENT_SECRET", "")
@@ -63,6 +64,5 @@ jobs:
                   print(f"Error HTTP {e.code} en lote {i // 200 + 1}: {e.read().decode()[:300]}")
                   sys.exit(1)
               print(f"Lote {i // 200 + 1}: {result}")
-              total_hidden += int(result.get("hidden", 0))
-          print(f"Total ocultos: {total_hidden} de {len(ids)} solicitados.")
-          PYEOF
+              total_hidden += int(result.get("deleted", 0))
+              print(f"Total eliminados: {total_hidden} de {len(ids)} solicitados.")
