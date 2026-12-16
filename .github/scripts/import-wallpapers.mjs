@@ -53,6 +53,7 @@ const isBookScan=title=>{const t=String(title||"").toLowerCase();return bookScan
 const junkMarkers=["graph paper","logo","diagram","polygon","teardown","oscilloscope","screenshot","copyright office","board book","circuit board","dj mixer","multimeter","action figure","ground plans","containing designs","printed circuit","pet perfection","infringes","dry marker","whiteboard","document","invoice","receipt","certificate","map of","chart","table of"];
 const isJunk=title=>{const t=String(title||"").toLowerCase();return junkMarkers.some(m=>t.includes(m));};
 const seenTitles=new Set();
+const badTitle=title=>{const t=String(title||"").trim();return t.length<4||/^[\d\s\-\/\.]+$/.test(t);};
 const isDupTitle=title=>{const t=String(title||"").trim().toLowerCase();if(seenTitles.has(t))return true;seenTitles.add(t);return false;};
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let lastRequestAt=0;
@@ -125,14 +126,14 @@ for(const topic of topics){
    if(!info?.url||!info?.thumburl||!String(info.url).startsWith("https://upload.wikimedia.org/"))continue;
    const width=Number(info.width||0),height=Number(info.height||0);
    const minSide=Math.min(width,height),maxSide=Math.max(width,height),ratio=width/height;
-   if(minSide<700||maxSide<1000||ratio<0.42||ratio>2.45)continue;
+   if(minSide<900||maxSide<1600||ratio<0.45||ratio>2.2)continue;
    const license=clean(meta.LicenseShortName?.value||meta.License?.value||"");
    if(!license)continue;
    const id="commons-"+page.pageid;
    if(seen.has(id))continue;
    seen.add(id);
    const title=clean(page.title).replace(/^File:/,"").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,180);
-   if(isBookScan(title)||isJunk(title)||isDupTitle(title)){skipped++;continue;}
+   if(isBookScan(title)||isJunk(title)||badTitle(title)||isDupTitle(title)){skipped++;continue;}
    const source=String(info.descriptionurl||"");
    if(!source.startsWith("https://commons.wikimedia.org/"))continue;
    topicBatch.push({
@@ -203,14 +204,14 @@ for(const [key,query,category] of openverseTopics){
    const minSide=Math.min(width,height),maxSide=Math.max(width,height),ratio=width/height;
    if(!item.id||!item.url||!item.thumbnail||!item.foreign_landing_url)continue;
    if(!String(item.url).startsWith("https://")||!String(item.thumbnail).startsWith("https://")||!String(item.foreign_landing_url).startsWith("https://"))continue;
-   if(minSide<700||maxSide<1000||ratio<0.42||ratio>2.45)continue;
+   if(minSide<900||maxSide<1600||ratio<0.45||ratio>2.2)continue;
    const license=String(item.license||"").toLowerCase();
    if(!acceptedLicenses.has(license))continue;
    const id="openverse-"+item.id;
    if(seen.has(id))continue;
    seen.add(id);
    const title=clean(item.title||"Wallpaper Openverse").slice(0,180);
-   if(isBookScan(title)||isJunk(title)||isDupTitle(title)){skipped++;continue;}
+   if(isBookScan(title)||isJunk(title)||badTitle(title)||isDupTitle(title)){skipped++;continue;}
    const tags=Array.isArray(item.tags)?item.tags.map(tag=>tag?.name).filter(Boolean).join(", "):"";
    const provider=clean(item.provider||item.source||"Openverse").slice(0,70);
    topicBatch.push({
