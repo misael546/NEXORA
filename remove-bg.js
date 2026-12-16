@@ -245,4 +245,49 @@
     else if(key==="y"){event.preventDefault();$("rb-redo").click()}
   });
   setBackground("transparent");
+})();// NEXORA Fotoeditor: filtros, giro y volteo aplicados a la vista previa y a la descarga.
+(() => {
+  const canvas=document.getElementById('rb-canvas');
+  const dl=document.getElementById('rb-download');
+  let rot=0, flip=1, preset='';
+  const vals=()=>({b:document.getElementById('fe-bright')?.value||100,c:document.getElementById('fe-contrast')?.value||100,s:document.getElementById('fe-sat')?.value||100});
+  function filterStr(){const v=vals();return `brightness(${v.b}%) contrast(${v.c}%) saturate(${v.s}%) ${preset}`;}
+  function apply(){
+    canvas.style.filter=filterStr();
+    canvas.style.transform=`rotate(${rot}deg) scaleX(${flip})`;
+    for(const [id,out] of [['fe-bright','fe-bright-v'],['fe-contrast','fe-contrast-v'],['fe-sat','fe-sat-v']]){
+      const el=document.getElementById(id),o=document.getElementById(out);
+      if(el&&o)o.textContent=el.value+'%';
+    }
+  }
+  ['fe-bright','fe-contrast','fe-sat'].forEach(id=>document.getElementById(id)?.addEventListener('input',apply));
+  document.querySelectorAll('[data-fe]').forEach(btn=>btn.addEventListener('click',()=>{
+    preset={normal:'',bn:'grayscale(100%)',sepia:'sepia(80%)',vivo:'saturate(160%) contrast(110%)'}[btn.dataset.fe]||'';apply();
+  }));
+  document.getElementById('fe-rotate')?.addEventListener('click',()=>{rot=(rot+90)%360;apply();});
+  document.getElementById('fe-flip')?.addEventListener('click',()=>{flip*=-1;apply();});
+  document.getElementById('fe-reset')?.addEventListener('click',()=>{
+    rot=0;flip=1;preset='';
+    for(const id of ['fe-bright','fe-contrast','fe-sat']){const el=document.getElementById(id);if(el)el.value=100;}
+    apply();
+  });
+  dl?.addEventListener('click',e=>{
+    if(rot===0&&flip===1&&filterStr()==='brightness(100%) contrast(100%) saturate(100%) ')return;
+    e.stopImmediatePropagation();e.preventDefault();
+    const swap=rot%180!==0;
+    const out=document.createElement('canvas');
+    out.width=swap?canvas.height:canvas.width;
+    out.height=swap?canvas.width:canvas.height;
+    const ctx=out.getContext('2d');
+    ctx.filter=filterStr();
+    ctx.translate(out.width/2,out.height/2);
+    ctx.rotate(rot*Math.PI/180);ctx.scale(flip,1);
+    ctx.drawImage(canvas,-canvas.width/2,-canvas.height/2);
+    out.toBlob(blob=>{
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='nexora-fotoeditor.png';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+    },'image/png');
+  },true);
 })();

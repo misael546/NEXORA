@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="remove-bg.css">
-  <title>NEXORA REMOVE BG — Elimina fondos gratis</title>
+  <title>NEXORA Fotoeditor — Quita fondos y edita fotos</title>
 </head>
 <body>
 <header class="site-header">
@@ -25,7 +25,7 @@
 <main class="rb-app">
   <section class="rb-hero">
     <div class="rb-eyebrow"><span></span> HERRAMIENTA GRATUITA DE NEXORA</div>
-    <h1>NEXORA <span>REMOVE BG</span></h1>
+    <h1>NEXORA <span>Fotoeditor</span></h1>
     <p>Elimina fondos, perfecciona tus recortes y descarga imágenes PNG con transparencia real. Todo el procesamiento de tu imagen ocurre en tu dispositivo.</p>
     <div class="rb-pills"><span>✦ IA en tu navegador</span><span>PNG transparente</span><span>Sin cuenta</span></div>
   </section>
@@ -58,7 +58,7 @@
       </div>
 
       <div class="rb-actions">
-        <button class="rb-primary" id="rb-remove" type="button">✦ Quitar fondo con IA</button>
+        <button class="rb-primary" id="rb-remove" type="button">✦ Fotoeditor con IA</button>
         <button class="rb-secondary" id="rb-download" type="button" disabled>Descargar PNG</button>
       </div>
       <div class="rb-progress" id="rb-progress" hidden>
@@ -66,7 +66,7 @@
         <div class="rb-progress-track"><span id="rb-progress-bar"></span></div>
         <small>La primera ejecución descarga el modelo de IA. Puede tardar un poco según tu conexión.</small>
       </div>
-      <p class="rb-status" id="rb-status" role="status" aria-live="polite">Carga una imagen y pulsa «Quitar fondo con IA».</p>
+      <p class="rb-status" id="rb-status" role="status" aria-live="polite">Carga una imagen y pulsa «Fotoeditor con IA».</p>
 
       <section class="rb-refine" id="rb-refine" hidden>
         <div class="rb-refine-heading"><div><strong>Perfeccionar recorte</strong><small>Corrige a mano los bordes que la IA no haya detectado bien.</small></div><span class="rb-ready">EDITABLE</span></div>
@@ -82,6 +82,22 @@
           <label>Suavizado <output id="rb-feather-value">0 px</output><input id="rb-feather" type="range" min="0" max="8" value="0"></label>
           <label>Expandir / contraer borde <output id="rb-edge-value">0</output><input id="rb-edge" type="range" min="-30" max="30" value="0"></label>
           <button type="button" class="rb-tool" id="rb-edge-reset">Restablecer bordes</button>
+        </div>
+        
+        <div class="rb-edge-panel" id="rb-fotoeditor">
+          <div class="rb-edge-title"><strong>NEXORA Fotoeditor</strong><small>Ajusta tu foto antes de descargar.</small></div>
+          <label>Brillo <output id="fe-bright-v">100%</output><input id="fe-bright" type="range" min="40" max="180" value="100"></label>
+          <label>Contraste <output id="fe-contrast-v">100%</output><input id="fe-contrast" type="range" min="40" max="180" value="100"></label>
+          <label>Saturación <output id="fe-sat-v">100%</output><input id="fe-sat" type="range" min="0" max="220" value="100"></label>
+          <div class="rb-tools">
+            <button type="button" class="rb-tool" data-fe="normal">Normal</button>
+            <button type="button" class="rb-tool" data-fe="bn">Blanco y negro</button>
+            <button type="button" class="rb-tool" data-fe="sepia">Sepia</button>
+            <button type="button" class="rb-tool" data-fe="vivo">Vivo</button>
+            <button type="button" class="rb-tool" id="fe-rotate">↻ Girar</button>
+            <button type="button" class="rb-tool" id="fe-flip">⇋ Voltear</button>
+            <button type="button" class="rb-tool" id="fe-reset">Restablecer edición</button>
+          </div>
         </div>
         <div class="rb-bg-controls">
           <span>Fondo de vista previa</span>
