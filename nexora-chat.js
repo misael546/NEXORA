@@ -45,14 +45,17 @@ function saveMem(m){try{
  localStorage.setItem(MEM_KEY,JSON.stringify({cats:Object.fromEntries(cats),visits:m.visits,name:m.name||''}));
 }catch(e){}}
 let mem=loadMem();mem.visits=(mem.visits||0)+1;saveMem(mem);
-function learnCat(q){const k=q.toLowerCase().trim().slice(0,30);if(!k)return;mem.cats[k]=(mem.cats[k]||0)+1;saveMem(mem);}
+function learnCat(q){const k=q.toLowerCase().trim().slice(0,30);if(!k)return;mem.cats[k]=(mem.cats[k]||0)+1;saveMem(mem);
+ fetch('/api/bot-memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({topic:k})}).catch(()=>{});}
+let popular=[];
+fetch('/api/bot-memory').then(r=>r.json()).then(d=>{popular=(d.popular||[]).map(x=>x.topic);}).catch(()=>{});
 function favCat(){const e=Object.entries(mem.cats).sort((a,b)=>b[1]-a[1]);return e.length?e[0][0]:null;}
 
 let greeted=false;
 btn.onclick=()=>{box.style.display=box.style.display==='flex'?'none':'flex';
  if(!greeted){greeted=true;const fav=favCat();
   add(mem.visits>1&&fav?('¡Hola de nuevo! La vez pasada te gustaron los fondos de '+fav+'. ¿Te busco más de esos o quieres otra cosa?')
-   :'¡Hola! Soy el asistente de NEXORA. Puedo buscarte fondos, recomendarte artículos y ayudarte a moverte por la página. Prueba: "busca fondos de espacio" o "¿qué es NEXORA?"');}};
+   :('¡Hola! Soy el asistente de NEXORA. Puedo buscarte fondos, recomendarte artículos y platicar contigo.'+(popular.length?' Lo que más busca la gente aquí es: '+popular.slice(0,3).join(', ')+'.':'')+' Prueba: "busca fondos de espacio"'));}};
 const ARTICLES=[
  ['GTA VI: récords y ventas','/articulo-gta-vi'],
  ['NVIDIA y la SEC','/articulo-nvidia-sec'],
@@ -99,6 +102,12 @@ function answer(raw){
   mem={cats:{},visits:0};saveMem(mem);add('Listo, olvidé todo lo que había aprendido de ti.');return;}
  const nameMatch=t.match(/me llamo ([a-záéíóúñ]+)/);
  if(nameMatch){mem.name=nameMatch[1];saveMem(mem);add('¡Mucho gusto, '+mem.name+'! Lo recordaré.');return;}
+ if(/cómo estás|como estas|qué onda|que onda/.test(t)){add('¡Muy bien! Aquí aprendiendo de cada persona que entra. ¿Y tú, cómo estás?');return;}
+ if(/quién eres|quien eres|tu nombre|cómo te llamas|como te llamas/.test(t)){add('Soy el asistente de NEXORA, el robotito de la burbuja. Aprendo los gustos de cada visitante para ayudar mejor.');return;}
+ if(/chiste/.test(t)){add('¿Por qué el fondo de pantalla nunca se aburre? Porque siempre tiene algo nuevo que mostrar. 😄');return;}
+ if(/popular|qué busca la gente|que busca la gente|tendencia/.test(t)){
+  add(popular.length?('Lo que más han buscado los visitantes es: '+popular.join(', ')+'. ¿Te busco alguno?')
+   :'Todavía estoy aprendiendo qué busca la gente. Sé de los primeros: pide fondos de algo.');return;}
  if(/gracias/.test(t)){add('¡De nada! Aquí estoy si necesitas otra cosa.');return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
