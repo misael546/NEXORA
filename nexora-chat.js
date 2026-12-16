@@ -110,6 +110,8 @@ async function searchWallpapers(q){learnCat(q);
 }
 function answer(raw){
  const t=raw.toLowerCase();
+ if(/(cambiar|poner|establecer|aplicar|usar).*(fondo|wallpaper)|fondo de pantalla/.test(t)){
+  add('Primero descarga el fondo que te guste. Luego:\n• Android: abre la imagen en Galería → ⋮ → "Establecer como fondo".\n• iPhone: Fotos → Compartir → "Usar como fondo de pantalla".\n• Windows: clic derecho en la imagen → "Establecer como fondo de escritorio".\n¿Quieres que te busque uno? Escríbeme "fondos de" y el tema.');return;}
  const fondo=t.match(/(?:fondo|fondos|wallpaper|imagen|imágenes|imagenes)(?:\s+de|\s+sobre)?\s+(.+)/);
  if(fondo){searchWallpapers(fondo[1].replace(/[?.!]/g,'').trim());return;}
  if(/hola|buenas|qué tal|que tal/.test(t)){add('¡Hola! ¿Buscas fondos, un artículo o ayuda con algo de la página?');return;}
