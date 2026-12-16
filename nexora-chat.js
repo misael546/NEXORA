@@ -98,8 +98,6 @@ function answer(raw){
   const fav=favCat();
   add(fav?('Solo guardo lo clave: te gustan los fondos de '+fav+' y has entrado '+mem.visits+' veces. Nada pesado, y queda en tu navegador.')
    :'Todavía no aprendo tus gustos. Busca fondos y voy recordando tus categorías favoritas.');return;}
- if(/olvida|borra tu memoria|borrar memoria/.test(t)){
-  mem={cats:{},visits:0};saveMem(mem);add('Listo, olvidé todo lo que había aprendido de ti.');return;}
  const nameMatch=t.match(/me llamo ([a-záéíóúñ]+)/);
  if(nameMatch){mem.name=nameMatch[1];saveMem(mem);add('¡Mucho gusto, '+mem.name+'! Lo recordaré.');return;}
  if(/cómo estás|como estas|qué onda|que onda/.test(t)){add('¡Muy bien! Aquí aprendiendo de cada persona que entra. ¿Y tú, cómo estás?');return;}
