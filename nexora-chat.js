@@ -93,7 +93,6 @@ const ARTICLES=[
  ['GTA VI: récords y ventas','/articulo-gta-vi'],
  ['NVIDIA y la SEC','/articulo-nvidia-sec'],
  ['Anthropic y su salida a bolsa','/articulo-anthropic-ipo'],
- ['Inteligencia artificial explicada','/articulo-ia'],
  ['Gaming en Android','/articulo-android-gaming'],
  ['Mantenimiento de PC','/articulo-pc']];
 async function searchWallpapers(q){learnCat(q);
@@ -145,7 +144,7 @@ function answer(raw){
  if(/quién hizo|quien hizo|creador|dueño|dueno/.test(t)){add('NEXORA lo creó Yonis, también conocido por su música como adixto.');return;}
  if(/adixto|música|musica|canción|cancion|rap|beat/.test(t)){add('adixto es el proyecto musical del creador de NEXORA. En su página de Facebook sube rolas y retos de rap cada día.');return;}
  if(/juego|videojuego|gaming/.test(t)){add('De videojuegos tenemos el artículo de <a href="/articulo-gta-vi">GTA VI</a> y el de <a href="/articulo-android-gaming">gaming en Android</a>. También puedes pedirme fondos de gaming.','bot',true);return;}
- if(/inteligencia artificial|\bia\b|chatgpt|robot/.test(t)){add('La IA es uno de los temas de NEXORA. Lee <a href="/articulo-ia">Inteligencia artificial explicada</a> o pregúntame por fondos de tecnología.','bot',true);return;}
+ if(/inteligencia artificial|\bia\b|chatgpt|robot/.test(t)){add('De tecnología te puedo buscar fondos o mostrarte los artículos de la página.');return;}
  if(/adiós|adios|bye|hasta luego|nos vemos/.test(t)){add('¡Hasta luego! Aquí sigo en la burbuja cuando vuelvas.');return;}
  if(/eres real|eres humano|eres una ia|eres robot/.test(t)){add('Soy un bot de NEXORA, no una persona. Aprendo de cada visitante para ayudar mejor.');return;}
  if(/te quiero|me gustas|eres genial|buen bot/.test(t)){add('¡Gracias! Tú también me caes bien. ¿Te busco unos fondos?');return;}
