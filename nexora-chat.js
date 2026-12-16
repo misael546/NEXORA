@@ -1,0 +1,93 @@
+// NEXORA asistente: burbuja de chat que ayuda a navegar, buscar fondos y responde preguntas del sitio.
+(function(){
+const css=`
+#nx-chat-btn{position:fixed;right:18px;bottom:18px;width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;z-index:9999;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font-size:26px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#nx-chat-box{position:fixed;right:18px;bottom:90px;width:min(360px,92vw);height:min(520px,75vh);z-index:9999;display:none;flex-direction:column;background:#0b1220;color:#e5edff;border:1px solid #1e3a5f;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5);font-family:system-ui,sans-serif}
+#nx-chat-head{padding:14px 16px;background:linear-gradient(135deg,#1d4ed8,#0891b2);font-weight:700}
+#nx-chat-head small{display:block;font-weight:400;opacity:.85}
+#nx-chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.nx-msg{max-width:85%;padding:10px 12px;border-radius:14px;line-height:1.45;font-size:14px;white-space:pre-wrap}
+.nx-bot{background:#16233c;align-self:flex-start}
+.nx-user{background:#2563eb;color:#fff;align-self:flex-end}
+.nx-msg a{color:#7dd3fc}
+.nx-msg img{width:100%;border-radius:10px;margin-top:6px}
+#nx-chat-quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+#nx-chat-quick button{background:#16233c;color:#bfdbfe;border:1px solid #1e3a5f;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px}
+#nx-chat-form{display:flex;border-top:1px solid #1e3a5f}
+#nx-chat-input{flex:1;background:#0b1220;color:#fff;border:none;padding:14px;outline:none}
+#nx-chat-send{background:#2563eb;color:#fff;border:none;padding:0 18px;cursor:pointer;font-weight:700}`;
+const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
+const btn=document.createElement('button');btn.id='nx-chat-btn';btn.textContent='💬';btn.title='Asistente NEXORA';
+const box=document.createElement('div');box.id='nx-chat-box';
+box.innerHTML=`<div id="nx-chat-head">Asistente NEXORA<small>Pregúntame por fondos, artículos o ayuda</small></div>
+<div id="nx-chat-msgs"></div>
+<div id="nx-chat-quick">
+<button data-q="Busca fondos de anime">Fondos anime</button>
+<button data-q="Busca fondos de naturaleza">Fondos naturaleza</button>
+<button data-q="¿Qué artículos hay?">Artículos</button>
+<button data-q="¿Cómo animo mis fotogramas?">Animar</button>
+<button data-q="Ayuda">Ayuda</button></div>
+<form id="nx-chat-form"><input id="nx-chat-input" placeholder="Escribe tu pregunta..." autocomplete="off"><button id="nx-chat-send">Enviar</button></form>`;
+document.body.appendChild(btn);document.body.appendChild(box);
+const msgs=box.querySelector('#nx-chat-msgs');
+function add(text,who='bot',html=false){
+ const d=document.createElement('div');d.className='nx-msg nx-'+who;
+ if(html)d.innerHTML=text;else d.textContent=text;
+ msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
+}
+let greeted=false;
+btn.onclick=()=>{box.style.display=box.style.display==='flex'?'none':'flex';
+ if(!greeted){greeted=true;add('¡Hola! Soy el asistente de NEXORA. Puedo buscarte fondos, recomendarte artículos y ayudarte a moverte por la página. Prueba: "busca fondos de espacio" o "¿qué es NEXORA?"');}};
+const ARTICLES=[
+ ['GTA VI: récords y ventas','/articulo-gta-vi'],
+ ['NVIDIA y la SEC','/articulo-nvidia-sec'],
+ ['Anthropic y su salida a bolsa','/articulo-anthropic-ipo'],
+ ['Inteligencia artificial explicada','/articulo-ia'],
+ ['Gaming en Android','/articulo-android-gaming'],
+ ['Mantenimiento de PC','/articulo-pc']];
+async function searchWallpapers(q){
+ const d=add('Buscando fondos de "'+q+'"...');
+ try{
+  const r=await fetch('/api/wallpapers?q='+encodeURIComponent(q)+'&limit=3');
+  const data=await r.json();
+  const list=(data.wallpapers||[]).slice(0,3);
+  if(!list.length){d.textContent='No encontré fondos de "'+q+'". Prueba con anime, naturaleza, espacio, autos o gaming.';return;}
+  d.innerHTML='Aquí tienes fondos de <b>'+q+'</b>:<br>'+list.map(w=>
+   `<a href="/wallpaper?q=${encodeURIComponent(q)}"><img src="${w.thumb_url}" alt=""></a>${w.title}`).join('<br>')+
+   `<br><a href="/wallpaper?q=${encodeURIComponent(q)}">Ver todos en la galería →</a>`;
+ }catch(e){d.textContent='No pude buscar ahora. Entra a la galería: /fondos';}
+ msgs.scrollTop=msgs.scrollHeight;
+}
+function answer(raw){
+ const t=raw.toLowerCase();
+ const fondo=t.match(/(?:fondo|fondos|wallpaper|imagen|imágenes|imagenes)(?:\s+de|\s+sobre)?\s+(.+)/);
+ if(fondo){searchWallpapers(fondo[1].replace(/[?.!]/g,'').trim());return;}
+ if(/hola|buenas|qué tal|que tal/.test(t)){add('¡Hola! ¿Buscas fondos, un artículo o ayuda con algo de la página?');return;}
+ if(/artículo|articulo|leer|noticias|blog/.test(t)){
+  add('Estos son los artículos de NEXORA:<br>'+ARTICLES.map(a=>`<a href="${a[1]}">${a[0]}</a>`).join('<br>'),'bot',true);return;}
+ if(/gta/.test(t)){add('Tenemos un artículo de GTA VI: <a href="/articulo-gta-vi">GTA VI: récords y ventas</a>','bot',true);return;}
+ if(/nvidia/.test(t)){add('Aquí está: <a href="/articulo-nvidia-sec">NVIDIA y la SEC</a>','bot',true);return;}
+ if(/anim|fotograma|sprite/.test(t)){
+  add('En <a href="/animar">Animar</a> puedes subir tus fotogramas en secuencia y el motor los anima. También acepta una hoja de sprites: ajusta Columnas y Filas y pulsa "Cortar en fotogramas".','bot',true);return;}
+ if(/video/.test(t)){add('La sección de videos está en <a href="/videos">Videos</a>.','bot',true);return;}
+ if(/quitar fondo|remove|recortar/.test(t)){add('Para quitar el fondo de una imagen usa <a href="/remove-bg">Quitar fondo</a>.','bot',true);return;}
+ if(/nova/.test(t)){add('NOVA es nuestro robotito. Conócelo en <a href="/nova">Nova</a>.','bot',true);return;}
+ if(/contacto|correo|email|hablar/.test(t)){add('Puedes escribirnos desde <a href="/contacto">Contacto</a>.','bot',true);return;}
+ if(/qué es nexora|que es nexora|acerca|quiénes|quienes/.test(t)){
+  add('NEXORA es una página en español sobre inteligencia artificial, videojuegos y tecnología, con artículos, una galería de más de 15,000 fondos y un motor de animación cuadro por cuadro. Más en <a href="/acerca">Acerca de</a>.','bot',true);return;}
+ if(/descargar|bajar/.test(t)){add('Entra a <a href="/fondos">Fondos</a>, elige el que te guste y descárgalo en alta resolución.','bot',true);return;}
+ if(/gracias/.test(t)){add('¡De nada! Aquí estoy si necesitas otra cosa.');return;}
+ if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
+  add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
+ add('No estoy seguro de eso todavía. Puedo buscar fondos (ej. "fondos de espacio"), mostrarte artículos o ayudarte a llegar a una sección. Escribe "ayuda" para ver opciones.');
+}
+box.querySelector('#nx-chat-form').onsubmit=e=>{
+ e.preventDefault();
+ const input=box.querySelector('#nx-chat-input');
+ const v=input.value.trim();if(!v)return;
+ add(v,'user');input.value='';setTimeout(()=>answer(v),250);
+};
+box.querySelectorAll('#nx-chat-quick button').forEach(b=>b.onclick=()=>{
+ add(b.dataset.q,'user');setTimeout(()=>answer(b.dataset.q),250);
+});
+})();
