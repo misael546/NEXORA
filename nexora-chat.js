@@ -35,9 +35,24 @@ function add(text,who='bot',html=false){
  if(html)d.innerHTML=text;else d.textContent=text;
  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
 }
+
+// Aprendizaje ligero: solo datos clave en el navegador del visitante (categorías favoritas y conteos).
+// Nada pesado: máximo unas decenas de entradas, sin guardar conversaciones completas.
+const MEM_KEY='nexora-bot-mem-v1';
+function loadMem(){try{return JSON.parse(localStorage.getItem(MEM_KEY))||{cats:{},visits:0}}catch(e){return{cats:{},visits:0}}}
+function saveMem(m){try{
+ const cats=Object.entries(m.cats).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ localStorage.setItem(MEM_KEY,JSON.stringify({cats:Object.fromEntries(cats),visits:m.visits,name:m.name||''}));
+}catch(e){}}
+let mem=loadMem();mem.visits=(mem.visits||0)+1;saveMem(mem);
+function learnCat(q){const k=q.toLowerCase().trim().slice(0,30);if(!k)return;mem.cats[k]=(mem.cats[k]||0)+1;saveMem(mem);}
+function favCat(){const e=Object.entries(mem.cats).sort((a,b)=>b[1]-a[1]);return e.length?e[0][0]:null;}
+
 let greeted=false;
 btn.onclick=()=>{box.style.display=box.style.display==='flex'?'none':'flex';
- if(!greeted){greeted=true;add('¡Hola! Soy el asistente de NEXORA. Puedo buscarte fondos, recomendarte artículos y ayudarte a moverte por la página. Prueba: "busca fondos de espacio" o "¿qué es NEXORA?"');}};
+ if(!greeted){greeted=true;const fav=favCat();
+  add(mem.visits>1&&fav?('¡Hola de nuevo! La vez pasada te gustaron los fondos de '+fav+'. ¿Te busco más de esos o quieres otra cosa?')
+   :'¡Hola! Soy el asistente de NEXORA. Puedo buscarte fondos, recomendarte artículos y ayudarte a moverte por la página. Prueba: "busca fondos de espacio" o "¿qué es NEXORA?"');}};
 const ARTICLES=[
  ['GTA VI: récords y ventas','/articulo-gta-vi'],
  ['NVIDIA y la SEC','/articulo-nvidia-sec'],
@@ -45,7 +60,7 @@ const ARTICLES=[
  ['Inteligencia artificial explicada','/articulo-ia'],
  ['Gaming en Android','/articulo-android-gaming'],
  ['Mantenimiento de PC','/articulo-pc']];
-async function searchWallpapers(q){
+async function searchWallpapers(q){learnCat(q);
  const d=add('Buscando fondos de "'+q+'"...');
  try{
   const r=await fetch('/api/wallpapers?q='+encodeURIComponent(q)+'&limit=3');
@@ -76,6 +91,14 @@ function answer(raw){
  if(/qué es nexora|que es nexora|acerca|quiénes|quienes/.test(t)){
   add('NEXORA es una página en español sobre inteligencia artificial, videojuegos y tecnología, con artículos, una galería de más de 15,000 fondos y un motor de animación cuadro por cuadro. Más en <a href="/acerca">Acerca de</a>.','bot',true);return;}
  if(/descargar|bajar/.test(t)){add('Entra a <a href="/fondos">Fondos</a>, elige el que te guste y descárgalo en alta resolución.','bot',true);return;}
+ if(/qué recuerdas|que recuerdas|mi favorito|mis gustos/.test(t)){
+  const fav=favCat();
+  add(fav?('Solo guardo lo clave: te gustan los fondos de '+fav+' y has entrado '+mem.visits+' veces. Nada pesado, y queda en tu navegador.')
+   :'Todavía no aprendo tus gustos. Busca fondos y voy recordando tus categorías favoritas.');return;}
+ if(/olvida|borra tu memoria|borrar memoria/.test(t)){
+  mem={cats:{},visits:0};saveMem(mem);add('Listo, olvidé todo lo que había aprendido de ti.');return;}
+ const nameMatch=t.match(/me llamo ([a-záéíóúñ]+)/);
+ if(nameMatch){mem.name=nameMatch[1];saveMem(mem);add('¡Mucho gusto, '+mem.name+'! Lo recordaré.');return;}
  if(/gracias/.test(t)){add('¡De nada! Aquí estoy si necesitas otra cosa.');return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
