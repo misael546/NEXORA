@@ -156,6 +156,11 @@ function answer(raw){
    :'Te recomiendo ver los artículos o pedirme fondos de anime, espacio o naturaleza.');return;}
  if(/hora|fecha|qué día|que dia/.test(t)){add('Hoy es '+new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})+'.');return;}
  if(/gracias/.test(t)){add('¡De nada! Aquí estoy si necesitas otra cosa.');return;}
+ if(/sorpréndeme|sorprendeme|aleatorio|al azar|random/.test(t)){
+  const temas=['anime','espacio','naturaleza','autos','gaming','ciudades','océano','montañas'];
+  const tema=temas[Math.floor(Math.random()*temas.length)];
+  add('¡Va, sorpresa! Te tocó: '+tema+'. A ver qué te parece:');
+  searchWallpapers(tema);return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
  add('No estoy seguro de eso todavía. Puedo buscar fondos (ej. "fondos de espacio"), mostrarte artículos o ayudarte a llegar a una sección. Escribe "ayuda" para ver opciones.');
