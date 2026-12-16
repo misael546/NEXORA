@@ -43,8 +43,41 @@ function loadMem(){try{return JSON.parse(localStorage.getItem(MEM_KEY))||{cats:{
 function saveMem(m){try{
  const cats=Object.entries(m.cats).sort((a,b)=>b[1]-a[1]).slice(0,12);
  localStorage.setItem(MEM_KEY,JSON.stringify({cats:Object.fromEntries(cats),visits:m.visits,name:m.name||''}));
+ if(typeof idb!=='undefined')idb.put({cats:Object.fromEntries(cats),visits:m.visits,name:m.name||''});
 }catch(e){}}
 let mem=loadMem();mem.visits=(mem.visits||0)+1;saveMem(mem);
+
+// El bot se instala en el almacenamiento de cada usuario (IndexedDB) para que su memoria crezca con cada visita.
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+const idb={
+ db:null,
+ open(){return new Promise(res=>{
+  try{
+   const r=indexedDB.open('nexora-bot',1);
+   r.onupgradeneeded=()=>{r.result.createObjectStore('mem');};
+   r.onsuccess=()=>{idb.db=r.result;res(true);};
+   r.onerror=()=>res(false);
+  }catch(e){res(false);}
+ });},
+ get(){return new Promise(res=>{
+  if(!idb.db)return res(null);
+  try{const rq=idb.db.transaction('mem').objectStore('mem').get('main');
+   rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null);}catch(e){res(null);}
+ });},
+ put(v){if(!idb.db)return;try{idb.db.transaction('mem','readwrite').objectStore('mem').put(v,'main');}catch(e){}}
+};
+idb.open().then(async ok=>{
+ if(!ok)return;
+ const stored=await idb.get();
+ if(stored&&stored.cats){
+  // fusionar: la memoria instalada manda y sigue creciendo
+  for(const [k,v] of Object.entries(stored.cats))mem.cats[k]=Math.max(mem.cats[k]||0,v);
+  mem.visits=Math.max(mem.visits||0,stored.visits||0);
+  if(stored.name&&!mem.name)mem.name=stored.name;
+ }
+ saveMem(mem);idb.put({cats:mem.cats,visits:mem.visits,name:mem.name||''});
+});
+
 function learnCat(q){const k=q.toLowerCase().trim().slice(0,30);if(!k)return;mem.cats[k]=(mem.cats[k]||0)+1;saveMem(mem);
  fetch('/api/bot-memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({topic:k})}).catch(()=>{});}
 let popular=[];
