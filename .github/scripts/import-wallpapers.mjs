@@ -23,11 +23,11 @@ const topics=[
  ["cars-classic","classic car automobile photography","autos"],
  ["cars-sports","sports cars supercars motorsport","autos"],
  ["architecture","architecture buildings interior design","arquitectura"],
- ["technology","technology computer circuit cyberpunk","tecnologia"],
- ["technology-hardware","computer hardware motherboard electronics","tecnologia"],
- ["technology-circuits","circuit board electronic components","tecnologia"],
- ["abstract","abstract texture geometric digital art","abstracto"],
- ["minimal","minimal minimalist geometric pattern","minimalista"],
+ ["technology","cyberpunk neon city futuristic digital art","tecnologia"],
+ ["technology-neon","neon lights cyberpunk street night","tecnologia"],
+ ["technology-space","futuristic spaceship sci-fi digital art","tecnologia"],
+ ["abstract","abstract colorful digital art gradient","abstracto"],
+ ["minimal","minimal landscape fog mountains simple","minimalista"],
  ["minimal-photo","minimalist photography simple composition","minimalista"],
  ["minimal-shapes","geometric shapes minimal art","minimalista"],
  ["cities","city skyline street night photography","ciudades"],
@@ -49,6 +49,11 @@ const clean=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").repl
 // Auditoría 2026-12-11: 3,529 de 17,575 fondos publicados eran escaneos IA.
 const bookScanMarkers=["(ia ","gov.gpo","microform","cihm","ia gov"];
 const isBookScan=title=>{const t=String(title||"").toLowerCase();return bookScanMarkers.some(m=>t.includes(m));};
+// Basura que no es fondo: logos, diagramas, desarmes, papel, capturas (auditoría 2026-12-16).
+const junkMarkers=["graph paper","logo","diagram","polygon","teardown","oscilloscope","screenshot","copyright office","board book","circuit board","dj mixer","multimeter","action figure","ground plans","containing designs","printed circuit","pet perfection","infringes","dry marker","whiteboard","document","invoice","receipt","certificate","map of","chart","table of"];
+const isJunk=title=>{const t=String(title||"").toLowerCase();return junkMarkers.some(m=>t.includes(m));};
+const seenTitles=new Set();
+const isDupTitle=title=>{const t=String(title||"").trim().toLowerCase();if(seenTitles.has(t))return true;seenTitles.add(t);return false;};
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let lastRequestAt=0;
 const seen=new Set();
@@ -127,7 +132,7 @@ for(const topic of topics){
    if(seen.has(id))continue;
    seen.add(id);
    const title=clean(page.title).replace(/^File:/,"").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,180);
-   if(isBookScan(title)){skipped++;continue;}
+   if(isBookScan(title)||isJunk(title)||isDupTitle(title)){skipped++;continue;}
    const source=String(info.descriptionurl||"");
    if(!source.startsWith("https://commons.wikimedia.org/"))continue;
    topicBatch.push({
@@ -165,7 +170,7 @@ const openverseTopics=[
  ["gaming","video game pixel art game environment","gaming"],
  ["cars","automobile sports car motorcycle","autos"],
  ["architecture","modern architecture interior buildings","arquitectura"],
- ["technology","computer technology circuit electronics","tecnologia"],
+ ["technology","cyberpunk neon futuristic city","tecnologia"],
  ["cities","city skyline urban night photography","ciudades"],
  ["digital-art","fantasy digital illustration concept art","arte"],
  ["abstract","abstract art texture geometric","abstracto"],
@@ -205,7 +210,7 @@ for(const [key,query,category] of openverseTopics){
    if(seen.has(id))continue;
    seen.add(id);
    const title=clean(item.title||"Wallpaper Openverse").slice(0,180);
-   if(isBookScan(title)){skipped++;continue;}
+   if(isBookScan(title)||isJunk(title)||isDupTitle(title)){skipped++;continue;}
    const tags=Array.isArray(item.tags)?item.tags.map(tag=>tag?.name).filter(Boolean).join(", "):"";
    const provider=clean(item.provider||item.source||"Openverse").slice(0,70);
    topicBatch.push({
