@@ -139,6 +139,21 @@ function answer(raw){
  if(/popular|qué busca la gente|que busca la gente|tendencia/.test(t)){
   add(popular.length?('Lo que más han buscado los visitantes es: '+popular.join(', ')+'. ¿Te busco alguno?')
    :'Todavía estoy aprendiendo qué busca la gente. Sé de los primeros: pide fondos de algo.');return;}
+ 
+ if(/gratis|cuesta|precio|pagar/.test(t)){add('NEXORA es gratis: los artículos, los fondos y las herramientas no cuestan nada.');return;}
+ if(/celular|móvil|movil|teléfono|telefono|android|iphone/.test(t)){add('La página funciona en celular. Los fondos se descargan en alta resolución y sirven para pantalla de inicio o bloqueo.');return;}
+ if(/quién hizo|quien hizo|creador|dueño|dueno/.test(t)){add('NEXORA lo creó Yonis, también conocido por su música como adixto.');return;}
+ if(/adixto|música|musica|canción|cancion|rap|beat/.test(t)){add('adixto es el proyecto musical del creador de NEXORA. En su página de Facebook sube rolas y retos de rap cada día.');return;}
+ if(/juego|videojuego|gaming/.test(t)){add('De videojuegos tenemos el artículo de <a href="/articulo-gta-vi">GTA VI</a> y el de <a href="/articulo-android-gaming">gaming en Android</a>. También puedes pedirme fondos de gaming.','bot',true);return;}
+ if(/inteligencia artificial|\bia\b|chatgpt|robot/.test(t)){add('La IA es uno de los temas de NEXORA. Lee <a href="/articulo-ia">Inteligencia artificial explicada</a> o pregúntame por fondos de tecnología.','bot',true);return;}
+ if(/adiós|adios|bye|hasta luego|nos vemos/.test(t)){add('¡Hasta luego! Aquí sigo en la burbuja cuando vuelvas.');return;}
+ if(/eres real|eres humano|eres una ia|eres robot/.test(t)){add('Soy un bot de NEXORA, no una persona. Aprendo de cada visitante para ayudar mejor.');return;}
+ if(/te quiero|me gustas|eres genial|buen bot/.test(t)){add('¡Gracias! Tú también me caes bien. ¿Te busco unos fondos?');return;}
+ if(/aburrido|qué hago|que hago|recomienda|recomiéndame/.test(t)){
+  const fav=favCat();
+  add(fav?('Te recomiendo fondos de '+fav+', son tus favoritos. Escríbeme "fondos de '+fav+'" y te muestro.')
+   :'Te recomiendo ver los artículos o pedirme fondos de anime, espacio o naturaleza.');return;}
+ if(/hora|fecha|qué día|que dia/.test(t)){add('Hoy es '+new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})+'.');return;}
  if(/gracias/.test(t)){add('¡De nada! Aquí estoy si necesitas otra cosa.');return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
