@@ -1,7 +1,8 @@
 /* NEXORA ANIMATE — movimiento de cámara sobre una foto.
  *
  * El modo "Foto con cámara" convierte una sola imagen en un vídeo: la
- * cámara se mueve sobre la foto (acercar, alejar, desplazar o derivar)
+ * cámara se mueve sobre la foto (acercar, alejar, desplazar en
+ * horizontal o vertical, o derivar)
  * y el motor graba ese movimiento. No se inventa movimiento del
  * personaje: la foto es la misma, lo que se mueve es la cámara.
  *
@@ -15,7 +16,15 @@
  */
 (() => {
   "use strict";
-  const MOVES = ["zoom-in", "zoom-out", "pan-left", "pan-right", "drift"];
+  const MOVES = [
+    "zoom-in",
+    "zoom-out",
+    "pan-left",
+    "pan-right",
+    "pan-up",
+    "pan-down",
+    "drift",
+  ];
   function easeInOut(p) {
     if (p < 0.5) return 2 * p * p;
     return 1 - Math.pow(-2 * p + 2, 2) / 2;
@@ -56,6 +65,14 @@
     } else if (move === "pan-right") {
       zoom = 1.15;
       ox = -1 + 2 * p;
+    } else if (move === "pan-up") {
+      // Paneo vertical: la foto sube y se descubre su parte baja,
+      // igual que pan-left mueve la foto hacia la izquierda.
+      zoom = 1.15;
+      oy = 1 - 2 * p;
+    } else if (move === "pan-down") {
+      zoom = 1.15;
+      oy = -1 + 2 * p;
     } else {
       zoom = 1 + 0.2 * p;
       ox = -0.6 + 1.2 * p;

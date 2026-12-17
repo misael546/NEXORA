@@ -2249,6 +2249,27 @@ test("camera move drift shifts on both axes", () => {
   assert.ok(end.w > start.w);
 });
 
+test("camera move pans up and down and always covers the canvas", () => {
+  const { api } = loadEngine();
+  const move = api.NexoraCameraMove.CameraMove;
+  const upStart = move.computeView(1280, 1920, 640, 360, "pan-up", 0, 5);
+  const upEnd = move.computeView(1280, 1920, 640, 360, "pan-up", 5, 5);
+  assert.ok(upEnd.y < upStart.y);
+  assert.equal(upEnd.x, upStart.x);
+  const downStart = move.computeView(1280, 1920, 640, 360, "pan-down", 0, 5);
+  const downEnd = move.computeView(1280, 1920, 640, 360, "pan-down", 5, 5);
+  assert.ok(downEnd.y > downStart.y);
+  for (const name of ["pan-up", "pan-down"]) {
+    for (const t of [0, 1, 2.5, 4, 5, 9]) {
+      const view = move.computeView(1280, 1920, 640, 360, name, t, 5);
+      assert.ok(view.x <= 0.01);
+      assert.ok(view.y <= 0.01);
+      assert.ok(view.x + view.w >= 639.99);
+      assert.ok(view.y + view.h >= 359.99);
+    }
+  }
+});
+
 test("camera move rejects bad moves, durations and sizes", () => {
   const { api } = loadEngine();
   const move = api.NexoraCameraMove.CameraMove;
