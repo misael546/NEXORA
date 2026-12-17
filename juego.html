@@ -58,17 +58,17 @@ const WORLD=2400;
 let W,H,playing=false,keys={},joy={x:0,y:0};
 let me,stars=[],bots=[],score=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function resize(){W=cv.width=cv.clientWidth*devicePixelRatio;H=cv.height=cv.clientHeight*devicePixelRatio;}
+function resize(){W=cv.width=cv.clientWidth||900;H=cv.height=cv.clientHeight||540;}
 addEventListener('resize',resize);
 function spawnStars(n){for(let i=0;i<n;i++)stars.push({x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(2,4)});}
 function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor(rnd(0,PLANETS.length)),
  name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0,apex:0,pts:Math.floor(rnd(0,400))};}
 function start(){
- resize();score=0;stars=[];spawnStars(350);
+ score=0;stars=[];spawnStars(350);
  me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,apex:0,name:$('player-name').value.trim()||'Tú'};
  bots=Array.from({length:9},newBot);
  
- $('lobby').hidden=true;$('game-wrap').hidden=false;playing=true;
+ $('lobby').hidden=true;$('game-wrap').hidden=false;resize();playing=true;last=0;
  $('game-msg').textContent='';
  requestAnimationFrame(loop);
 }
