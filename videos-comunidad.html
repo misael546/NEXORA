@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Videos de la comunidad | NEXORA</title>
+<meta name="description" content="Sube tu video desde tu Google Drive y míralo en NEXORA. El archivo vive en tu Drive, aquí solo se muestra.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
+<body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">N</span></a>
+<button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+<nav class="nav" id="mainNav"><a href="articulos.html">Artículos</a><a href="wallpaper.html">Fondos</a><a href="remove-bg.html">Fotoeditor</a><a href="video-editor.html">Video Editor</a><a href="voice.html">Voice</a><a class="nav-cta" href="contacto.html">Contacto ↗</a></nav></header>
+<main class="content-page"><div class="content-wrap">
+<div class="article-kicker">NEXORA · COMUNIDAD</div>
+<h1>Videos de la comunidad</h1>
+<p class="article-deck">Tu video vive en tu Google Drive, aquí solo se muestra. No gastas espacio de NEXORA y tú sigues siendo el dueño.</p>
+<div class="prose">
+<p><strong>Cómo publicar:</strong> en tu Drive, toca los tres puntos de tu video → Compartir → cambia el acceso a "Cualquier persona con el enlace" → Copiar enlace → pégalo aquí.</p>
+<p><input id="cv-url" type="url" placeholder="Enlace de Google Drive de tu video" style="width:100%;padding:12px;border-radius:10px"></p>
+<p><input id="cv-title" type="text" maxlength="100" placeholder="Título de tu video" style="width:100%;padding:12px;border-radius:10px"></p>
+<p><input id="cv-author" type="text" maxlength="40" placeholder="Tu nombre (opcional)" style="width:100%;padding:12px;border-radius:10px"></p>
+<p><button id="cv-go" class="button button-primary" type="button">Publicar mi video</button></p>
+<p id="cv-status" role="status"></p>
+<div id="cv-grid"></div>
+</div></div></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark">N</span></a>
+<div class="footer-links"><a href="acerca.html">Sobre NEXORA</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="contacto.html">Contacto</a></div>
+<span>© <span id="year"></span> NEXORA.</span></div></footer>
+<script src="script.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+ const d=await (await fetch('/api/community-videos')).json();
+ $('cv-grid').innerHTML=d.videos.length?d.videos.map(v=>`
+  <article style="margin:24px 0">
+   <div style="position:relative;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden">
+    <iframe src="https://drive.google.com/file/d/${v.drive_id}/preview" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay;fullscreen" allowfullscreen loading="lazy" title="${esc(v.title)}"></iframe>
+   </div>
+   <h3 style="margin:10px 0 2px">${esc(v.title)}</h3>
+   <p style="opacity:.75;margin:0">por ${esc(v.author)}</p>
+  </article>`).join(''):'<p>Todavía no hay videos. ¡Publica el primero!</p>';
+}
+$('cv-go').onclick=async()=>{
+ $('cv-go').disabled=true;$('cv-status').textContent='Publicando...';
+ try{
+  const r=await fetch('/api/community-videos',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({url:$('cv-url').value,title:$('cv-title').value,author:$('cv-author').value})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||'Error');
+  $('cv-status').textContent='¡Video publicado! Si no se ve, revisa que en Drive esté como "Cualquier persona con el enlace".';
+  $('cv-url').value='';$('cv-title').value='';load();
+ }catch(e){$('cv-status').textContent=e.message;}
+ $('cv-go').disabled=false;
+};
+load();
+</script>
+<script src="/nexora-chat.js" defer></script>
+</body></html>
