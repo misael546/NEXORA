@@ -166,6 +166,11 @@ function loop(ts){
    return gameOver(b.name+' te comió');
   }
  }
+ draw();
+ const rank=[{name:me.name,pts:score,me:true},...bots.map(b=>({name:b.name,pts:Math.round(b.pts)}))]
+  .sort((a,b)=>b.pts-a.pts).slice(0,5);
+ $('hud').innerHTML=PLANETS[me.p][0]+' '+me.name+(me.apex?' ⭐APEX '+me.apex:'')+' · '+score+' pts · Poder '+Math.round(power(me))+
+  '<br>🏆 '+rank.map((r,i)=>(i+1)+'. '+(r.me?'<b>'+r.name+'</b>':r.name)+' '+r.pts).join(' · ');
  requestAnimationFrame(loop);
 }
 function draw(){
