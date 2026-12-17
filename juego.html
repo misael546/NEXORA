@@ -18,7 +18,7 @@
 <main class="content-page"><div class="content-wrap">
 <div class="article-kicker">NEXORA · GAME</div>
 <h1>NEXORA Game</h1>
-<p class="article-deck">Elige tu planeta, come estrellas para crecer: el más grande es el más fuerte y los planetas iguales son aliados. Al crecer evolucionas a APEX y te vuelves el Sol, sin aliados; como Apex puedes partirte en dos mundos. Los planetas normales pueden explotar para donar estrellas a su equipo y revivir pequeños. A los 5000 puntos evolucionas a APEX, el Sol. A los 10000 puntos eres ALPHA y pasas a la sala privada de los Alphas como estrella, con portales a otros mundos.</p>
+<p class="article-deck">Elige tu planeta, come estrellas para crecer: el más grande es el más fuerte y los planetas iguales son aliados. Al crecer evolucionas a APEX y te vuelves el Sol, sin aliados; como Apex puedes partirte en dos mundos. Los planetas normales pueden explotar para donar estrellas a su equipo y revivir pequeños. A los 5000 puntos evolucionas a APEX, el Sol. A los 10000 puntos eres ALPHA, la estrella: con 🧲 Imán atraes partículas cercanas por 5 segundos (enfriamiento de 10 minutos) y a los 50000 puntos te vuelves ASTEROIDE ☄️.</p>
 <div class="prose" id="lobby">
 <p id="server-status">Conectando con el mundo…</p>
 <p><input id="player-name" placeholder="Tu nombre" maxlength="16" style="padding:12px;border-radius:999px;border:0;font-weight:700"></p>
@@ -39,7 +39,7 @@
 <button id="full" type="button" style="position:absolute;top:64px;right:14px;padding:12px 16px;border-radius:999px;font-weight:800">⛶ Pantalla completa</button>
 <button id="mute" type="button" style="position:absolute;top:14px;right:14px;padding:12px 16px;border-radius:999px;font-weight:800">🔊 Sonido</button>
 <button id="explode" type="button" style="position:absolute;bottom:18px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">💥 Explota</button>
-<button id="split" hidden type="button" style="position:absolute;bottom:90px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">✂️ Partirme</button>
+<button id="magnet" hidden type="button" style="position:absolute;bottom:90px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">🧲 Imán</button> <button id="split" hidden type="button" style="position:absolute;bottom:90px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">✂️ Partirme</button>
 </div>
 <p id="game-msg" role="status"></p>
 </div></main>
@@ -161,6 +161,7 @@ $('full').onpointerdown=async()=>{
 document.addEventListener('pointerdown',()=>{if(bgm.paused)bgm.play().catch(()=>{});});
 let muted=false;
 $('mute').onpointerdown=()=>{muted=!muted;bgm.muted=muted;$('mute').textContent=muted?'🔇 Silencio':'🔊 Sonido';};
+$('magnet').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});$('magnet').onpointerdown=()=>{const now=Date.now();if(window._magnetCd&&now<window._magnetCd){$('game-msg').textContent='🧲 Imán en enfriamiento: faltan '+Math.ceil((window._magnetCd-now)/60000)+' min.';return;}window._magnetUntil=now+5000;window._magnetCd=now+600000;$('game-msg').textContent='🧲 ¡Imán activo por 5 segundos!';};
 $('split').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});$('split').onpointerdown=()=>{
  if(!playing)return;if(!me.apex){$('game-msg').textContent='✂️ Partirte es poder de Apex, el Sol.';return;}if(me.r<36)return;
  me.r=me.r/2;
@@ -210,10 +211,10 @@ function evolve(o){
 function enterAlphaWorld(){
  inMegaWorld=true;WORLD=2400; // sala pequeña de las estrellas
  me.r=60;me.x=WORLD/2;me.y=WORLD/2;
- stars=[]; // aquí no hay estrellas para recoger: ellas son las estrellas
+ stars=[];spawnStars(400); // partículas estrella para crecer a asteroide
  bots=[];
  portals=[{x:WORLD-200,y:200,name:'Sala vacía'}]; // portal esquina superior derecha
- $('game-msg').textContent='⭐ ¡ALPHA! Sala de las estrellas. El portal de la esquina superior derecha lleva a otra sala, vacía de momento.';
+ $('game-msg').textContent='⭐ ¡ALPHA! Usa 🧲 Imán para atraer partículas cercanas por 5 segundos (enfriamiento 10 minutos). Junta 50000 pts para volverte ASTEROIDE ☄️.';
 }
 function enterMegaWorld(){
  inMegaWorld=true;WORLD=9000;
@@ -247,11 +248,13 @@ function loop(ts){
  const speed=150/Math.sqrt(me.r/18);
  me.x=Math.max(me.r,Math.min(WORLD-me.r,me.x+mx*speed*dt));
  me.y=Math.max(me.r,Math.min(WORLD-me.r,me.y+my*speed*dt));
+ // imán Alpha: atrae partículas cercanas 5s
+ if(window._magnetUntil&&Date.now()<window._magnetUntil){for(const st of stars){const dx=me.x-st.x,dy=me.y-st.y,d=Math.hypot(dx,dy);if(d<600&&d>1){st.x+=dx/d*420*dt;st.y+=dy/d*420*dt;}}}
  // estrellas
  stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==me.p&&Date.now()-(s.born||0)<120000)return true; // donadas: solo compañeros
   if(eat(me,s,s.big?45:7)){score+=s.big?50:10;sfx(s.big?880:520+Math.random()*200,s.big?.25:.08,'triangle',.12);
   if(s.big)$('game-msg').textContent='⭐ ¡Estrella dorada! +50 pts y crecimiento extra.';
-  return false;}return true;});
+  if(score>=50000&&!window._asteroid){window._asteroid=1;$('game-msg').textContent='☄️ ¡ASTEROIDE! Juntaste 50000 pts y evolucionaste.';}return false;}return true;});
  evolve(me);for(const b of bots){b.pts+=dt*2;evolve(b);}
  if(stars.length<300)spawnStars(60);
  // bots
@@ -293,7 +296,7 @@ function loop(ts){
    me.x=Math.random()*WORLD;me.y=Math.random()*WORLD;
   }
  }
- $('split').hidden=!me.apex;$('explode').hidden=!!me.apex;
+ $('magnet').hidden=!inMegaWorld;$('split').hidden=!me.apex||inMegaWorld;$('explode').hidden=!!me.apex;
  if(mx||my)particles.push({x:me.x,y:me.y,vx:-mx*40+rnd(-15,15),vy:-my*40+rnd(-15,15),life:1,c:me.apex?'#fbbf24':'#7dd3fc'});
  particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.4;return p.life>0;});
  draw();
