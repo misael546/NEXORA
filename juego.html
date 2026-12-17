@@ -98,6 +98,15 @@ setInterval(()=>{
  }
 },100);
 $('play').onclick=start;
+let actx=null;
+function sfx(freq,dur=.12,type='sine',vol=.15){
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+ const o=actx.createOscillator(),g=actx.createGain();
+ o.type=type;o.frequency.value=freq;
+ g.gain.setValueAtTime(vol,actx.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dur);
+ o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+dur);}catch(_){}
+}
 const bgm=new Audio('https://muse.ai/files/1377090468817826/2631089237396685/7mesq0oul5puz08y877pc5jb/antimagia.mp3');bgm.loop=true;bgm.volume=.45;
 $('music').onclick=()=>{if(bgm.paused){bgm.play();$('music').textContent='⏸️ ANTIMAGIA';}else{bgm.pause();$('music').textContent='🎵 ANTIMAGIA';}};
 $('split').onclick=()=>{
@@ -105,7 +114,7 @@ $('split').onclick=()=>{
  me.r=me.r/2;
  const twin=newBot();twin.p=me.p;twin.r=me.r;twin.x=me.x+me.r*2;twin.y=me.y;twin.pts=score/2;twin.apex=me.apex;
  bots.push(twin);
- $('game-msg').textContent='✂️ Te partiste en dos mundos, cada uno a la mitad de tu tamaño.';
+ sfx(300,.3,'sawtooth',.15);$('game-msg').textContent='✂️ Te partiste en dos mundos, cada uno a la mitad de tu tamaño.';
 };
 $('explode').onclick=()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'explode'}));
  if(!playing)return;if(me.apex){$('game-msg').textContent='💥 Explotar es de los planetas normales, tú eres Apex.';return;}
@@ -117,7 +126,7 @@ $('explode').onclick=()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:
  score=Math.max(0,score-donated*5);
  me.r=18;me.apex=0;
  me.x=Math.random()*WORLD;me.y=Math.random()*WORLD;
- $('game-msg').textContent='💥 Explotaste y donaste '+donated+' estrellas. Reviviste pequeño con tu planeta.';
+ sfx(90,.5,'square',.25);$('game-msg').textContent='💥 Explotaste y donaste '+donated+' estrellas. Reviviste pequeño con tu planeta.';
 };
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -143,7 +152,7 @@ function evolve(o){
  }
  if(!o.apex&&o.r>=85){ // primera evolución: APEX, te vuelves el Sol, sin aliados, sin encogerte
   o.apex=1;
-  if(o===me)$('game-msg').textContent='☀️ ¡EVOLUCIONASTE A APEX! Ahora eres el Sol y ya no tienes aliados. Llega a 1000 pts para ser ALPHA.';
+  if(o===me){sfx(660,.4,'triangle',.2);setTimeout(()=>sfx(990,.5,'triangle',.2),150);$('game-msg').textContent='☀️ ¡EVOLUCIONASTE A APEX! Ahora eres el Sol y ya no tienes aliados. Llega a 1000 pts para ser ALPHA.';}
  }
 }
 function enterAlphaWorld(){
@@ -189,7 +198,7 @@ function loop(ts){
  me.y=Math.max(me.r,Math.min(WORLD-me.r,me.y+my*speed*dt));
  // estrellas
  stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==me.p)return true; // donadas: solo compañeros
-  if(eat(me,s,s.big?45:7)){score+=s.big?50:10;
+  if(eat(me,s,s.big?45:7)){score+=s.big?50:10;sfx(s.big?880:520+Math.random()*200,s.big?.25:.08,'triangle',.12);
   if(s.big)$('game-msg').textContent='⭐ ¡Estrella dorada! +50 pts y crecimiento extra.';
   return false;}return true;});
  evolve(me);for(const b of bots){b.pts+=dt*2;evolve(b);}
