@@ -186,7 +186,7 @@ function loop(ts){
  if(keys['a']||keys['arrowleft'])mx-=1;if(keys['d']||keys['arrowright'])mx+=1;
  if(keys['w']||keys['arrowup'])my-=1;if(keys['s']||keys['arrowdown'])my+=1;
  const mm=Math.hypot(mx,my);if(mm>1){mx/=mm;my/=mm;}
- const speed=260/Math.sqrt(me.r/18);
+ const speed=150/Math.sqrt(me.r/18);
  me.x=Math.max(me.r,Math.min(WORLD-me.r,me.x+mx*speed*dt));
  me.y=Math.max(me.r,Math.min(WORLD-me.r,me.y+my*speed*dt));
  // estrellas
@@ -199,7 +199,7 @@ function loop(ts){
  // bots
  for(const b of bots){
   b.t-=dt;if(b.t<=0){b.a=rnd(0,6.28);b.t=rnd(1,3);}
-  const bs=220/Math.sqrt(b.r/18);
+  const bs=130/Math.sqrt(b.r/18);
   b.x=Math.max(b.r,Math.min(WORLD-b.r,b.x+Math.cos(b.a)*bs*dt));
   b.y=Math.max(b.r,Math.min(WORLD-b.r,b.y+Math.sin(b.a)*bs*dt));
   stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==b.p)return true; // donadas: solo su equipo
