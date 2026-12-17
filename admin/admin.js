@@ -7,9 +7,9 @@ async function api(url,options={}){const r=await fetch(url,{...options,headers:{
 async function load(){try{const data=await api("/api/admin/articles");articles=data.articles||[];renderList();note("Panel conectado. Tus publicaciones están listas para administrarse.","ok")}catch(e){note("No se pudo abrir el panel: "+e.message+". Comprueba el acceso protegido y la configuración de Cloudflare.","error")}}
 $("newBtn").addEventListener("click",formReset);$("resetBtn").addEventListener("click",formReset);
 $("status").addEventListener("change",()=>{$("statusPill").textContent=$("status").value==="published"?"PUBLICADO":"BORRADOR"});
-$("articleForm").addEventListener("submit",async e=>{e.preventDefault();const payload={title:$("title").value,category:$("category").value,status:$("status").value,excerpt:$("excerpt").value,content:$("content").value};$("saveBtn").disabled=true;try{if(current){await api("/api/admin/articles/"+encodeURIComponent(current.slug),{method:"PUT",body:JSON.stringify(payload)});note("Artículo actualizado.","ok")}else{await api("/api/admin/articles",{method:"POST",body:JSON.stringify(payload)});note("Artículo guardado.","ok")}await load();formReset()}catch(err){note(err.message,"error")}finally{$("saveBtn").disabled=false}});
+$("articleForm").addEventListener("submit",async e=>{e.preventDefault();const payload={title:$("title").value,category:$("category").value,status:$("status").value,excerpt:$("excerpt").value,content:$("content").value};$("saveBtn").disabled=true;try{if(current){await api("/api/admin/articles/"+encodeURIComponent(current.slug),{method:"PUT",body:JSON.stringify(payload)});note("Artículo actualizado.","ok")}else{await api("/api/admin/articles",{method:"POST",body:JSON.stringify(payload)});note("Artículo guardado.","ok")}await formReset()}catch(err){note(err.message,"error")}finally{$("saveBtn").disabled=false}});
 $("deleteBtn").addEventListener("click",async()=>{if(!current||!confirm("¿Eliminar este artículo permanentemente?"))return;try{await api("/api/admin/articles/"+encodeURIComponent(current.slug),{method:"DELETE"});note("Artículo eliminado.","ok");formReset();await load()}catch(e){note(e.message,"error")}});
-formReset();load();
+formReset();
 /* NEXORA VOICE · Workers AI · escucha integrada y descarga opcional */
 (()=>{
  const text=$("voiceText"),generate=$("voiceGenerate"),status=$("voiceStatus"),area=$("voiceDownloadArea"),audio=$("voiceAudio"),download=$("voiceDownload");
@@ -18,7 +18,7 @@ formReset();load();
  const setStatus=(message,error=false)=>{status.textContent=message;status.classList.toggle("error",error)};
  const clearAudio=()=>{
   if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}
-  audio.pause();audio.removeAttribute("src");audio.load();area.hidden=true;
+  audio.pause();audio.removeAttribute("src");audio.area.hidden=true;
  };
  text.addEventListener("input",()=>{
   $("voiceCount").textContent=text.value.length+" / 3000";
@@ -39,7 +39,7 @@ formReset();load();
    if(!blob.size||(!blob.type.includes("audio")&&blob.type!=="application/octet-stream"))throw new Error("El servicio no devolvió un archivo de audio válido.");
    if(audioUrl)URL.revokeObjectURL(audioUrl);
    audioUrl=URL.createObjectURL(blob);
-   audio.src=audioUrl;download.href=audioUrl;area.hidden=false;audio.load();
+   audio.src=audioUrl;download.href=audioUrl;area.hidden=false;audio.
    setStatus("¡Audio listo! Pulsa reproducir para escucharlo aquí. Si te gusta, puedes descargarlo; no se descarga automáticamente.");
    area.scrollIntoView({behavior:"smooth",block:"nearest"});
   }catch(e){setStatus(e.message,true)}
