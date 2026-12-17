@@ -18,7 +18,7 @@
 <main class="content-page"><div class="content-wrap">
 <div class="article-kicker">NEXORA · GAME</div>
 <h1>NEXORA Game</h1>
-<p class="article-deck">Elige tu planeta, come estrellas para crecer y subir tu puntaje. Los planetas iguales son aliados y no se atacan. Crece mucho y evoluciona a Planeta Apex: te encoges pero tu daño queda por puntos.</p>
+<p class="article-deck">Elige tu planeta, come estrellas para crecer y subir tu puntaje. Partida rápida: come estrellas, evoluciona a Apex y al llegar al límite te vuelves PLANETA ALPHA, el Sol que devora todo y acaba el juego. Los planetas iguales son aliados.</p>
 <div class="prose" id="lobby">
 <p id="server-status">Conectando con el mundo…</p>
 <p>Elige tu planeta:</p>
@@ -86,9 +86,23 @@ function moveJoy(e){const r=joyEl.getBoundingClientRect();
  knob.style.left=(35+dx)+'px';knob.style.top=(35+dy)+'px';}
 function power(o){return o.r+(o.apex||0)*55;} // el daño se mide por puntos de poder
 function evolve(o){
- if(o.r>=85){o.apex=(o.apex||0)+1;o.r=30;
-  if(o===me)$('game-msg').textContent='🌟 ¡EVOLUCIONASTE A PLANETA APEX NIVEL '+o.apex+'! Te encogiste pero tu daño sigue.';
+ if(o.r>=85){
+  if((o.apex||0)>=2){ // límite: se vuelve ALPHA, el Sol
+   o.alpha=true;
+   if(o===me)alphaEnding(true); else alphaEnding(false,o.name);
+   return;
+  }
+  o.apex=(o.apex||0)+1;o.r=30;
+  if(o===me)$('game-msg').textContent='🌟 ¡EVOLUCIONASTE A PLANETA APEX NIVEL '+o.apex+'! Una más y te vuelves ALPHA.';
  }
+}
+function alphaEnding(iWin,winner){
+ playing=false;
+ $('game-msg').textContent=iWin
+  ?'☀️ ¡TE VOLVISTE EL PLANETA ALPHA, EL SOL! Devoraste todo el sistema. Puntaje final: '+(score+2000)
+  :'☀️ '+winner+' se volvió el Planeta Alpha, el Sol, y devoró todo. Puntaje final: '+score;
+ $('lobby').hidden=false;$('game-wrap').hidden=true;
+ $('server-status').textContent='Partida terminada. El mundo se limpia y duerme hasta el próximo jugador.';
 }
 function eat(o,food,gain){const d=Math.hypot(o.x-food.x,o.y-food.y);
  if(d<o.r){o.r=Math.sqrt(o.r*o.r+gain);return true;}return false;}
