@@ -80,7 +80,7 @@ function connectServer(){
   ws=new WebSocket('wss://nexora-game.yonisbocel2.workers.dev/ws');
   ws.onopen=()=>{online=true;
    ws.send(JSON.stringify({type:'join',name:'Tú',planet:PLANETS[myPlanet][1]}));
-   $('server-status').textContent='🌐 Online: conectado a la sala con jugadores reales.';
+   $('game-msg').textContent='🌐 Online: conectado a la sala. Pásale el enlace a tus amigos y entrarán aquí.';
   };
   ws.onmessage=e=>{
    let m;try{m=JSON.parse(e.data);}catch(_){return;}
@@ -91,7 +91,7 @@ function connectServer(){
      name:p.name||'Jugador',apex:p.apex||0,pts:p.points||p.pts||0,a:0,t:9}));
     const mine=m.players.find(p=>p.id===myId);
     if(mine){score=mine.points||mine.pts||score;}
-    if(Array.isArray(m.stars))stars=m.stars.map(st=>({x:st.x,y:st.y,r:st.r||3,team:st.team}));
+    if(Array.isArray(m.stars)&&m.stars.length)stars=m.stars.map(st=>({x:st.x,y:st.y,r:st.r||3,team:st.team}));
    }
    if(m.type==='gameover')$('game-msg').textContent='⭐ ¡Alguien llegó a ALPHA y la sala se limpió!';
   };
