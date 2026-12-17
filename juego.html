@@ -18,10 +18,11 @@
 <main class="content-page"><div class="content-wrap">
 <div class="article-kicker">NEXORA · GAME</div>
 <h1>NEXORA Game</h1>
-<p class="article-deck">Elige tu planeta, come estrellas para crecer: el más grande es el más fuerte y los planetas iguales son aliados. Al crecer evolucionas a APEX y te vuelves el Sol, sin aliados; como Apex puedes partirte en dos mundos. Los planetas normales pueden explotar para donar estrellas a su equipo y revivir pequeños. A los 1000 puntos eres ALPHA y pasas a la sala privada de los Alphas como estrella, con portales a otros mundos.</p>
+<p class="article-deck">Elige tu planeta, come estrellas para crecer: el más grande es el más fuerte y los planetas iguales son aliados. Al crecer evolucionas a APEX y te vuelves el Sol, sin aliados; como Apex puedes partirte en dos mundos. Los planetas normales pueden explotar para donar estrellas a su equipo y revivir pequeños. A los 5000 puntos evolucionas a APEX, el Sol. A los 10000 puntos eres ALPHA y pasas a la sala privada de los Alphas como estrella, con portales a otros mundos.</p>
 <div class="prose" id="lobby">
 <p id="server-status">Conectando con el mundo…</p>
-<p>Elige tu planeta:</p>
+<p><input id="player-name" placeholder="Tu nombre" maxlength="16" style="padding:12px;border-radius:999px;border:0;font-weight:700"></p>
+<p>Elige tu planeta (tu equipo):</p>
 <p id="planets"></p>
 <p><button id="play" class="button button-primary" type="button">▶ Jugar</button></p>
 <p>En teléfono muévete con el joystick. En PC con WASD o flechas. Las estrellas doradas grandes ⭐ valen +50 pts y te hacen crecer más rápido. Tus aliados (mismo planeta) llevan un anillo verde 🟢 para reconocerlos de un vistazo. Las estrellas verdes son donadas con Explota: solo las puede recoger tu equipo.</p>
@@ -73,7 +74,7 @@ function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor
  name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0,apex:0,pts:Math.floor(rnd(0,400))};}
 function start(){
  score=0;WORLD=12000;inMegaWorld=false;portals=[];stars=[];spawnStars(1800);
- me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,apex:0,name:'Tú'};
+ me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,apex:0,name:($('player-name').value.trim()||'Tú')};
  bots=Array.from({length:9},newBot);
  
  $('lobby').hidden=true;$('game-wrap').hidden=false;resize();playing=true;last=0;
@@ -86,7 +87,7 @@ function connectServer(){
  try{
   ws=new WebSocket('wss://nexora-game.yonisbocel2.workers.dev/ws');
   ws.onopen=()=>{online=true;
-   ws.send(JSON.stringify({type:'join',name:'Tú',planet:PLANETS[myPlanet][1]}));
+   ws.send(JSON.stringify({type:'join',name:me.name,planet:PLANETS[myPlanet][1]}));
    $('game-msg').textContent='🌐 Online: conectado a la sala. Pásale el enlace a tus amigos y entrarán aquí.';
   };
   ws.onmessage=e=>{
@@ -116,7 +117,7 @@ $('chat-toggle').onpointerdown=()=>{
 $('chat-send').onpointerdown=()=>{
  const t=$('chat-in').value.trim();if(!t)return;
  addChat('Tú',t);
- fetch('/api/game-chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:PLANETS[myPlanet][1],text:t})}).catch(()=>{});
+ fetch('/api/game-chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:me.name,text:t})}).catch(()=>{});
  $('chat-in').value='';
 };
 let lastChatId=0;
@@ -125,7 +126,7 @@ setInterval(async()=>{
  try{
   const r=await fetch('/api/game-chat');const j=await r.json();
   for(const m of j.messages||[]){
-   if(m.id>lastChatId){lastChatId=m.id;if(m.name!==PLANETS[myPlanet][1])addChat(m.name,m.text);}
+   if(m.id>lastChatId){lastChatId=m.id;if(m.name!==me.name)addChat(m.name,m.text);}
   }
  }catch(_){}
 },3000);
@@ -187,13 +188,13 @@ function moveJoy(e){const r=joyEl.getBoundingClientRect();
 function power(o){return o.r;} // el más grande es el más fuerte, sin puntos de ataque
 function evolve(o){
  const pts=o===me?score:o.pts;
- if(pts>=1000&&!inMegaWorld){ // ALPHA: sala privada de los alphas
+ if(pts>=10000&&!inMegaWorld){ // ALPHA: sala privada de los alphas
   if(o===me)enterAlphaWorld(); else alphaEnding(false,PLANETS[o.p][1]);
   return;
  }
- if(!o.apex&&o.r>=85){ // primera evolución: APEX, te vuelves el Sol, sin aliados, sin encogerte
+ if(!o.apex&&pts>=5000){ // primera evolución: APEX, te vuelves el Sol, sin aliados, sin encogerte
   o.apex=1;
-  if(o===me){sfx(660,.4,'triangle',.2);setTimeout(()=>sfx(990,.5,'triangle',.2),150);$('game-msg').textContent='☀️ ¡EVOLUCIONASTE A APEX! Ahora eres el Sol y ya no tienes aliados. Llega a 1000 pts para ser ALPHA.';}
+  if(o===me){sfx(660,.4,'triangle',.2);setTimeout(()=>sfx(990,.5,'triangle',.2),150);$('game-msg').textContent='☀️ ¡EVOLUCIONASTE A APEX! Ahora eres el Sol y ya no tienes aliados. Llega a 10000 pts para ser ALPHA, la estrella.';}
  }
 }
 function enterAlphaWorld(){
@@ -347,7 +348,7 @@ function draw(){
   ctx.beginPath();ctx.arc(p.x-camX,p.y-camY,3*p.life+1,0,6.29);ctx.fill();}
  ctx.globalAlpha=1;
  for(const b of bots)drawPlanet(b,'');
- drawPlanet(me,inMegaWorld?'⭐ Tú':(me.apex?'☀️ Tú':'Tú'));
+ drawPlanet(me,(inMegaWorld?'⭐ ':(me.apex?'☀️ ':''))+me.name);
 }
 function gameOver(why){
  playing=false;
