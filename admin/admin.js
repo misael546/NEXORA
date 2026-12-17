@@ -47,3 +47,37 @@ formReset();load();
  });
  window.addEventListener("pagehide",()=>{if(audioUrl)URL.revokeObjectURL(audioUrl)});
 })();
+
+/* REGISTROS DEL BOT */
+async function loadRegistros(){
+ try{
+  const d=await api('/api/bot-activity');
+  $('regStats').innerHTML=d.stats.length?d.stats.map(s=>`<b>${s.type}</b>: ${s.n}`).join(' · '):'Todavía no hay actividad registrada.';
+  $('regTopics').innerHTML=d.topics.length?d.topics.map(t=>`${t.topic} (${t.count})`).join(' · '):'Sin temas aún.';
+  $('regUnanswered').innerHTML=d.unanswered.length?d.unanswered.map(u=>`“${u.detail}” ×${u.n}`).join('<br>'):'Nada sin respuesta. 🎉';
+  $('regRecent').innerHTML=d.recent.length?d.recent.map(r=>`${r.created_at} · <b>${r.type}</b> ${r.detail||''} <small>${r.page||''}</small>`).join('<br>'):'Sin actividad aún.';
+ }catch(e){$('regStats').textContent='No se pudieron cargar los registros: '+e.message;}
+ loadTraining();
+}
+async function loadTraining(){
+ try{
+  const d=await api('/api/bot-training');
+  $('trainList').innerHTML=d.training.length?d.training.map(t=>`<div>“${t.question}” → ${t.answer} <button type="button" data-del="${t.id}">✕</button></div>`).join(''):'Todavía no agregas entrenamientos.';
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await api('/api/bot-training',{method:'DELETE',body:JSON.stringify({id:Number(b.dataset.del)})});loadTraining();});
+ }catch(e){$('trainList').textContent='Error: '+e.message;}
+}
+if($('trainSave')){
+ $('trainSave').onclick=async()=>{
+  try{await api('/api/bot-training',{method:'POST',body:JSON.stringify({question:$('trainQ').value,answer:$('trainA').value})});
+  $('trainStatus').textContent='Entrenamiento guardado. El bot ya lo usa en la página.';$('trainQ').value='';$('trainA').value='';loadTraining();}
+  catch(e){$('trainStatus').textContent=e.message;}
+ };
+ $('testGo').onclick=async()=>{
+  const q=$('testQ').value.trim().toLowerCase();if(!q)return;
+  try{const d=await api('/api/bot-training');
+   const hit=d.training.find(t=>q.includes(t.question.toLowerCase())||t.question.toLowerCase().includes(q));
+   $('testOut').textContent=hit?('Bot: '+hit.answer):'El bot no tiene entrenamiento para eso todavía; respondería con sus respuestas normales o diría que no sabe (y quedaría registrado sin respuesta).';
+  }catch(e){$('testOut').textContent=e.message;}
+ };
+ loadRegistros();
+}

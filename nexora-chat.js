@@ -81,6 +81,10 @@ idb.open().then(async ok=>{
 function learnCat(q){const k=q.toLowerCase().trim().slice(0,30);if(!k)return;mem.cats[k]=(mem.cats[k]||0)+1;saveMem(mem);
  fetch('/api/bot-memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({topic:k})}).catch(()=>{});}
 let popular=[];
+function logAct(type,detail){fetch('/api/bot-activity',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type,detail:(detail||'').slice(0,120),page:location.pathname})}).catch(()=>{});}
+let training=[];
+fetch('/api/bot-training').then(r=>r.json()).then(d=>{training=d.training||[];}).catch(()=>{});
+logAct('visita',location.pathname);
 fetch('/api/bot-memory').then(r=>r.json()).then(d=>{popular=(d.popular||[]).map(x=>x.topic);}).catch(()=>{});
 function favCat(){const e=Object.entries(mem.cats).sort((a,b)=>b[1]-a[1]);return e.length?e[0][0]:null;}
 
@@ -95,7 +99,7 @@ const ARTICLES=[
  ['Anthropic y su salida a bolsa','/articulo-anthropic-ipo'],
  ['Gaming en Android','/articulo-android-gaming'],
  ['Mantenimiento de PC','/articulo-pc']];
-async function searchWallpapers(q){learnCat(q);
+async function searchWallpapers(q){learnCat(q);logAct('busqueda_fondos',q);
  const d=add('Buscando fondos de "'+q+'"...');
  try{
   const r=await fetch('/api/wallpapers?q='+encodeURIComponent(q)+'&limit=3');
@@ -110,6 +114,9 @@ async function searchWallpapers(q){learnCat(q);
 }
 function answer(raw){
  const t=raw.toLowerCase();
+ logAct('pregunta',raw);
+ const trained=training.find(x=>t.includes(x.question.toLowerCase())||x.question.toLowerCase().includes(t));
+ if(trained){add(trained.answer);logAct('respuesta_entrenada',trained.question);return;}
  if(/(cambiar|poner|establecer|aplicar|usar).*(fondo|wallpaper)|fondo de pantalla/.test(t)){
   add('Primero descarga el fondo que te guste. Luego:\n• Android: abre la imagen en Galería → ⋮ → "Establecer como fondo".\n• iPhone: Fotos → Compartir → "Usar como fondo de pantalla".\n• Windows: clic derecho en la imagen → "Establecer como fondo de escritorio".\n¿Quieres que te busque uno? Escríbeme "fondos de" y el tema.');return;}
  const fondo=t.match(/(?:fondo|fondos|wallpaper|imagen|imágenes|imagenes)(?:\s+de|\s+sobre)?\s+(.+)/);
@@ -169,6 +176,7 @@ function answer(raw){
   add('Estás en '+donde+' ('+p+'). Si quieres ir a otra parte, dime "ayuda" y te muestro las opciones.');return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
+ logAct('sin_respuesta',raw);
  add('No estoy seguro de eso todavía. Puedo buscar fondos (ej. "fondos de espacio"), mostrarte artículos o ayudarte a llegar a una sección. Escribe "ayuda" para ver opciones.');
 }
 box.querySelector('#nx-chat-form').onsubmit=e=>{
