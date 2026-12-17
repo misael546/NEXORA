@@ -11,7 +11,7 @@ async function loadPublishedArticles(){
     (data.articles||[]).forEach(article=>{
       if(grid.querySelector('[data-slug="'+CSS.escape(article.slug)+'"]'))return;
       const card=document.createElement("article");card.className="article-card";card.dataset.slug=article.slug;card.dataset.search=[article.title,article.category,article.excerpt].join(" ").toLocaleLowerCase("es");
-      const link=document.createElement("a");link.href="leer.html?slug="+encodeURIComponent(article.slug);
+      const link=document.createElement("a");link.href="articulos.html";
       const visual=document.createElement("div");visual.className="article-visual "+(article.category==="NEXORA AI"?"visual-ai":article.category==="NEXORA GAMING"?"visual-game":"visual-tech");
       const symbol=document.createElement("span");symbol.className=article.category==="NEXORA AI"?"visual-orb":article.category==="NEXORA GAMING"?"pixel-shape":"tech-symbol";symbol.textContent=article.category==="NEXORA AI"?"✳":article.category==="NEXORA GAMING"?"▦":"⌘";
       const label=document.createElement("span");label.className="visual-label";label.textContent=article.category;visual.append(symbol,label);

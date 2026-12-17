@@ -132,7 +132,7 @@ function answer(raw){
  if(/fotoeditor|editar (una |mi )?(foto|imagen)|filtro|brillo|contraste|saturaci|blanco y negro|sepia|girar|voltear/.test(t)){
   add('En el <a href="/remove-bg">Fotoeditor</a> puedes ajustar brillo, contraste y saturación, aplicar blanco y negro, sepia o vivo, y girar o voltear tu foto antes de descargarla.','bot',true);return;}
  if(/quitar fondo|remove|recortar/.test(t)){add('Para quitar el fondo de una imagen usa <a href="/remove-bg">Quitar fondo</a>.','bot',true);return;}
- if(/nova/.test(t)){add('NOVA es nuestro robotito. Conócelo en <a href="/nova">Nova</a>.','bot',true);return;}
+ if(/nova/.test(t)){add('NOVA es nuestro robotito, la mascota de NEXORA.','bot',true);return;}
  if(/contacto|correo|email|hablar/.test(t)){add('Puedes escribirnos desde <a href="/contacto">Contacto</a>.','bot',true);return;}
  if(/qué es nexora|que es nexora|acerca|quiénes|quienes/.test(t)){
   add('NEXORA es una página en español sobre inteligencia artificial, videojuegos y tecnología, con artículos, una galería de más de 15,000 fondos y un motor de animación cuadro por cuadro. Más en <a href="/acerca">Acerca de</a>.','bot',true);return;}
@@ -172,7 +172,7 @@ function answer(raw){
   searchWallpapers(tema);return;}
  if(/en qué página|en que pagina|dónde estoy|donde estoy|qué página es esta|que pagina es esta/.test(t)){
   const p=location.pathname;
-  const donde=p==='/'?'la página principal':p.startsWith('/articulo-')?'un artículo':({'/wallpaper':'la galería de fondos','/fondos':'la galería de fondos','/animar':'el motor de animación','/videos':'la sección de videos','/remove-bg':'el Fotoeditor','/nova':'la página de Nova','/contacto':'la página de contacto','/acerca':'la página Acerca de'}[p]||'una sección de NEXORA');
+  const donde=p==='/'?'la página principal':p.startsWith('/articulo-')?'un artículo':({'/wallpaper':'la galería de fondos','/fondos':'la galería de fondos','/animar':'el motor de animación','/videos':'la sección de videos','/remove-bg':'el Fotoeditor','/contacto':'la página de contacto','/acerca':'la página Acerca de'}[p]||'una sección de NEXORA');
   add('Estás en '+donde+' ('+p+'). Si quieres ir a otra parte, dime "ayuda" y te muestro las opciones.');return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
