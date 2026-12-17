@@ -19,12 +19,6 @@ const topics=[
  ["gaming","video game digital art pixel art game scenery","gaming"],
  ["gaming-pixel","pixel art landscape retro game art","gaming"],
  ["gaming-concept","video game concept art game environment","gaming"],
- ["abstract","abstract colorful digital art gradient","abstracto"],
- ["minimal","minimal landscape fog mountains simple","minimalista"],
- ["minimal-photo","minimalist photography simple composition","minimalista"],
- ["minimal-shapes","geometric shapes minimal art","minimalista"],
- ["illustration","digital illustration fantasy concept art","arte"],
- ["illustration-drawing","illustration digital painting fantasy art","arte"],
  ["anime-art","anime manga art drawing","anime"],
  ["anime-illustration","manga illustration character drawing","anime"],
  ["animals-birds","bird wildlife photography","animales"]
@@ -97,6 +91,42 @@ function saveState(){
  writeFileSync(statePath,JSON.stringify(cursors,null,2)+"\n");
 }
 
+// Limpieza profunda (orden de Yonis 2026-12-16): solo quedan naturaleza,
+// paisajes, animales, espacio, anime y gaming. Fuera basura y repetidas.
+async function deepCleanup(){
+ const base="https://nexora-ey8.pages.dev/api/wallpapers";
+ const junkRe=/interior|ikea|magazine|scan|document|diagram|logo|screenshot|circuit|unesco|dpla|computer entertainer|annual report|proceedings|skeleton|esqueleto|anatomy|textbook|graph paper|poster|advertisement|newspaper|watermark|book|libro|cover|portada|quote|meme|comic|manga page/i;
+ const toDelete=new Set();const seenT=new Set();
+ const cats=[["autos",9999],["arquitectura",9999],["tecnologia",9999],["ciudades",9999],["arte",9999],["minimalista",9999],["abstracto",9999],
+  ["naturaleza",0],["paisajes",0],["animales",0],["espacio",0],["anime",0],["gaming",0]];
+ for(const [cat,dropAll] of cats){
+  let page=1,total=1;
+  while((page-1)*48<total){
+   const r=await fetch(base+"?category="+cat+"&limit=48&page="+page,{headers:{"User-Agent":"NEXORA-WallpaperBot/2.1"}});
+   if(!r.ok)break;
+   const d=await r.json();total=d.total||0;
+   for(const w of d.wallpapers||[]){
+    const k=w.title.toLowerCase().replace(/[\d\W]+/g," ").trim();
+    if(dropAll||junkRe.test(w.title)||seenT.has(k))toDelete.add(w.id);
+    seenT.add(k);
+   }
+   page++;await pause(300);
+  }
+  console.log("Limpieza",cat,"total",total,"a borrar acumulado",toDelete.size);
+ }
+ const ids=[...toDelete];let deleted=0;
+ const headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","User-Agent":"NEXORA-WallpaperBot/2.1 (contact: https://nexora-ey8.pages.dev/)"};
+ if(accessClientId){headers["CF-Access-Client-Id"]=accessClientId;headers["CF-Access-Client-Secret"]=accessClientSecret;}
+ for(let i=0;i<ids.length;i+=200){
+  const r=await fetch(endpoint,{method:"DELETE",headers,body:JSON.stringify({ids:ids.slice(i,i+200)})});
+  const d=await r.json().catch(()=>({}));
+  deleted+=Number(d.deleted||0);
+  console.log("Limpieza lote",i/200+1,JSON.stringify(d));
+ }
+ console.log("Limpieza profunda: eliminados",deleted,"de",ids.length);
+}
+await deepCleanup();
+
 for(const topic of topics){
  let offset=Math.max(0,Number(cursors[topic.key]||0));
  let accepted=0,scanned=0,skipped=0;
@@ -160,9 +190,6 @@ const openverseTopics=[
  ["space","galaxy nebula astronomy space","espacio"],
  ["anime","anime manga illustration","anime"],
  ["gaming","video game pixel art game environment","gaming"],
- ["digital-art","fantasy digital illustration concept art","arte"],
- ["abstract","abstract art texture geometric","abstracto"],
- ["minimal","minimalist geometric simple composition","minimalista"],
  ["flowers","flower botanical macro photography","naturaleza"],
  ["travel","travel scenic road mountains coast","paisajes"],
  ["ocean","ocean sea marine coast photography","paisajes"]
