@@ -25,7 +25,7 @@
 <p id="planets"></p>
 <p><input id="player-name" type="text" maxlength="20" placeholder="Tu nombre" style="padding:12px;border-radius:10px"></p>
 <p><button id="play" class="button button-primary" type="button">▶ Jugar</button></p>
-<p>En teléfono muévete con el joystick. En PC con WASD o flechas.</p>
+<p>En teléfono muévete con el joystick. En PC con WASD o flechas. Las estrellas doradas grandes ⭐ valen +50 pts y te hacen crecer más rápido.</p>
 </div>
 <div id="game-wrap" hidden>
 <canvas id="game"></canvas>
@@ -60,7 +60,8 @@ let me,stars=[],bots=[],score=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function resize(){W=cv.width=cv.clientWidth||900;H=cv.height=cv.clientHeight||540;}
 addEventListener('resize',resize);
-function spawnStars(n){for(let i=0;i<n;i++)stars.push({x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(2,4)});}
+function spawnStars(n){for(let i=0;i<n;i++){const big=Math.random()<.08;
+ stars.push({x:rnd(0,WORLD),y:rnd(0,WORLD),r:big?rnd(6,8):rnd(2,4),big});}}
 function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor(rnd(0,PLANETS.length)),
  name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0,apex:0,pts:Math.floor(rnd(0,400))};}
 function start(){
@@ -132,7 +133,9 @@ function loop(ts){
  me.x=Math.max(me.r,Math.min(WORLD-me.r,me.x+mx*speed*dt));
  me.y=Math.max(me.r,Math.min(WORLD-me.r,me.y+my*speed*dt));
  // estrellas
- stars=stars.filter(s=>{if(eat(me,s,7)){score+=10;return false;}return true;});
+ stars=stars.filter(s=>{if(eat(me,s,s.big?45:7)){score+=s.big?50:10;
+  if(s.big)$('game-msg').textContent='⭐ ¡Estrella dorada! +50 pts y crecimiento extra.';
+  return false;}return true;});
  evolve(me);for(const b of bots){b.pts+=dt*2;evolve(b);}
  // GRAVEDAD DE ENJAMBRE: los pequeños rodeando a un grande lo drenan.
  // Solo funciona en equipo (3+ aliados cerca) para no dañar el juego.
@@ -156,7 +159,7 @@ function loop(ts){
   const bs=220/Math.sqrt(b.r/18);
   b.x=Math.max(b.r,Math.min(WORLD-b.r,b.x+Math.cos(b.a)*bs*dt));
   b.y=Math.max(b.r,Math.min(WORLD-b.r,b.y+Math.sin(b.a)*bs*dt));
-  stars=stars.filter(s=>!eat(b,s,5));
+  stars=stars.filter(s=>{if(eat(b,s,s.big?30:5)){b.pts+=s.big?50:10;return false;}return true;});
   if(b.p===me.p){/* aliado: mismo planeta, no se atacan */}
   else if(power(me)>power(b)*1.15&&Math.hypot(me.x-b.x,me.y-b.y)<me.r){
    me.r=Math.sqrt(me.r*me.r+b.r*b.r*.6);score+=Math.round(b.r*5);
@@ -176,10 +179,13 @@ function loop(ts){
 function draw(){
  ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
  const camX=me.x-W/2,camY=me.y-H/2;
- ctx.fillStyle='#fde68a';
  for(const s of stars){const x=s.x-camX,y=s.y-camY;
-  if(x<-10||y<-10||x>W+10||y>H+10)continue;
-  ctx.beginPath();ctx.arc(x,y,s.r,0,6.29);ctx.fill();}
+  if(x<-12||y<-12||x>W+12||y>H+12)continue;
+  ctx.fillStyle=s.big?'#f59e0b':'#fde68a';
+  const rr=s.big?s.r+Math.sin(Date.now()/220)*1.6:s.r;
+  ctx.beginPath();ctx.arc(x,y,rr,0,6.29);ctx.fill();
+  if(s.big){ctx.strokeStyle='rgba(245,158,11,.55)';ctx.lineWidth=3;
+   ctx.beginPath();ctx.arc(x,y,rr+4,0,6.29);ctx.stroke();}}
  const drawPlanet=(o,label)=>{
   const x=o.x-camX,y=o.y-camY;
   ctx.font=(o.r*2)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
