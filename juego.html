@@ -269,13 +269,13 @@ function draw(){
    for(let i=0;i<8;i++){const a=t+i*0.785;
     ctx.beginPath();ctx.moveTo(x+Math.cos(a)*o.r*1.15,y+bob+Math.sin(a)*o.r*1.15);
     ctx.lineTo(x+Math.cos(a)*o.r*1.45,y+bob+Math.sin(a)*o.r*1.45);ctx.stroke();}}
-  if(o.p!==2){ // Saturno ya trae su aro, no ponerle otro
-   ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;
-   ctx.beginPath();ctx.ellipse(x,y+bob,o.r*1.35,o.r*.42,-.35,0,6.29);ctx.stroke();
-  }
   ctx.font=(o.r*2)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.shadowColor=o.apex?'#f59e0b':'#38bdf8';ctx.shadowBlur=22;
   ctx.fillText(o.apex?'☀️':PLANETS[o.p][0],x,y+bob);ctx.shadowBlur=0;
+  // luna orbitando cada planeta
+  const ma=t*1.6+o.x;
+  ctx.font=Math.max(10,o.r*.45)+'px serif';
+  ctx.fillText('🌙',x+Math.cos(ma)*o.r*1.5,y+bob+Math.sin(ma)*o.r*.7);
   ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';
   ctx.fillText(label+(o.apex?' ⭐'+o.apex:''),x,y-o.r-10);};
  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;
