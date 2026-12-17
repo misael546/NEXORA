@@ -5,6 +5,8 @@ async function ensure(env:Env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS community_videos (id INTEGER PRIMARY KEY AUTOINCREMENT, drive_id TEXT, title TEXT, author TEXT, created_at TEXT DEFAULT (datetime('now')))").run();
 }
 function driveId(url:string):string|null{
+ const yt=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+ if(yt)return "yt:"+yt[1];
  const m=url.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||url.match(/[?&]id=([\w-]+)/);
  return m?m[1]:null;
 }
@@ -19,7 +21,7 @@ export const onRequest:PagesFunction<Env>=async({request,env})=>{
   const id=driveId(String(input.url||""));
   const title=String(input.title||"").trim().slice(0,100);
   const author=String(input.author||"Anónimo").trim().slice(0,40)||"Anónimo";
-  if(!id)return Response.json({error:"Ese enlace no parece de Google Drive. Copia el enlace de compartir del archivo."},{status:400});
+  if(!id)return Response.json({error:"Pega un enlace de Google Drive o de YouTube."},{status:400});
   if(!title)return Response.json({error:"Ponle un título a tu video."},{status:400});
   const dup=await env.DB.prepare("SELECT id FROM community_videos WHERE drive_id=?").bind(id).first();
   if(dup)return Response.json({error:"Ese video ya está publicado."},{status:409});
