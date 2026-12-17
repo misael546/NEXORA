@@ -137,6 +137,8 @@ function answer(raw){
  if(/video/.test(t)){add('La sección de videos está en <a href="/videos">Videos</a>.','bot',true);return;}
  if(/fotoeditor|editar (una |mi )?(foto|imagen)|filtro|brillo|contraste|saturaci|blanco y negro|sepia|girar|voltear/.test(t)){
   add('En el <a href="/remove-bg">Fotoeditor</a> puedes ajustar brillo, contraste y saturación, aplicar blanco y negro, sepia o vivo, y girar o voltear tu foto antes de descargarla.','bot',true);return;}
+ if(/nexora voice|texto a voz|convertir.*(a voz|en audio)|leer.*en voz alta|voz(es)? (ia|con ia|artificial)|audio con voz/.test(t)){
+  add('En <a href="/voice">NEXORA Voice</a> pegas un texto (hasta 1,000 caracteres), eliges entre cinco voces en español, lo escuchas y puedes descargar el audio en MP3. Nada se guarda en los servidores.','bot',true);return;}
  if(/quitar fondo|remove|recortar/.test(t)){add('Para quitar el fondo de una imagen usa <a href="/remove-bg">Quitar fondo</a>.','bot',true);return;}
  if(/nova/.test(t)){add('NOVA es nuestro robotito, la mascota de NEXORA.','bot',true);return;}
  if(/contacto|correo|email|hablar/.test(t)){add('Puedes escribirnos desde <a href="/contacto">Contacto</a>.','bot',true);return;}
@@ -199,7 +201,7 @@ function answer(raw){
  if(/privacidad|qué datos|que datos|guardas de mí|guardas de mi|mis datos|me rastreas/.test(t)){
   add('Solo guardo lo clave en tu propio navegador: tus temas favoritos y cuántas veces entras, para saludarte mejor. La memoria colectiva solo cuenta temas buscados, sin guardar conversaciones completas.');return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
-  add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
+  add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Convertir texto a voz con NEXORA Voice\n• Contacto y secciones de la página');return;}
  logAct('sin_respuesta',raw);
  add('No estoy seguro de eso todavía. Puedo buscar fondos (ej. "fondos de espacio"), mostrarte artículos o ayudarte a llegar a una sección. Escribe "ayuda" para ver opciones.');
 }
