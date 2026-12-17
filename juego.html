@@ -120,14 +120,14 @@ $('chat-send').onpointerdown=()=>{
  fetch('/api/game-chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:me.name,text:t})}).catch(()=>{});
  $('chat-in').value='';
 };
-let lastChatId=0,remotePlayers=[],myId=Math.random().toString(36).slice(2);
+let lastChatId=0,remotePlayers=[],presenceId=Math.random().toString(36).slice(2);
 setInterval(async()=>{
  if(!playing||!me)return;
  try{
   await fetch('/api/game-players',{method:'POST',headers:{'content-type':'application/json'},
-   body:JSON.stringify({id:myId,name:me.name,planet:me.p,x:me.x,y:me.y,r:me.r,apex:me.apex,score})});
+   body:JSON.stringify({id:presenceId,name:me.name,planet:me.p,x:me.x,y:me.y,r:me.r,apex:me.apex,score})});
   const r=await fetch('/api/game-players');const j=await r.json();
-  remotePlayers=(j.players||[]).filter(p=>p.id!==myId)
+  remotePlayers=(j.players||[]).filter(p=>p.id!==presenceId)
    .map(p=>({x:p.x,y:p.y,r:p.r,p:p.planet,apex:p.apex,name:p.name,pts:p.score}));
  }catch(_){}
 },1000);
