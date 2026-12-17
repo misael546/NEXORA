@@ -30,7 +30,7 @@
 <canvas id="game"></canvas>
 <div id="hud"></div>
 <button id="chat-toggle" type="button" style="position:absolute;left:14px;top:90px;padding:10px 14px;border-radius:999px;font-weight:800">💬 Chat</button>
-<div id="chat" hidden style="position:absolute;left:14px;top:140px;width:230px;max-height:150px;overflow:hidden;font-size:13px;color:#e2e8f0;text-shadow:0 1px 3px #000"></div>
+<div id="chat" hidden style="position:absolute;left:14px;top:140px;width:230px;height:150px;overflow-y:auto;background:rgba(75,85,99,.92);border-radius:14px;padding:10px;touch-action:pan-y;font-size:13px;color:#e2e8f0;text-shadow:0 1px 3px #000"></div>
 <div id="chat-box" hidden style="position:absolute;left:14px;top:210px;display:flex;gap:6px">
 <input id="chat-in" placeholder="Chat global…" maxlength="80" style="width:130px;padding:9px;border-radius:999px;border:0">
 <button id="chat-send" type="button" style="padding:9px 14px;border-radius:999px;font-weight:800">Enviar</button></div>
@@ -107,7 +107,7 @@ setInterval(()=>{
 function addChat(who,text){
  const d=document.createElement('div');d.textContent=who+': '+text;
  $('chat').appendChild(d);
- while($('chat').children.length>6)$('chat').firstChild.remove();
+ setTimeout(()=>d.remove(),60000);$('chat').scrollTop=$('chat').scrollHeight;
 }
 $('chat-toggle').onpointerdown=()=>{
  const open=$('chat').hidden;
