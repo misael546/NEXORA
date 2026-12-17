@@ -174,6 +174,8 @@ function answer(raw){
   const p=location.pathname;
   const donde=p==='/'?'la página principal':p.startsWith('/articulo-')?'un artículo':({'/wallpaper':'la galería de fondos','/fondos':'la galería de fondos','/animar':'el motor de animación','/videos':'la sección de videos','/remove-bg':'el Fotoeditor','/contacto':'la página de contacto','/acerca':'la página Acerca de'}[p]||'una sección de NEXORA');
   add('Estás en '+donde+' ('+p+'). Si quieres ir a otra parte, dime "ayuda" y te muestro las opciones.');return;}
+ if(/pc lenta|computadora lenta|laptop lenta|mantenimiento de (pc|computadora)|limpiar (mi )?(pc|computadora)|se traba|va lento/.test(t)){
+  add('Si tu compu va lenta, empieza por cerrar programas que no uses, revisar qué arranca solo al encender y liberar espacio en disco. Te dejo la guía completa: <a href="/articulo-pc">Mantenimiento de PC</a>','bot',true);return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
  logAct('sin_respuesta',raw);
