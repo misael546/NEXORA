@@ -85,14 +85,6 @@ function connectServer(){
   ws.onmessage=e=>{
    let m;try{m=JSON.parse(e.data);}catch(_){return;}
    if(m.type==='welcome')myId=m.id||m.playerId;
-   if(m.type==='state'&&Array.isArray(m.players)){
-    const others=m.players.filter(p=>p.id!==myId);
-    bots=others.map(p=>({x:p.x*5,y:p.y*5,r:p.size||p.r||18,p:Math.max(0,PLANETS.findIndex(pl=>pl[1]===p.planet)),
-     name:p.name||'Jugador',apex:p.apex||0,pts:p.points||p.pts||0,a:0,t:9}));
-    const mine=m.players.find(p=>p.id===myId);
-    if(mine){score=mine.points||mine.pts||score;}
-    if(Array.isArray(m.stars)&&m.stars.length)stars=m.stars.map(st=>({x:st.x*5,y:st.y*5,r:st.r||3,team:st.team}));
-   }
    if(m.type==='gameover')$('game-msg').textContent='⭐ ¡Alguien llegó a ALPHA y la sala se limpió!';
   };
   ws.onclose=()=>{online=false;};
