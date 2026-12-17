@@ -154,6 +154,7 @@ function answer(raw){
  if(/celular|móvil|movil|teléfono|telefono|android|iphone/.test(t)){add('La página funciona en celular. Los fondos se descargan en alta resolución y sirven para pantalla de inicio o bloqueo.');return;}
  if(/quién hizo|quien hizo|creador|dueño|dueno/.test(t)){add('NEXORA lo creó Yonis, también conocido por su música como adixto.');return;}
  if(/adixto|música|musica|canción|cancion|rap|beat/.test(t)){add('adixto es el proyecto musical del creador de NEXORA. En su página de Facebook sube rolas y retos de rap cada día.');return;}
+ if(/jugar|nexora game|juego de planetas|come estrellas|planeta alpha/.test(t)){add('¡Aquí mismo puedes jugar! En <a href="/juego">NEXORA Game</a> eliges tu planeta, comes estrellas para crecer y tratas de volverte el Planeta Alpha, el Sol que devora todo. Ojo: los planetas pequeños aliados pueden rodear a uno grande y drenarlo con su gravedad.','bot',true);return;}
  if(/juego|videojuego|gaming/.test(t)){add('De videojuegos tenemos el artículo de <a href="/articulo-gta-vi">GTA VI</a> y el de <a href="/articulo-android-gaming">gaming en Android</a>. También puedes pedirme fondos de gaming.','bot',true);return;}
  if(/inteligencia artificial|\bia\b|chatgpt|robot/.test(t)){add('De tecnología te puedo buscar fondos o mostrarte los artículos de la página.');return;}
  if(/adiós|adios|bye|hasta luego|nos vemos/.test(t)){add('¡Hasta luego! Aquí sigo en la burbuja cuando vuelvas.');return;}
