@@ -1,9 +1,6 @@
 const $=id=>document.getElementById(id);let articles=[],current=null;
 function note(message,type=""){const n=$("notice");n.textContent=message;n.className="notice "+type}
-function renderList(){const box=$("articleList");box.innerHTML="";if(!articles.length){box.innerHTML='<p class="empty">Todavía no hay publicaciones creadas desde el panel.</p>';return}articles.forEach(a=>{const b=document.createElement("button");b.className="article-item";b.dataset.slug=a.slug;const title=document.createElement("strong"),meta=document.createElement("small");title.textContent=a.title;meta.textContent=a.category+" · "+(a.status==="published"?"Publicado":"Borrador");b.append(title,meta);b.addEventListener("click",()=>fill(a));box.append(b)})}
 async function api(url,options={}){const r=await fetch(url,{...options,headers:{"content-type":"application/json",...(options.headers||{})}});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||("Error "+r.status));return data}
-async function load(){try{const data=await api("/api/admin/articles");articles=data.articles||[];renderList();note("Panel conectado. Tus publicaciones están listas para administrarse.","ok")}catch(e){note("No se pudo abrir el panel: "+e.message+". Comprueba el acceso protegido y la configuración de Cloudflare.","error")}}
-formReset();
 /* NEXORA VOICE · Workers AI · escucha integrada y descarga opcional */
 (()=>{
  const text=$("voiceText"),generate=$("voiceGenerate"),status=$("voiceStatus"),area=$("voiceDownloadArea"),audio=$("voiceAudio"),download=$("voiceDownload");
