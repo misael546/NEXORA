@@ -121,6 +121,8 @@ function answer(raw){
   add('Uy, perdón por eso. Recarga la página y revisa tu conexión; si sigue igual, cuéntanos qué sección es y qué pasó en <a href="/contacto">Contacto</a> y lo revisamos.','bot',true);return;}
  if(/(cambiar|poner|establecer|aplicar|usar).*(fondo|wallpaper)|fondo de pantalla/.test(t)){
   add('Primero descarga el fondo que te guste. Luego:\n• Android: abre la imagen en Galería → ⋮ → "Establecer como fondo".\n• iPhone: Fotos → Compartir → "Usar como fondo de pantalla".\n• Windows: clic derecho en la imagen → "Establecer como fondo de escritorio".\n¿Quieres que te busque uno? Escríbeme "fondos de" y el tema.');return;}
+ if(/resoluci[oó]n|tama[ñn]o (ideal|recomendado)|medidas (de|para)|full hd|\b4k\b|1080|1920/.test(t)){
+  add('Guía rápida de tamaño:\n• Celular: 1080×1920 (vertical) o más.\n• PC/laptop: 1920×1080 (Full HD); si tu pantalla es 4K, 3840×2160.\nElige una imagen igual o más grande que tu pantalla para que no se vea borrosa ni estirada. ¿Te busco fondos de algún tema?');return;}
  const fondo=t.match(/(?:fondo|fondos|wallpaper|imagen|imágenes|imagenes)(?:\s+de|\s+sobre)?\s+(.+)/);
  if(fondo){searchWallpapers(fondo[1].replace(/[?.!]/g,'').trim());return;}
  if(/hola|buenas|qué tal|que tal/.test(t)){add('¡Hola! ¿Buscas fondos, un artículo o ayuda con algo de la página?');return;}
