@@ -208,13 +208,12 @@ function evolve(o){
  }
 }
 function enterAlphaWorld(){
- inMegaWorld=true;WORLD=16000;
- me.r=80;me.x=WORLD/2;me.y=WORLD/2;
- stars=[];spawnStars(2400);
- bots=Array.from({length:9},newBot);
- for(const b of bots){b.r=50+Math.random()*50;b.pts=1000+Math.random()*500;b.apex=1;}
- portals=[{x:1000,y:1000,name:'Mundo Tierra'},{x:WORLD-1000,y:1000,name:'Mundo Marte'},{x:1000,y:WORLD-1000,name:'Mundo Saturno'},{x:WORLD-1000,y:WORLD-1000,name:'Mundo Neptuno'}];
- $('game-msg').textContent='⭐ ¡ALPHA! Llegaste a la sala privada de los Alphas como una estrella. Las salas son mundos: usa los portales para ir a otros.';
+ inMegaWorld=true;WORLD=2400; // sala pequeña de las estrellas
+ me.r=60;me.x=WORLD/2;me.y=WORLD/2;
+ stars=[]; // aquí no hay estrellas para recoger: ellas son las estrellas
+ bots=[];
+ portals=[{x:WORLD-200,y:200,name:'Sala vacía'}]; // portal esquina superior derecha
+ $('game-msg').textContent='⭐ ¡ALPHA! Sala de las estrellas. El portal de la esquina superior derecha lleva a otra sala, vacía de momento.';
 }
 function enterMegaWorld(){
  inMegaWorld=true;WORLD=9000;
@@ -290,7 +289,7 @@ function loop(ts){
  }
  if(inMegaWorld)for(const p of portals){
   if(Math.hypot(me.x-p.x,me.y-p.y)<me.r+30){
-   $('game-msg').textContent='🌀 Portal a '+p.name+': viajaste a otro mundo.';
+   $('game-msg').textContent='🌀 Portal: entraste a la sala vacía.';stars=[];bots=[];portals=[];
    me.x=Math.random()*WORLD;me.y=Math.random()*WORLD;
   }
  }
@@ -305,8 +304,8 @@ function loop(ts){
  requestAnimationFrame(loop);
 }
 function draw(){
- ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='#38bdf8';ctx.lineWidth=6;
+ ctx.fillStyle=inMegaWorld?'#f8fafc':'#05070f';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle=inMegaWorld?'#94a3b8':'#38bdf8';ctx.lineWidth=6;
  ctx.strokeRect(-(me.x-W/2),-(me.y-H/2),WORLD,WORLD);
  const camX=me.x-W/2,camY=me.y-H/2;
  for(const s of stars){const x=s.x-camX,y=s.y-camY;
