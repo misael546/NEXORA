@@ -31,7 +31,7 @@
 <canvas id="game"></canvas>
 <div id="hud"></div>
 <div id="joy"><div id="joy-knob"></div></div>
-<button id="explode" type="button" style="position:absolute;bottom:18px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">💥 Explotar y donar</button>
+<button id="explode" type="button" style="position:absolute;bottom:18px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">💥 Explota</button>
 </div>
 <p id="game-msg" role="status"></p>
 </div></main>
@@ -79,7 +79,7 @@ $('explode').onclick=()=>{
  const donated=Math.max(5,Math.round(me.r));
  for(let i=0;i<donated;i++){
   const a=Math.random()*6.28,d=Math.random()*me.r*2.2;
-  stars.push({x:Math.max(0,Math.min(WORLD,me.x+Math.cos(a)*d)),y:Math.max(0,Math.min(WORLD,me.y+Math.sin(a)*d)),r:3});
+  stars.push({x:Math.max(0,Math.min(WORLD,me.x+Math.cos(a)*d)),y:Math.max(0,Math.min(WORLD,me.y+Math.sin(a)*d)),r:3,team:me.p});
  }
  score=Math.max(0,score-donated*5);
  me.r=18;me.apex=0;
