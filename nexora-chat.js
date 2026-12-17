@@ -122,6 +122,8 @@ function answer(raw){
  if(/anim|fotograma|sprite/.test(t)){
   add('En <a href="/animar">Animar</a> puedes subir tus fotogramas en secuencia y el motor los anima. También acepta una hoja de sprites: ajusta Columnas y Filas y pulsa "Cortar en fotogramas".','bot',true);return;}
  if(/video/.test(t)){add('La sección de videos está en <a href="/videos">Videos</a>.','bot',true);return;}
+ if(/fotoeditor|editar (una |mi )?(foto|imagen)|filtro|brillo|contraste|saturaci|blanco y negro|sepia|girar|voltear/.test(t)){
+  add('En el <a href="/remove-bg">Fotoeditor</a> puedes ajustar brillo, contraste y saturación, aplicar blanco y negro, sepia o vivo, y girar o voltear tu foto antes de descargarla.','bot',true);return;}
  if(/quitar fondo|remove|recortar/.test(t)){add('Para quitar el fondo de una imagen usa <a href="/remove-bg">Quitar fondo</a>.','bot',true);return;}
  if(/nova/.test(t)){add('NOVA es nuestro robotito. Conócelo en <a href="/nova">Nova</a>.','bot',true);return;}
  if(/contacto|correo|email|hablar/.test(t)){add('Puedes escribirnos desde <a href="/contacto">Contacto</a>.','bot',true);return;}
