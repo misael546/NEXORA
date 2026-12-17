@@ -126,6 +126,8 @@ function answer(raw){
   add('Estos son los artículos de NEXORA:<br>'+ARTICLES.map(a=>`<a href="${a[1]}">${a[0]}</a>`).join('<br>'),'bot',true);return;}
  if(/gta/.test(t)){add('Tenemos un artículo de GTA VI: <a href="/articulo-gta-vi">GTA VI: récords y ventas</a>','bot',true);return;}
  if(/nvidia/.test(t)){add('Aquí está: <a href="/articulo-nvidia-sec">NVIDIA y la SEC</a>','bot',true);return;}
+ if(/fps|cuadros por segundo|fotogramas por segundo|velocidad de (la )?animaci[oó]n/.test(t)){
+  add('Los fps son los fotogramas por segundo: a 6 fps se ve tranquilo y retro, a 12 fps ya se siente fluido estilo caricatura, y a 24 fps es muy suave pero necesitas el doble de dibujos. Para empezar prueba 12 en <a href="/animar">Animar</a> y ajusta a tu gusto.','bot',true);return;}
  if(/anim|fotograma|sprite/.test(t)){
   add('En <a href="/animar">Animar</a> puedes subir tus fotogramas en secuencia y el motor los anima. También acepta una hoja de sprites: ajusta Columnas y Filas y pulsa "Cortar en fotogramas".','bot',true);return;}
  if(/video/.test(t)){add('La sección de videos está en <a href="/videos">Videos</a>.','bot',true);return;}
