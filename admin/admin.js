@@ -75,3 +75,14 @@ if($('trainSave')){
  };
  loadRegistros();
 }
+if($('cleanupGo')){
+ $('cleanupGo').onclick=async()=>{
+  if(!confirm('¿Borrar categorías Autos, Arquitectura y Tecnología y limpiar basura y repetidas de las demás? Es permanente.'))return;
+  $('cleanupStatus').textContent='Limpiando Fondos...';
+  try{
+   const d=await api('/api/admin/cleanup-wallpapers',{method:'POST',body:'{}'});
+   const borradas=Object.values(d.results).reduce((a,b)=>a+b,0);
+   $('cleanupStatus').textContent='Listo: se borraron '+borradas+' imágenes. Quedan '+d.total+' fondos: '+d.categories.map(c=>c.category+' '+c.n).join(', ')+'.';
+  }catch(e){$('cleanupStatus').textContent='Error: '+e.message;}
+ };
+}
