@@ -179,6 +179,8 @@ function answer(raw){
   add('Estás en '+donde+' ('+p+'). Si quieres ir a otra parte, dime "ayuda" y te muestro las opciones.');return;}
  if(/pc lenta|computadora lenta|laptop lenta|mantenimiento de (pc|computadora)|limpiar (mi )?(pc|computadora)|se traba|va lento/.test(t)){
   add('Si tu compu va lenta, empieza por cerrar programas que no uses, revisar qué arranca solo al encender y liberar espacio en disco. Te dejo la guía completa: <a href="/articulo-pc">Mantenimiento de PC</a>','bot',true);return;}
+ if(/privacidad|qué datos|que datos|guardas de mí|guardas de mi|mis datos|me rastreas/.test(t)){
+  add('Solo guardo lo clave en tu propio navegador: tus temas favoritos y cuántas veces entras, para saludarte mejor. La memoria colectiva solo cuenta temas buscados, sin guardar conversaciones completas.');return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
  logAct('sin_respuesta',raw);
