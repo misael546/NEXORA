@@ -29,7 +29,7 @@
 </div>
 <div id="game-wrap" hidden>
 <canvas id="game"></canvas>
-<div id="hud"></div><div id="rank" style="position:absolute;top:70px;right:14px;color:#fff;font-weight:700;text-align:right;text-shadow:0 1px 4px #000"></div>
+<div id="hud"></div><div id="rank" style="position:absolute;top:10px;right:14px;color:#fff;font-weight:700;text-align:right;text-shadow:0 1px 4px #000"></div>
 <button id="chat-toggle" type="button" style="position:absolute;left:14px;top:45px;padding:10px 14px;border-radius:999px;font-weight:800">💬 Chat</button>
 <div id="chat" hidden style="position:absolute;left:14px;top:95px;width:230px;height:95px;overflow-y:auto;background:rgba(75,85,99,.92);border-radius:14px;padding:10px;touch-action:pan-y;overscroll-behavior:contain;word-break:break-word;font-size:13px;color:#e2e8f0;text-shadow:0 1px 3px #000"></div>
 <div id="chat-box" hidden style="position:absolute;left:14px;top:205px;display:flex;gap:6px">
@@ -67,7 +67,7 @@ let W,H,playing=false,keys={},joy={x:0,y:0};
 let me,stars=[],bots=[],score=0,particles=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function resize(){W=cv.width=cv.clientWidth||900;H=cv.height=cv.clientHeight||540;}
-addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>{$('full').hidden=!!document.fullscreenElement;setTimeout(resize,200);});
+addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>{$('full').hidden=!!document.fullscreenElement;$('mute').hidden=!!document.fullscreenElement;setTimeout(resize,200);});
 function spawnStars(n){for(let i=0;i<n;i++){const big=Math.random()<.08;
  stars.push({x:rnd(0,WORLD),y:rnd(0,WORLD),r:big?rnd(6,8):rnd(2,4),big});}}
 function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor(rnd(0,PLANETS.length)),
@@ -249,7 +249,7 @@ function loop(ts){
  me.x=Math.max(me.r,Math.min(WORLD-me.r,me.x+mx*speed*dt));
  me.y=Math.max(me.r,Math.min(WORLD-me.r,me.y+my*speed*dt));
  // estrellas
- stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==me.p)return true; // donadas: solo compañeros
+ stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==me.p&&Date.now()-(s.born||0)<120000)return true; // donadas: solo compañeros
   if(eat(me,s,s.big?45:7)){score+=s.big?50:10;sfx(s.big?880:520+Math.random()*200,s.big?.25:.08,'triangle',.12);
   if(s.big)$('game-msg').textContent='⭐ ¡Estrella dorada! +50 pts y crecimiento extra.';
   return false;}return true;});
@@ -271,7 +271,7 @@ function loop(ts){
   const bs=130/Math.sqrt(b.r/18);
   b.x=Math.max(b.r,Math.min(WORLD-b.r,b.x+Math.cos(b.a)*bs*dt));
   b.y=Math.max(b.r,Math.min(WORLD-b.r,b.y+Math.sin(b.a)*bs*dt));
-  stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==b.p)return true; // donadas: solo su equipo
+  stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==b.p&&Date.now()-(s.born||0)<120000)return true; // donadas: solo su equipo
    if(eat(b,s,s.big?30:5)){b.pts+=s.big?50:10;return false;}return true;});
   for(const c of bots){
    if(c!==b&&!(c.p===b.p&&!c.apex&&!b.apex)&&b.r>c.r*1.15&&Math.hypot(b.x-c.x,b.y-c.y)<b.r){
@@ -298,9 +298,9 @@ function loop(ts){
  if(mx||my)particles.push({x:me.x,y:me.y,vx:-mx*40+rnd(-15,15),vy:-my*40+rnd(-15,15),life:1,c:me.apex?'#fbbf24':'#7dd3fc'});
  particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.4;return p.life>0;});
  draw();
- const rank=[{name:PLANETS[me.p][1],pts:score,me:true},...bots.map(b=>({name:PLANETS[b.p][1],pts:Math.round(b.pts)}))]
+ const rank=[{name:me.name,pts:score,me:true},...bots.map(b=>({name:b.name,pts:Math.round(b.pts)})),...remotePlayers.map(p=>({name:p.name,pts:p.pts||0}))]
   .sort((a,b)=>b.pts-a.pts).slice(0,5);
- $('hud').innerHTML=PLANETS[me.p][0]+' '+me.name+(me.apex?' ⭐APEX '+me.apex:'');
+ $('hud').innerHTML='';
  $('rank').innerHTML='🏆<br>'+rank.map((r,i)=>(i+1)+'. '+(r.me?'<b>'+r.name+'</b>':r.name)+' '+r.pts).join('<br>')+'<br><b>Tú: '+score+' pts</b>';
  requestAnimationFrame(loop);
 }
