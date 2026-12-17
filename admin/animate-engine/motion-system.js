@@ -4,13 +4,16 @@
   const clamp = (v, a = 0, b = 1) =>
     Math.max(a, Math.min(b, Number.isFinite(v) ? v : a));
   const lerp = (a, b, t) => a + (b - a) * t;
-  const easing = ["smooth", "linear", "ease-in", "ease-out", "hold"];
+  const easing = ["smooth", "linear", "ease-in", "ease-out", "hold", "bounce", "elastic", "back"];
   const ease = (t, kind = "smooth") => {
     t = clamp(t);
     if (kind === "linear") return t;
     if (kind === "ease-in") return t * t;
     if (kind === "ease-out") return 1 - (1 - t) * (1 - t);
     if (kind === "hold") return 0;
+    if (kind === "back") { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+    if (kind === "elastic") return t === 0 || t === 1 ? t : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI / 3)) + 1;
+    if (kind === "bounce") { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; }
     return t * t * (3 - 2 * t);
   };
   const copyPoints = (p) =>
