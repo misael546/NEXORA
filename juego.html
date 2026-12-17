@@ -24,7 +24,7 @@
 <p>Elige tu planeta:</p>
 <p id="planets"></p>
 <p><button id="play" class="button button-primary" type="button">▶ Jugar</button></p>
-<p>En teléfono muévete con el joystick. En PC con WASD o flechas. Las estrellas doradas grandes ⭐ valen +50 pts y te hacen crecer más rápido.</p>
+<p>En teléfono muévete con el joystick. En PC con WASD o flechas. Las estrellas doradas grandes ⭐ valen +50 pts y te hacen crecer más rápido. Tus aliados (mismo planeta) llevan un anillo verde 🟢 para reconocerlos de un vistazo.</p>
 </div>
 <div id="game-wrap" hidden>
 <canvas id="game"></canvas>
@@ -187,6 +187,11 @@ function draw(){
    ctx.beginPath();ctx.arc(x,y,rr+4,0,6.29);ctx.stroke();}}
  const drawPlanet=(o,label)=>{
   const x=o.x-camX,y=o.y-camY;
+  if(o!==me&&o.p===me.p){ // aliado: mismo planeta, anillo verde pulsante
+   ctx.strokeStyle='rgba(74,222,128,.9)';ctx.lineWidth=3;
+   ctx.setLineDash([8,6]);ctx.lineDashOffset=-Date.now()/60;
+   ctx.beginPath();ctx.arc(x,y,o.r+7,0,6.29);ctx.stroke();ctx.setLineDash([]);
+  }
   ctx.font=(o.r*2)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(PLANETS[o.p][0],x,y);
   ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';
