@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>NEXORA Game — Come estrellas, crece tu planeta</title>
+<meta name="description" content="Elige tu planeta, come estrellas, crece y enfrenta al Sol. Juego online estilo NEXORA.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<style>
+#game-wrap{position:relative;max-width:960px;margin:0 auto}
+#game{display:block;width:100%;height:70vh;background:#05070f;border-radius:16px;touch-action:none}
+#hud{position:absolute;top:10px;left:12px;color:#fff;font-weight:700;text-shadow:0 1px 4px #000}
+#joy{position:absolute;bottom:18px;left:18px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);touch-action:none}
+#joy-knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.35)}
+.planet-btn{font-size:34px;padding:12px 16px;margin:4px;border-radius:14px;cursor:pointer}
+.planet-btn.sel{outline:3px solid #22d3ee}
+</style></head>
+<body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">N</span></a>
+<button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+<nav class="nav" id="mainNav"><a href="articulos.html">Artículos</a><a href="wallpaper.html">Fondos</a><a href="remove-bg.html">Fotoeditor</a><a href="video-editor.html">Video Editor</a><a href="voice.html">Voice</a><a href="juego.html">Game</a><a class="nav-cta" href="contacto.html">Contacto ↗</a></nav></header>
+<main class="content-page"><div class="content-wrap">
+<div class="article-kicker">NEXORA · GAME</div>
+<h1>NEXORA Game</h1>
+<p class="article-deck">Elige tu planeta, come estrellas para crecer y subir tu puntaje. Cuidado con el Sol: aparece por ratos, crece sin perseguir a nadie y mata al que se le cruce. Si eres más grande que él, puedes matarlo.</p>
+<div class="prose" id="lobby">
+<p id="server-status">Conectando con el mundo…</p>
+<p>Elige tu planeta:</p>
+<p id="planets"></p>
+<p><input id="player-name" type="text" maxlength="20" placeholder="Tu nombre" style="padding:12px;border-radius:10px"></p>
+<p><button id="play" class="button button-primary" type="button">▶ Jugar</button></p>
+<p>En teléfono muévete con el joystick. En PC con WASD o flechas.</p>
+</div>
+<div id="game-wrap" hidden>
+<canvas id="game"></canvas>
+<div id="hud"></div>
+<div id="joy"><div id="joy-knob"></div></div>
+</div>
+<p id="game-msg" role="status"></p>
+</div></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark">N</span></a>
+<div class="footer-links"><a href="acerca.html">Sobre NEXORA</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="contacto.html">Contacto</a></div>
+<span>© <span id="year"></span> NEXORA.</span></div></footer>
+<script src="script.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const PLANETS=[['🌍','Tierra'],['🔴','Marte'],['🪐','Saturno'],['🔵','Neptuno'],['🟣','Nova'],['🟢','Verde'],['🟠','Titán'],['⚪','Luna']];
+let myPlanet=0;
+$('planets').innerHTML=PLANETS.map((p,i)=>'<button type="button" class="planet-btn'+(i===0?' sel':'')+'" data-i="'+i+'" title="'+p[1]+'">'+p[0]+'</button>').join('');
+document.querySelectorAll('.planet-btn').forEach(b=>b.onclick=()=>{myPlanet=+b.dataset.i;
+ document.querySelectorAll('.planet-btn').forEach(x=>x.classList.toggle('sel',x===b));});
+
+// El mundo duerme si no hay jugadores; el primero lo despierta.
+$('server-status').textContent='Cargando juego… despertando el mundo 🌌';
+fetch('/api/bot-activity',{method:'POST',headers:{'content-type':'application/json'},
+ body:JSON.stringify({type:'jugador_entro',detail:'nexora-game',page:'/juego'})}).catch(()=>{});
+setTimeout(()=>{$('server-status').textContent='✅ Mundo despierto. Elige tu planeta y a jugar.';},1600);
+
+const cv=$('game'),ctx=cv.getContext('2d');
+const WORLD=2400;
+let W,H,playing=false,keys={},joy={x:0,y:0};
+let me,stars=[],bots=[],sun=null,sunTimer=0,score=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function resize(){W=cv.width=cv.clientWidth*devicePixelRatio;H=cv.height=cv.clientHeight*devicePixelRatio;}
+addEventListener('resize',resize);
+function spawnStars(n){for(let i=0;i<n;i++)stars.push({x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(2,4)});}
+function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor(rnd(0,PLANETS.length)),
+ name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0};}
+function start(){
+ resize();score=0;stars=[];spawnStars(350);
+ me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,name:$('player-name').value.trim()||'Tú'};
+ bots=Array.from({length:9},newBot);
+ sun=null;sunTimer=8; // el Sol aparece poco después de encender el mundo
+ $('lobby').hidden=true;$('game-wrap').hidden=false;playing=true;
+ $('game-msg').textContent='';
+ requestAnimationFrame(loop);
+}
+$('play').onclick=start;
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const joyEl=$('joy'),knob=$('joy-knob');let joyId=null;
+joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId);moveJoy(e);});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e);});
+joyEl.addEventListener('pointerup',()=>{joyId=null;joy={x:0,y:0};knob.style.left='35px';knob.style.top='35px';});
+function moveJoy(e){const r=joyEl.getBoundingClientRect();
+ let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+ const m=Math.hypot(dx,dy),max=r.width/2-10;
+ if(m>max){dx*=max/m;dy*=max/m;}
+ joy={x:dx/max,y:dy/max};
+ knob.style.left=(35+dx)+'px';knob.style.top=(35+dy)+'px';}
+function eat(o,food,gain){const d=Math.hypot(o.x-food.x,o.y-food.y);
+ if(d<o.r){o.r=Math.sqrt(o.r*o.r+gain);return true;}return false;}
+let last=0;
+function loop(ts){
+ if(!playing)return;
+ const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;
+ // movimiento
+ let mx=joy.x,my=joy.y;
+ if(keys['a']||keys['arrowleft'])mx-=1;if(keys['d']||keys['arrowright'])mx+=1;
+ if(keys['w']||keys['arrowup'])my-=1;if(keys['s']||keys['arrowdown'])my+=1;
+ const mm=Math.hypot(mx,my);if(mm>1){mx/=mm;my/=mm;}
+ const speed=260/Math.sqrt(me.r/18);
+ me.x=Math.max(me.r,Math.min(WORLD-me.r,me.x+mx*speed*dt));
+ me.y=Math.max(me.r,Math.min(WORLD-me.r,me.y+my*speed*dt));
+ // estrellas
+ stars=stars.filter(s=>{if(eat(me,s,7)){score+=10;return false;}return true;});
+ if(stars.length<300)spawnStars(60);
+ // bots
+ for(const b of bots){
+  b.t-=dt;if(b.t<=0){b.a=rnd(0,6.28);b.t=rnd(1,3);}
+  const bs=220/Math.sqrt(b.r/18);
+  b.x=Math.max(b.r,Math.min(WORLD-b.r,b.x+Math.cos(b.a)*bs*dt));
+  b.y=Math.max(b.r,Math.min(WORLD-b.r,b.y+Math.sin(b.a)*bs*dt));
+  stars=stars.filter(s=>!eat(b,s,5));
+  if(me.r>b.r*1.15&&Math.hypot(me.x-b.x,me.y-b.y)<me.r){
+   me.r=Math.sqrt(me.r*me.r+b.r*b.r*.6);score+=Math.round(b.r*5);
+   $('game-msg').textContent='💥 Te comiste a '+b.name+' +'+Math.round(b.r*5);
+   Object.assign(b,newBot());
+  }else if(b.r>me.r*1.15&&Math.hypot(me.x-b.x,me.y-b.y)<b.r){
+   return gameOver(b.name+' te comió');
+  }
+ }
+ // EL SOL (BOSS): aparece por ratos, no persigue, solo crece
+ sunTimer-=dt;
+ if(!sun&&sunTimer<=0){
+  sun={x:rnd(300,WORLD-300),y:rnd(300,WORLD-300),r:60,a:rnd(0,6.28),life:45};
+  $('game-msg').textContent='☀️ ¡EL SOL APARECIÓ! No te persigue, pero no te le cruces…';
+ }
+ if(sun){
+  sun.life-=dt;sun.r+=dt*1.6; // crece hasta ser el más fuerte
+  sun.x+=Math.cos(sun.a)*28*dt;sun.y+=Math.sin(sun.a)*28*dt;
+  if(sun.x<sun.r||sun.x>WORLD-sun.r)sun.a=Math.PI-sun.a;
+  if(sun.y<sun.r||sun.y>WORLD-sun.r)sun.a=-sun.a;
+  stars=stars.filter(s=>!eat(sun,s,10));
+  for(const b of bots)if(sun.r>b.r&&Math.hypot(sun.x-b.x,sun.y-b.y)<sun.r)Object.assign(b,newBot());
+  if(Math.hypot(sun.x-me.x,sun.y-me.y)<Math.max(sun.r,me.r)){
+   if(me.r>sun.r){
+    score+=1000;me.r=Math.sqrt(me.r*me.r+sun.r*sun.r*.5);
+    $('game-msg').textContent='🏆 ¡MATASTE AL SOL! +1000. Reaparecerá después…';
+    sun=null;sunTimer=40;
+   }else return gameOver('El Sol te quemó ☀️');
+  }
+  if(sun&&sun.life<=0){sun=null;sunTimer=rnd(25,45);$('game-msg').textContent='El Sol se fue… por ahora.';}
+ }
+ draw();
+ $('hud').textContent=PLANETS[me.p][0]+' '+me.name+' · Puntaje '+score+' · Tamaño '+Math.round(me.r);
+ requestAnimationFrame(loop);
+}
+function draw(){
+ ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
+ const camX=me.x-W/2,camY=me.y-H/2;
+ ctx.fillStyle='#fde68a';
+ for(const s of stars){const x=s.x-camX,y=s.y-camY;
+  if(x<-10||y<-10||x>W+10||y>H+10)continue;
+  ctx.beginPath();ctx.arc(x,y,s.r,0,6.29);ctx.fill();}
+ const drawPlanet=(o,label)=>{
+  const x=o.x-camX,y=o.y-camY;
+  ctx.font=(o.r*2)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(PLANETS[o.p][0],x,y);
+  ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';
+  ctx.fillText(label,x,y-o.r-10);};
+ for(const b of bots)drawPlanet(b,b.name);
+ if(sun){const x=sun.x-camX,y=sun.y-camY;
+  const g=ctx.createRadialGradient(x,y,0,x,y,sun.r*1.8);
+  g.addColorStop(0,'rgba(253,224,71,.95)');g.addColorStop(.5,'rgba(249,115,22,.55)');g.addColorStop(1,'rgba(249,115,22,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,sun.r*1.8,0,6.29);ctx.fill();
+  ctx.font=(sun.r*2)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('☀️',x,y);
+  ctx.font='bold 14px sans-serif';ctx.fillStyle='#fde68a';ctx.fillText('EL SOL',x,y-sun.r-12);}
+ drawPlanet(me,me.name);
+}
+function gameOver(why){
+ playing=false;
+ $('game-msg').textContent='💀 '+why+'. Puntaje final: '+score;
+ $('lobby').hidden=false;$('game-wrap').hidden=true;
+ $('server-status').textContent='El mundo sigue despierto. ¿Otra partida?';
+ fetch('/api/bot-activity',{method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify({type:'puntaje_juego',detail:String(score),page:'/juego'})}).catch(()=>{});
+}
+</script>
+<script src="/nexora-chat.js" defer></script>
+</body></html>
