@@ -23,7 +23,6 @@
 <p id="server-status">Conectando con el mundo…</p>
 <p>Elige tu planeta:</p>
 <p id="planets"></p>
-<p><input id="player-name" type="text" maxlength="20" placeholder="Tu nombre" style="padding:12px;border-radius:10px"></p>
 <p><button id="play" class="button button-primary" type="button">▶ Jugar</button></p>
 <p>En teléfono muévete con el joystick. En PC con WASD o flechas. Las estrellas doradas grandes ⭐ valen +50 pts y te hacen crecer más rápido.</p>
 </div>
@@ -66,7 +65,7 @@ function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor
  name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0,apex:0,pts:Math.floor(rnd(0,400))};}
 function start(){
  score=0;stars=[];spawnStars(350);
- me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,apex:0,name:$('player-name').value.trim()||'Tú'};
+ me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,apex:0,name:'Tú'};
  bots=Array.from({length:9},newBot);
  
  $('lobby').hidden=true;$('game-wrap').hidden=false;resize();playing=true;last=0;
@@ -170,7 +169,7 @@ function loop(ts){
   }
  }
  draw();
- const rank=[{name:me.name,pts:score,me:true},...bots.map(b=>({name:b.name,pts:Math.round(b.pts)}))]
+ const rank=[{name:PLANETS[me.p][1],pts:score,me:true},...bots.map(b=>({name:PLANETS[b.p][1],pts:Math.round(b.pts)}))]
   .sort((a,b)=>b.pts-a.pts).slice(0,5);
  $('hud').innerHTML=PLANETS[me.p][0]+' '+me.name+(me.apex?' ⭐APEX '+me.apex:'')+' · '+score+' pts · Poder '+Math.round(power(me))+
   '<br>🏆 '+rank.map((r,i)=>(i+1)+'. '+(r.me?'<b>'+r.name+'</b>':r.name)+' '+r.pts).join(' · ');
@@ -192,8 +191,8 @@ function draw(){
   ctx.fillText(PLANETS[o.p][0],x,y);
   ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';
   ctx.fillText(label+(o.apex?' ⭐'+o.apex:''),x,y-o.r-10);};
- for(const b of bots)drawPlanet(b,b.name);
- drawPlanet(me,me.name);
+ for(const b of bots)drawPlanet(b,'');
+ drawPlanet(me,'Tú');
 }
 function gameOver(why){
  playing=false;
