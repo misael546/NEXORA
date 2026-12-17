@@ -53,7 +53,7 @@ fetch('/api/bot-activity',{method:'POST',headers:{'content-type':'application/js
 setTimeout(()=>{$('server-status').textContent='✅ Mundo despierto. Elige tu planeta y a jugar.';},1600);
 
 const cv=$('game'),ctx=cv.getContext('2d');
-const WORLD=2400;
+let WORLD=6000;let inMegaWorld=false;let portals=[];
 let W,H,playing=false,keys={},joy={x:0,y:0};
 let me,stars=[],bots=[],score=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -64,7 +64,7 @@ function spawnStars(n){for(let i=0;i<n;i++){const big=Math.random()<.08;
 function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor(rnd(0,PLANETS.length)),
  name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0,apex:0,pts:Math.floor(rnd(0,400))};}
 function start(){
- score=0;stars=[];spawnStars(350);
+ score=0;WORLD=6000;inMegaWorld=false;portals=[];stars=[];spawnStars(900);
  me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,apex:0,name:'Tú'};
  bots=Array.from({length:9},newBot);
  
@@ -109,7 +109,17 @@ function evolve(o){
   if(o===me)$('game-msg').textContent='🌟 ¡EVOLUCIONASTE A PLANETA APEX NIVEL '+o.apex+'! Una más y te vuelves ALPHA.';
  }
 }
+function enterMegaWorld(){
+ inMegaWorld=true;WORLD=9000;
+ me.r=70;me.x=WORLD/2;me.y=WORLD/2;me.apex=0;
+ stars=[];spawnStars(1200);
+ bots=Array.from({length:9},newBot);
+ for(const b of bots){b.r=40+Math.random()*40;b.pts=500+Math.random()*500;}
+ portals=[{x:800,y:800,name:'Mundo Tierra'},{x:WORLD-800,y:800,name:'Mundo Marte'},{x:800,y:WORLD-800,name:'Mundo Saturno'},{x:WORLD-800,y:WORLD-800,name:'Mundo Neptuno'}];
+ $('game-msg').textContent='☀️ ¡PLANETA MEGA! Llegaste al Mundo de los Megas como un Sol. Sala privada: usa los portales para ir a otros mundos.';
+}
 function alphaEnding(iWin,winner){
+ if(iWin){enterMegaWorld();return;}
  playing=false;
  $('game-msg').textContent=iWin
   ?'☀️ ¡TE VOLVISTE EL PLANETA ALPHA, EL SOL! Devoraste todo el sistema. Puntaje final: '+(score+2000)
@@ -168,6 +178,12 @@ function loop(ts){
    return gameOver(b.name+' te comió');
   }
  }
+ if(inMegaWorld)for(const p of portals){
+  if(Math.hypot(me.x-p.x,me.y-p.y)<me.r+30){
+   $('game-msg').textContent='🌀 Portal a '+p.name+': viajaste a otro mundo.';
+   me.x=Math.random()*WORLD;me.y=Math.random()*WORLD;
+  }
+ }
  draw();
  const rank=[{name:PLANETS[me.p][1],pts:score,me:true},...bots.map(b=>({name:PLANETS[b.p][1],pts:Math.round(b.pts)}))]
   .sort((a,b)=>b.pts-a.pts).slice(0,5);
@@ -185,6 +201,11 @@ function draw(){
   ctx.beginPath();ctx.arc(x,y,rr,0,6.29);ctx.fill();
   if(s.big){ctx.strokeStyle='rgba(245,158,11,.55)';ctx.lineWidth=3;
    ctx.beginPath();ctx.arc(x,y,rr+4,0,6.29);ctx.stroke();}}
+ if(inMegaWorld)for(const p of portals){
+  const x=p.x-camX,y=p.y-camY;
+  ctx.font='64px serif';ctx.textAlign='center';ctx.fillText('🌀',x,y);
+  ctx.font='bold 14px sans-serif';ctx.fillStyle='#a5f3fc';ctx.fillText(p.name,x,y-46);
+ }
  const drawPlanet=(o,label)=>{
   const x=o.x-camX,y=o.y-camY;
   if(o!==me&&o.p===me.p){ // aliado: mismo planeta, anillo verde pulsante
@@ -197,7 +218,7 @@ function draw(){
   ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';
   ctx.fillText(label+(o.apex?' ⭐'+o.apex:''),x,y-o.r-10);};
  for(const b of bots)drawPlanet(b,'');
- drawPlanet(me,'Tú');
+ drawPlanet(me,inMegaWorld?'☀️ Tú':'Tú');
 }
 function gameOver(why){
  playing=false;
