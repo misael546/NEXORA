@@ -166,7 +166,7 @@ function answer(raw){
   const emoji={piedra:'✊',papel:'✋',tijera:'✌️'};
   const ganas=(tuya==='piedra'&&mia==='tijera')||(tuya==='papel'&&mia==='piedra')||(tuya==='tijera'&&mia==='papel');
   add('Tú: '+emoji[tuya]+' '+tuya+' · Yo: '+emoji[mia]+' '+mia+'\n'+(tuya===mia?'¡Empate! Otra ronda: escribe piedra, papel o tijera.':ganas?'¡Ganaste! 🎉 ¿Otra ronda?':'¡Gané yo! 😄 ¿La revancha? Escribe tu elección.'));return;}
- if(/jugar|nexora game|juego de planetas|come estrellas|planeta alpha/.test(t)){add('¡Aquí mismo puedes jugar! En <a href="/juego">NEXORA Game</a> eliges tu planeta, comes estrellas para crecer y tratas de volverte el Planeta Alpha, el Sol que devora todo. Ojo: los planetas pequeños aliados pueden rodear a uno grande y drenarlo con su gravedad.','bot',true);return;}
+ if(/jugar|nexora game|juego de planetas|come estrellas|planeta alpha/.test(t)){add('¡Aquí mismo puedes jugar! En <a href="/juego">NEXORA Game</a> eliges tu planeta y comes estrellas para crecer. El más grande es el más fuerte: a los 5000 puntos te vuelves Apex, el Sol ☀️, y a los 10000 Alpha ⭐, y pasas a la sala de estrellas. Los de tu mismo planeta son aliados hasta que alguien se vuelve Apex.','bot',true);return;}
  if(/juego|videojuego|gaming/.test(t)){add('De videojuegos tenemos el artículo de <a href="/articulo-gta-vi">GTA VI</a> y el de <a href="/articulo-android-gaming">gaming en Android</a>. También puedes pedirme fondos de gaming.','bot',true);return;}
  if(/inteligencia artificial|\bia\b|chatgpt|robot/.test(t)){add('De tecnología te puedo buscar fondos o mostrarte los artículos de la página.');return;}
  if(/adiós|adios|bye|hasta luego|nos vemos/.test(t)){add('¡Hasta luego! Aquí sigo en la burbuja cuando vuelvas.');return;}
