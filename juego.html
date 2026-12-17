@@ -31,6 +31,7 @@
 <div id="hud"></div>
 <div id="joy"><div id="joy-knob"></div></div>
 <button id="explode" type="button" style="position:absolute;bottom:18px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">💥 Explota</button>
+<button id="split" type="button" style="position:absolute;bottom:90px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">✂️ Partirme</button>
 </div>
 <p id="game-msg" role="status"></p>
 </div></main>
@@ -53,7 +54,7 @@ fetch('/api/bot-activity',{method:'POST',headers:{'content-type':'application/js
 setTimeout(()=>{$('server-status').textContent='✅ Mundo despierto. Elige tu planeta y a jugar.';},1600);
 
 const cv=$('game'),ctx=cv.getContext('2d');
-let WORLD=6000;let inMegaWorld=false;let portals=[];
+let WORLD=12000;let inMegaWorld=false;let portals=[];
 let W,H,playing=false,keys={},joy={x:0,y:0};
 let me,stars=[],bots=[],score=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -64,7 +65,7 @@ function spawnStars(n){for(let i=0;i<n;i++){const big=Math.random()<.08;
 function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor(rnd(0,PLANETS.length)),
  name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0,apex:0,pts:Math.floor(rnd(0,400))};}
 function start(){
- score=0;WORLD=6000;inMegaWorld=false;portals=[];stars=[];spawnStars(900);
+ score=0;WORLD=12000;inMegaWorld=false;portals=[];stars=[];spawnStars(1800);
  me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,apex:0,name:'Tú'};
  bots=Array.from({length:9},newBot);
  
@@ -73,6 +74,13 @@ function start(){
  requestAnimationFrame(loop);
 }
 $('play').onclick=start;
+$('split').onclick=()=>{
+ if(!playing||me.r<36)return;
+ me.r=me.r/2;
+ const twin=newBot();twin.p=me.p;twin.r=me.r;twin.x=me.x+me.r*2;twin.y=me.y;twin.pts=score/2;twin.apex=me.apex;
+ bots.push(twin);
+ $('game-msg').textContent='✂️ Te partiste en dos mundos, cada uno a la mitad de tu tamaño.';
+};
 $('explode').onclick=()=>{
  if(!playing)return;
  const donated=Math.max(5,Math.round(me.r));
@@ -97,17 +105,26 @@ function moveJoy(e){const r=joyEl.getBoundingClientRect();
  if(m>max){dx*=max/m;dy*=max/m;}
  joy={x:dx/max,y:dy/max};
  knob.style.left=(35+dx)+'px';knob.style.top=(35+dy)+'px';}
-function power(o){return o.r+(o.apex||0)*55;} // el daño se mide por puntos de poder
+function power(o){return o.r;} // el más grande es el más fuerte, sin puntos de ataque
 function evolve(o){
- if(o.r>=85){
-  if((o.apex||0)>=2){ // límite: se vuelve ALPHA, el Sol
-   o.alpha=true;
-   if(o===me)alphaEnding(true); else alphaEnding(false,o.name);
-   return;
-  }
-  o.apex=(o.apex||0)+1;o.r=30;
-  if(o===me)$('game-msg').textContent='🌟 ¡EVOLUCIONASTE A PLANETA APEX NIVEL '+o.apex+'! Una más y te vuelves ALPHA.';
+ const pts=o===me?score:o.pts;
+ if(pts>=1000&&!inMegaWorld){ // ALPHA: sala privada de los alphas
+  if(o===me)enterAlphaWorld(); else alphaEnding(false,PLANETS[o.p][1]);
+  return;
  }
+ if(!o.apex&&o.r>=85){ // primera evolución: APEX, te vuelves el Sol, sin aliados, sin encogerte
+  o.apex=1;
+  if(o===me)$('game-msg').textContent='☀️ ¡EVOLUCIONASTE A APEX! Ahora eres el Sol y ya no tienes aliados. Llega a 1000 pts para ser ALPHA.';
+ }
+}
+function enterAlphaWorld(){
+ inMegaWorld=true;WORLD=16000;
+ me.r=80;me.x=WORLD/2;me.y=WORLD/2;
+ stars=[];spawnStars(2400);
+ bots=Array.from({length:9},newBot);
+ for(const b of bots){b.r=50+Math.random()*50;b.pts=1000+Math.random()*500;b.apex=1;}
+ portals=[{x:1000,y:1000,name:'Mundo Tierra'},{x:WORLD-1000,y:1000,name:'Mundo Marte'},{x:1000,y:WORLD-1000,name:'Mundo Saturno'},{x:WORLD-1000,y:WORLD-1000,name:'Mundo Neptuno'}];
+ $('game-msg').textContent='⭐ ¡ALPHA! Llegaste a la sala privada de los Alphas como una estrella. Las salas son mundos: usa los portales para ir a otros.';
 }
 function enterMegaWorld(){
  inMegaWorld=true;WORLD=9000;
@@ -147,21 +164,6 @@ function loop(ts){
   if(s.big)$('game-msg').textContent='⭐ ¡Estrella dorada! +50 pts y crecimiento extra.';
   return false;}return true;});
  evolve(me);for(const b of bots){b.pts+=dt*2;evolve(b);}
- // GRAVEDAD DE ENJAMBRE: los pequeños rodeando a un grande lo drenan.
- // Solo funciona en equipo (3+ aliados cerca) para no dañar el juego.
- const swarm=(target,attackers)=>{
-  const near=attackers.filter(a=>a!==target&&a.p!==target.p&&power(a)<power(target)&&
-   Math.hypot(a.x-target.x,a.y-target.y)<target.r+90);
-  const teams={};for(const a of near)teams[a.p]=(teams[a.p]||0)+1;
-  const best=Math.max(0,...Object.values(teams));
-  if(best>=3){
-   target.r=Math.max(14,target.r-dt*4);
-   if(target===me)$('game-msg').textContent='🌀 ¡Un enjambre te está drenando! Aléjate o explota.';
-   return true;
-  }return false;
- };
- swarm(me,bots);
- for(const b of bots)swarm(b,[me,...bots]);
  if(stars.length<300)spawnStars(60);
  // bots
  for(const b of bots){
@@ -171,7 +173,7 @@ function loop(ts){
   b.y=Math.max(b.r,Math.min(WORLD-b.r,b.y+Math.sin(b.a)*bs*dt));
   stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==b.p)return true; // donadas: solo su equipo
    if(eat(b,s,s.big?30:5)){b.pts+=s.big?50:10;return false;}return true;});
-  if(b.p===me.p){/* aliado: mismo planeta, no se atacan */}
+  if(b.p===me.p&&!me.apex&&!b.apex){/* aliado: mismo planeta y ninguno es Apex/Sol */}
   else if(power(me)>power(b)*1.15&&Math.hypot(me.x-b.x,me.y-b.y)<me.r){
    me.r=Math.sqrt(me.r*me.r+b.r*b.r*.6);score+=Math.round(b.r*5);
    $('game-msg').textContent='💥 Te comiste a '+b.name+' +'+Math.round(b.r*5);
@@ -195,6 +197,8 @@ function loop(ts){
 }
 function draw(){
  ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#38bdf8';ctx.lineWidth=6;
+ ctx.strokeRect(-(me.x-W/2),-(me.y-H/2),WORLD,WORLD);
  const camX=me.x-W/2,camY=me.y-H/2;
  for(const s of stars){const x=s.x-camX,y=s.y-camY;
   if(x<-12||y<-12||x>W+12||y>H+12)continue;
@@ -220,7 +224,7 @@ function draw(){
   ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';
   ctx.fillText(label+(o.apex?' ⭐'+o.apex:''),x,y-o.r-10);};
  for(const b of bots)drawPlanet(b,'');
- drawPlanet(me,inMegaWorld?'☀️ Tú':'Tú');
+ drawPlanet(me,inMegaWorld?'⭐ Tú':(me.apex?'☀️ Tú':'Tú'));
 }
 function gameOver(why){
  playing=false;
