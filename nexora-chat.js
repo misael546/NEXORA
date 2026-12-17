@@ -117,6 +117,8 @@ function answer(raw){
  logAct('pregunta',raw);
  const trained=training.find(x=>t.includes(x.question.toLowerCase())||x.question.toLowerCase().includes(t));
  if(trained){add(trained.answer);logAct('respuesta_entrenada',trained.question);return;}
+ if(/no (me )?carga|no funciona|se queda en blanco|p[áa]gina en blanco|error|falla|bug/.test(t)){
+  add('Uy, perdón por eso. Recarga la página y revisa tu conexión; si sigue igual, cuéntanos qué sección es y qué pasó en <a href="/contacto">Contacto</a> y lo revisamos.','bot',true);return;}
  if(/(cambiar|poner|establecer|aplicar|usar).*(fondo|wallpaper)|fondo de pantalla/.test(t)){
   add('Primero descarga el fondo que te guste. Luego:\n• Android: abre la imagen en Galería → ⋮ → "Establecer como fondo".\n• iPhone: Fotos → Compartir → "Usar como fondo de pantalla".\n• Windows: clic derecho en la imagen → "Establecer como fondo de escritorio".\n¿Quieres que te busque uno? Escríbeme "fondos de" y el tema.');return;}
  const fondo=t.match(/(?:fondo|fondos|wallpaper|imagen|imágenes|imagenes)(?:\s+de|\s+sobre)?\s+(.+)/);
