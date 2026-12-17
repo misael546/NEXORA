@@ -75,14 +75,14 @@ function start(){
 }
 $('play').onclick=start;
 $('split').onclick=()=>{
- if(!playing||me.r<36)return;
+ if(!playing)return;if(!me.apex){$('game-msg').textContent='✂️ Partirte es poder de Apex, el Sol.';return;}if(me.r<36)return;
  me.r=me.r/2;
  const twin=newBot();twin.p=me.p;twin.r=me.r;twin.x=me.x+me.r*2;twin.y=me.y;twin.pts=score/2;twin.apex=me.apex;
  bots.push(twin);
  $('game-msg').textContent='✂️ Te partiste en dos mundos, cada uno a la mitad de tu tamaño.';
 };
 $('explode').onclick=()=>{
- if(!playing)return;
+ if(!playing)return;if(me.apex){$('game-msg').textContent='💥 Explotar es de los planetas normales, tú eres Apex.';return;}
  const donated=Math.max(5,Math.round(me.r));
  for(let i=0;i<donated;i++){
   const a=Math.random()*6.28,d=Math.random()*me.r*2.2;
