@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA Voice — Genera voz desde texto</title>
+<meta name="description" content="Escribe un texto, elige una voz y genera tu audio MP3 gratis. No guardamos nada: tú lo descargas.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
+<body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">N</span></a>
+<button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+<nav class="nav" id="mainNav"><a href="articulos.html">Artículos</a><a href="wallpaper.html">Fondos</a><a href="remove-bg.html">Fotoeditor</a><a href="video-editor.html">Video Editor</a><a href="voice.html">Voice</a><a class="nav-cta" href="contacto.html">Contacto ↗</a></nav></header>
+<main class="content-page"><div class="content-wrap">
+<div class="article-kicker">NEXORA · VOICE</div>
+<h1>Genera voz desde texto</h1>
+<p class="article-deck">Escribe, elige una voz y escucha tu audio. No guardamos nada en nuestros servidores: cuando lo crees, tú lo descargas.</p>
+<div class="prose">
+<p><textarea id="voice-text" rows="6" maxlength="1000" style="width:100%;padding:14px;border-radius:12px" placeholder="Escribe aquí el texto que quieres escuchar..."></textarea></p>
+<p><span id="voice-count">0 / 1000</span></p>
+<p><label>Voz <select id="voice-speaker" style="padding:10px;border-radius:10px">
+<option value="sirio">Sirio · Masculina</option><option value="nestor">Néstor · Masculina</option>
+<option value="alvaro">Álvaro · Masculina</option><option value="javier">Javier · Masculina</option>
+<option value="aquila">Aquila · Masculina</option></select></label></p>
+<p><button id="voice-go" class="button button-primary" type="button">Generar y escuchar</button></p>
+<p id="voice-status" role="status"></p>
+<p><audio id="voice-audio" controls hidden style="width:100%"></audio></p>
+<p><a id="voice-download" class="button" download="nexora-voz.mp3" hidden>⬇ Descargar MP3</a></p>
+</div></div></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark">N</span></a>
+<div class="footer-links"><a href="acerca.html">Sobre NEXORA</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="contacto.html">Contacto</a></div>
+<span>© <span id="year"></span> NEXORA.</span></div></footer>
+<script src="script.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('voice-text').addEventListener('input',e=>{$('voice-count').textContent=e.target.value.length+' / 1000';});
+$('voice-go').addEventListener('click',async()=>{
+ const text=$('voice-text').value.trim();
+ if(!text){$('voice-status').textContent='Escribe un texto primero.';return;}
+ $('voice-go').disabled=true;$('voice-status').textContent='Generando tu audio...';
+ try{
+  const r=await fetch('/api/voice',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({text,speaker:$('voice-speaker').value})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'Error al generar');}
+  const blob=await r.blob();const url=URL.createObjectURL(blob);
+  const audio=$('voice-audio');audio.src=url;audio.hidden=false;audio.play().catch(()=>{});
+  const dl=$('voice-download');dl.href=url;dl.hidden=false;
+  $('voice-status').textContent='¡Listo! Escúchalo y descárgalo si quieres conservarlo. No guardamos copia.';
+ }catch(e){$('voice-status').textContent=e.message;}
+ $('voice-go').disabled=false;
+});
+</script>
+<script src="/nexora-chat.js" defer></script>
+</body></html>
