@@ -42,7 +42,7 @@
 <script src="script.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const PLANETS=[['🌍','Tierra'],['🔴','Marte'],['🪐','Saturno'],['🔵','Neptuno'],['🟣','Nova'],['🟢','Verde'],['🟠','Titán'],['⚪','Luna']];
+const PLANETS=[['🌍','Tierra'],['🔴','Marte'],['🟡','Saturno'],['🔵','Neptuno'],['🟣','Nova'],['🟢','Verde'],['🟠','Titán'],['⚪','Luna']];
 let myPlanet=0;
 $('planets').innerHTML=PLANETS.map((p,i)=>'<button type="button" class="planet-btn'+(i===0?' sel':'')+'" data-i="'+i+'" title="'+p[1]+'">'+p[0]+'<div style="font-size:12px;font-weight:700">'+p[1]+'</div></button>').join('');
 document.querySelectorAll('.planet-btn').forEach(b=>b.onclick=()=>{myPlanet=+b.dataset.i;
@@ -269,6 +269,8 @@ function draw(){
    for(let i=0;i<8;i++){const a=t+i*0.785;
     ctx.beginPath();ctx.moveTo(x+Math.cos(a)*o.r*1.15,y+bob+Math.sin(a)*o.r*1.15);
     ctx.lineTo(x+Math.cos(a)*o.r*1.45,y+bob+Math.sin(a)*o.r*1.45);ctx.stroke();}}
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(x,y+bob,o.r*1.35,o.r*.42,-.35,0,6.29);ctx.stroke();
   ctx.font=(o.r*2)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.shadowColor=o.apex?'#f59e0b':'#38bdf8';ctx.shadowBlur=22;
   ctx.fillText(o.apex?'☀️':PLANETS[o.p][0],x,y+bob);ctx.shadowBlur=0;
