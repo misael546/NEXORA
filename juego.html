@@ -18,7 +18,7 @@
 <main class="content-page"><div class="content-wrap">
 <div class="article-kicker">NEXORA · GAME</div>
 <h1>NEXORA Game</h1>
-<p class="article-deck">Elige tu planeta, come estrellas para crecer y subir tu puntaje. Partida rápida: el objetivo es que ningún equipo deje que alguien llegue al límite y se vuelva PLANETA ALPHA, el Sol que devora todo. Los planetas iguales son aliados. Con el botón Explotar donas tus puntos en estrellas y revives pequeño con tu mismo planeta. Los pequeños pueden matar a un grande rodeándolo entre aliados: su gravedad combinada lo drena.</p>
+<p class="article-deck">Elige tu planeta, come estrellas para crecer: el más grande es el más fuerte y los planetas iguales son aliados. Al crecer evolucionas a APEX y te vuelves el Sol, sin aliados; como Apex puedes partirte en dos mundos. Los planetas normales pueden explotar para donar estrellas a su equipo y revivir pequeños. A los 1000 puntos eres ALPHA y pasas a la sala privada de los Alphas como estrella, con portales a otros mundos.</p>
 <div class="prose" id="lobby">
 <p id="server-status">Conectando con el mundo…</p>
 <p>Elige tu planeta:</p>
@@ -44,7 +44,7 @@
 const $=id=>document.getElementById(id);
 const PLANETS=[['🌍','Tierra'],['🔴','Marte'],['🪐','Saturno'],['🔵','Neptuno'],['🟣','Nova'],['🟢','Verde'],['🟠','Titán'],['⚪','Luna']];
 let myPlanet=0;
-$('planets').innerHTML=PLANETS.map((p,i)=>'<button type="button" class="planet-btn'+(i===0?' sel':'')+'" data-i="'+i+'" title="'+p[1]+'">'+p[0]+'</button>').join('');
+$('planets').innerHTML=PLANETS.map((p,i)=>'<button type="button" class="planet-btn'+(i===0?' sel':'')+'" data-i="'+i+'" title="'+p[1]+'">'+p[0]+'<div style="font-size:12px;font-weight:700">'+p[1]+'</div></button>').join('');
 document.querySelectorAll('.planet-btn').forEach(b=>b.onclick=()=>{myPlanet=+b.dataset.i;
  document.querySelectorAll('.planet-btn').forEach(x=>x.classList.toggle('sel',x===b));});
 
