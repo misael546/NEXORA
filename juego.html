@@ -28,7 +28,7 @@
 </div>
 <div id="game-wrap" hidden>
 <canvas id="game"></canvas>
-<div id="hud"></div>
+<div id="hud"></div><div id="rank" style="position:absolute;top:70px;right:14px;color:#fff;font-weight:700;text-align:right;text-shadow:0 1px 4px #000"></div>
 <button id="chat-toggle" type="button" style="position:absolute;left:14px;top:90px;padding:10px 14px;border-radius:999px;font-weight:800">💬 Chat</button>
 <div id="chat" hidden style="position:absolute;left:14px;top:140px;width:230px;height:95px;overflow-y:auto;background:rgba(75,85,99,.92);border-radius:14px;padding:10px;touch-action:pan-y;overscroll-behavior:contain;word-break:break-word;font-size:13px;color:#e2e8f0;text-shadow:0 1px 3px #000"></div>
 <div id="chat-box" hidden style="position:absolute;left:14px;top:250px;display:flex;gap:6px">
@@ -289,8 +289,8 @@ function loop(ts){
  draw();
  const rank=[{name:PLANETS[me.p][1],pts:score,me:true},...bots.map(b=>({name:PLANETS[b.p][1],pts:Math.round(b.pts)}))]
   .sort((a,b)=>b.pts-a.pts).slice(0,5);
- $('hud').innerHTML=PLANETS[me.p][0]+' '+me.name+(me.apex?' ⭐APEX '+me.apex:'')+' · '+score+' pts · Poder '+Math.round(power(me))+
-  '<br>🏆 '+rank.map((r,i)=>(i+1)+'. '+(r.me?'<b>'+r.name+'</b>':r.name)+' '+r.pts).join(' · ');
+ $('hud').innerHTML=PLANETS[me.p][0]+' '+me.name+(me.apex?' ⭐APEX '+me.apex:'')+' · '+score+' pts · Poder '+Math.round(power(me));
+ $('rank').innerHTML='🏆<br>'+rank.map((r,i)=>(i+1)+'. '+(r.me?'<b>'+r.name+'</b>':r.name)+' '+r.pts).join('<br>');
  requestAnimationFrame(loop);
 }
 function draw(){
