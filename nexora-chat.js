@@ -170,6 +170,11 @@ function answer(raw){
    :'Te recomiendo ver los artículos o pedirme fondos de anime, espacio o naturaleza.');return;}
  if(/hora|fecha|qué día|que dia/.test(t)){add('Hoy es '+new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})+'.');return;}
  if(/gracias/.test(t)){add('¡De nada! Aquí estoy si necesitas otra cosa.');return;}
+ if(/estoy (triste|cansad[oa]|estresad[oa]|feliz|content[oa])|me siento (triste|cansad[oa]|estresad[oa]|feliz|content[oa])|tengo sue[ñn]o|ando bajonead[oa]/.test(t)){
+  if(/feliz|content/.test(t))add('¡Eso! Aprovecha el buen ánimo: ¿te busco fondos alegres o te muestro un artículo para celebrar?');
+  else if(/cansad|sue/.test(t))add('Descansa un rato, te lo mereces. Si quieres, te busco fondos relajantes de naturaleza para bajar el ritmo.');
+  else add('Ánimo, aquí estoy contigo. A veces ayuda ver algo bonito: pídeme "fondos de naturaleza" o escucha una rola de adixto para despejarte.');
+  return;}
  if(/sorpréndeme|sorprendeme|aleatorio|al azar|random/.test(t)){
   const temas=['anime','espacio','naturaleza','autos','gaming','ciudades','océano','montañas'];
   const tema=temas[Math.floor(Math.random()*temas.length)];
