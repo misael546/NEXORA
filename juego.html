@@ -129,7 +129,10 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const joyEl=$('joy'),knob=$('joy-knob');let joyId=null;
 joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId);moveJoy(e);});
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e);});
-joyEl.addEventListener('pointerup',()=>{joyId=null;joy={x:0,y:0};knob.style.left='35px';knob.style.top='35px';});
+const resetJoy=()=>{joyId=null;joy={x:0,y:0};knob.style.left='35px';knob.style.top='35px';};
+joyEl.addEventListener('pointerup',resetJoy);
+joyEl.addEventListener('pointercancel',resetJoy);
+joyEl.addEventListener('pointerleave',resetJoy);
 function moveJoy(e){const r=joyEl.getBoundingClientRect();
  let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
  const m=Math.hypot(dx,dy),max=r.width/2-10;
@@ -182,7 +185,7 @@ function loop(ts){
  if(!playing)return;
  const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;
  // movimiento
- let mx=joy.x,my=joy.y;
+ let mx=Math.abs(joy.x)<.15?0:joy.x,my=Math.abs(joy.y)<.15?0:joy.y;
  if(keys['a']||keys['arrowleft'])mx-=1;if(keys['d']||keys['arrowright'])mx+=1;
  if(keys['w']||keys['arrowup'])my-=1;if(keys['s']||keys['arrowdown'])my+=1;
  const mm=Math.hypot(mx,my);if(mm>1){mx/=mm;my/=mm;}
