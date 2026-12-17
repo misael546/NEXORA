@@ -18,7 +18,7 @@
 <main class="content-page"><div class="content-wrap">
 <div class="article-kicker">NEXORA · GAME</div>
 <h1>NEXORA Game</h1>
-<p class="article-deck">Elige tu planeta, come estrellas para crecer y subir tu puntaje. Cuidado con el Sol: aparece por ratos, crece sin perseguir a nadie y mata al que se le cruce. Si eres más grande que él, puedes matarlo.</p>
+<p class="article-deck">Elige tu planeta, come estrellas para crecer y subir tu puntaje. Los planetas iguales son aliados y no se atacan. Crece mucho y evoluciona a Planeta Apex: te encoges pero tu daño queda por puntos.</p>
 <div class="prose" id="lobby">
 <p id="server-status">Conectando con el mundo…</p>
 <p>Elige tu planeta:</p>
@@ -55,18 +55,18 @@ setTimeout(()=>{$('server-status').textContent='✅ Mundo despierto. Elige tu pl
 const cv=$('game'),ctx=cv.getContext('2d');
 const WORLD=2400;
 let W,H,playing=false,keys={},joy={x:0,y:0};
-let me,stars=[],bots=[],sun=null,sunTimer=0,score=0;
+let me,stars=[],bots=[],score=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function resize(){W=cv.width=cv.clientWidth*devicePixelRatio;H=cv.height=cv.clientHeight*devicePixelRatio;}
 addEventListener('resize',resize);
 function spawnStars(n){for(let i=0;i<n;i++)stars.push({x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(2,4)});}
 function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor(rnd(0,PLANETS.length)),
- name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0};}
+ name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0,apex:0,pts:Math.floor(rnd(0,400))};}
 function start(){
  resize();score=0;stars=[];spawnStars(350);
- me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,name:$('player-name').value.trim()||'Tú'};
+ me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,apex:0,name:$('player-name').value.trim()||'Tú'};
  bots=Array.from({length:9},newBot);
- sun=null;sunTimer=8; // el Sol aparece poco después de encender el mundo
+ 
  $('lobby').hidden=true;$('game-wrap').hidden=false;playing=true;
  $('game-msg').textContent='';
  requestAnimationFrame(loop);
@@ -84,6 +84,12 @@ function moveJoy(e){const r=joyEl.getBoundingClientRect();
  if(m>max){dx*=max/m;dy*=max/m;}
  joy={x:dx/max,y:dy/max};
  knob.style.left=(35+dx)+'px';knob.style.top=(35+dy)+'px';}
+function power(o){return o.r+(o.apex||0)*55;} // el daño se mide por puntos de poder
+function evolve(o){
+ if(o.r>=85){o.apex=(o.apex||0)+1;o.r=30;
+  if(o===me)$('game-msg').textContent='🌟 ¡EVOLUCIONASTE A PLANETA APEX NIVEL '+o.apex+'! Te encogiste pero tu daño sigue.';
+ }
+}
 function eat(o,food,gain){const d=Math.hypot(o.x-food.x,o.y-food.y);
  if(d<o.r){o.r=Math.sqrt(o.r*o.r+gain);return true;}return false;}
 let last=0;
@@ -100,6 +106,7 @@ function loop(ts){
  me.y=Math.max(me.r,Math.min(WORLD-me.r,me.y+my*speed*dt));
  // estrellas
  stars=stars.filter(s=>{if(eat(me,s,7)){score+=10;return false;}return true;});
+ evolve(me);for(const b of bots){b.pts+=dt*2;evolve(b);}
  if(stars.length<300)spawnStars(60);
  // bots
  for(const b of bots){
@@ -108,38 +115,15 @@ function loop(ts){
   b.x=Math.max(b.r,Math.min(WORLD-b.r,b.x+Math.cos(b.a)*bs*dt));
   b.y=Math.max(b.r,Math.min(WORLD-b.r,b.y+Math.sin(b.a)*bs*dt));
   stars=stars.filter(s=>!eat(b,s,5));
-  if(me.r>b.r*1.15&&Math.hypot(me.x-b.x,me.y-b.y)<me.r){
+  if(b.p===me.p){/* aliado: mismo planeta, no se atacan */}
+  else if(power(me)>power(b)*1.15&&Math.hypot(me.x-b.x,me.y-b.y)<me.r){
    me.r=Math.sqrt(me.r*me.r+b.r*b.r*.6);score+=Math.round(b.r*5);
    $('game-msg').textContent='💥 Te comiste a '+b.name+' +'+Math.round(b.r*5);
    Object.assign(b,newBot());
-  }else if(b.r>me.r*1.15&&Math.hypot(me.x-b.x,me.y-b.y)<b.r){
+  }else if(power(b)>power(me)*1.15&&Math.hypot(me.x-b.x,me.y-b.y)<b.r){
    return gameOver(b.name+' te comió');
   }
  }
- // EL SOL (BOSS): aparece por ratos, no persigue, solo crece
- sunTimer-=dt;
- if(!sun&&sunTimer<=0){
-  sun={x:rnd(300,WORLD-300),y:rnd(300,WORLD-300),r:60,a:rnd(0,6.28),life:45};
-  $('game-msg').textContent='☀️ ¡EL SOL APARECIÓ! No te persigue, pero no te le cruces…';
- }
- if(sun){
-  sun.life-=dt;sun.r+=dt*1.6; // crece hasta ser el más fuerte
-  sun.x+=Math.cos(sun.a)*28*dt;sun.y+=Math.sin(sun.a)*28*dt;
-  if(sun.x<sun.r||sun.x>WORLD-sun.r)sun.a=Math.PI-sun.a;
-  if(sun.y<sun.r||sun.y>WORLD-sun.r)sun.a=-sun.a;
-  stars=stars.filter(s=>!eat(sun,s,10));
-  for(const b of bots)if(sun.r>b.r&&Math.hypot(sun.x-b.x,sun.y-b.y)<sun.r)Object.assign(b,newBot());
-  if(Math.hypot(sun.x-me.x,sun.y-me.y)<Math.max(sun.r,me.r)){
-   if(me.r>sun.r){
-    score+=1000;me.r=Math.sqrt(me.r*me.r+sun.r*sun.r*.5);
-    $('game-msg').textContent='🏆 ¡MATASTE AL SOL! +1000. Reaparecerá después…';
-    sun=null;sunTimer=40;
-   }else return gameOver('El Sol te quemó ☀️');
-  }
-  if(sun&&sun.life<=0){sun=null;sunTimer=rnd(25,45);$('game-msg').textContent='El Sol se fue… por ahora.';}
- }
- draw();
- $('hud').textContent=PLANETS[me.p][0]+' '+me.name+' · Puntaje '+score+' · Tamaño '+Math.round(me.r);
  requestAnimationFrame(loop);
 }
 function draw(){
@@ -154,15 +138,8 @@ function draw(){
   ctx.font=(o.r*2)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(PLANETS[o.p][0],x,y);
   ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';
-  ctx.fillText(label,x,y-o.r-10);};
+  ctx.fillText(label+(o.apex?' ⭐'+o.apex:''),x,y-o.r-10);};
  for(const b of bots)drawPlanet(b,b.name);
- if(sun){const x=sun.x-camX,y=sun.y-camY;
-  const g=ctx.createRadialGradient(x,y,0,x,y,sun.r*1.8);
-  g.addColorStop(0,'rgba(253,224,71,.95)');g.addColorStop(.5,'rgba(249,115,22,.55)');g.addColorStop(1,'rgba(249,115,22,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,sun.r*1.8,0,6.29);ctx.fill();
-  ctx.font=(sun.r*2)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('☀️',x,y);
-  ctx.font='bold 14px sans-serif';ctx.fillStyle='#fde68a';ctx.fillText('EL SOL',x,y-sun.r-12);}
  drawPlanet(me,me.name);
 }
 function gameOver(why){
