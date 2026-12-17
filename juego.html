@@ -18,7 +18,7 @@
 <main class="content-page"><div class="content-wrap">
 <div class="article-kicker">NEXORA · GAME</div>
 <h1>NEXORA Game</h1>
-<p class="article-deck">Elige tu planeta, come estrellas para crecer y subir tu puntaje. Partida rápida: come estrellas, evoluciona a Apex y al llegar al límite te vuelves PLANETA ALPHA, el Sol que devora todo y acaba el juego. Los planetas iguales son aliados.</p>
+<p class="article-deck">Elige tu planeta, come estrellas para crecer y subir tu puntaje. Partida rápida: el objetivo es que ningún equipo deje que alguien llegue al límite y se vuelva PLANETA ALPHA, el Sol que devora todo. Los planetas iguales son aliados. Con el botón Explotar donas tus puntos en estrellas y revives pequeño con tu mismo planeta.</p>
 <div class="prose" id="lobby">
 <p id="server-status">Conectando con el mundo…</p>
 <p>Elige tu planeta:</p>
@@ -31,6 +31,7 @@
 <canvas id="game"></canvas>
 <div id="hud"></div>
 <div id="joy"><div id="joy-knob"></div></div>
+<button id="explode" type="button" style="position:absolute;bottom:18px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">💥 Explotar y donar</button>
 </div>
 <p id="game-msg" role="status"></p>
 </div></main>
@@ -72,6 +73,18 @@ function start(){
  requestAnimationFrame(loop);
 }
 $('play').onclick=start;
+$('explode').onclick=()=>{
+ if(!playing)return;
+ const donated=Math.max(5,Math.round(me.r));
+ for(let i=0;i<donated;i++){
+  const a=Math.random()*6.28,d=Math.random()*me.r*2.2;
+  stars.push({x:Math.max(0,Math.min(WORLD,me.x+Math.cos(a)*d)),y:Math.max(0,Math.min(WORLD,me.y+Math.sin(a)*d)),r:3});
+ }
+ score=Math.max(0,score-donated*5);
+ me.r=18;me.apex=0;
+ me.x=Math.random()*WORLD;me.y=Math.random()*WORLD;
+ $('game-msg').textContent='💥 Explotaste y donaste '+donated+' estrellas. Reviviste pequeño con tu planeta.';
+};
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const joyEl=$('joy'),knob=$('joy-knob');let joyId=null;
