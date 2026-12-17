@@ -16,7 +16,9 @@ export const onRequest:PagesFunction<Env>=async({request,env})=>{
  const junk=["%interior%","%ikea%","%magazine%","%scan%","%document%","%diagram%","%logo%","%screenshot%",
   "%circuit%","%unesco%","%dpla%","%computer entertainer%","%annual report%","%proceedings%",
   "%skeleton%","%esqueleto%","%anatomy%","%anatomia%","%course%","%textbook%","%graph paper%",
-  "%map of%","%chart%","%poster%","%advertisement%","%newspaper%"];
+  "%map of%","%chart%","%poster%","%advertisement%","%newspaper%","%watermark%","%book%","%libro%",
+  "%page %","%cover%","%portada%","%text%","%texto%","%letter%","%sign%","%label%","%caption%",
+  "%screenshot%","%wallpaper with text%","%quote%","%frase%","%meme%","%comic%","%manga page%"];
  for(const j of junk){
   await run("basura_"+j.replace(/%/g,""),"DELETE FROM wallpapers WHERE lower(title) LIKE ?",j);
  }

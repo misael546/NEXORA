@@ -41,7 +41,7 @@ const clean=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").repl
 const bookScanMarkers=["(ia ","gov.gpo","microform","cihm","ia gov"];
 const isBookScan=title=>{const t=String(title||"").toLowerCase();return bookScanMarkers.some(m=>t.includes(m));};
 // Basura que no es fondo: logos, diagramas, desarmes, papel, capturas (auditoría 2026-12-16).
-const junkMarkers=["graph paper","logo","diagram","polygon","teardown","oscilloscope","screenshot","copyright office","board book","circuit board","dj mixer","multimeter","action figure","ground plans","containing designs","printed circuit","pet perfection","infringes","dry marker","whiteboard","document","invoice","receipt","certificate","map of","chart","table of"];
+const junkMarkers=["graph paper","logo","diagram","polygon","teardown","oscilloscope","screenshot","copyright office","board book","circuit board","dj mixer","multimeter","action figure","ground plans","containing designs","printed circuit","pet perfection","infringes","dry marker","whiteboard","document","invoice","receipt","certificate","map of","chart","table of","watermark","book cover","book page","textbook","newspaper","magazine","poster","advertisement","skeleton","anatomy","interior","ikea","annual report","proceedings","quote","meme","comic page","manga page","sign ","label","caption"];
 const isJunk=title=>{const t=String(title||"").toLowerCase();return junkMarkers.some(m=>t.includes(m));};
 const seenTitles=new Set();
 const badTitle=title=>{const t=String(title||"").trim();return t.length<4||/^[\d\s\-\/\.]+$/.test(t);};
