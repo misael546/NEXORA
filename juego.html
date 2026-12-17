@@ -71,8 +71,39 @@ function start(){
  
  $('lobby').hidden=true;$('game-wrap').hidden=false;resize();playing=true;last=0;
  $('game-msg').textContent='';
+ connectServer();
  requestAnimationFrame(loop);
 }
+let ws=null,myId=null,online=false;
+function connectServer(){
+ try{
+  ws=new WebSocket('wss://nexora-game.yonisbocel2.workers.dev/ws');
+  ws.onopen=()=>{online=true;
+   ws.send(JSON.stringify({type:'join',name:'Tú',planet:PLANETS[myPlanet][1]}));
+   $('server-status').textContent='🌐 Online: conectado a la sala con jugadores reales.';
+  };
+  ws.onmessage=e=>{
+   let m;try{m=JSON.parse(e.data);}catch(_){return;}
+   if(m.type==='welcome')myId=m.id||m.playerId;
+   if(m.type==='state'&&Array.isArray(m.players)){
+    const others=m.players.filter(p=>p.id!==myId);
+    bots=others.map(p=>({x:p.x,y:p.y,r:p.size||p.r||18,p:Math.max(0,PLANETS.findIndex(pl=>pl[1]===p.planet)),
+     name:p.name||'Jugador',apex:p.apex||0,pts:p.points||p.pts||0,a:0,t:9}));
+    const mine=m.players.find(p=>p.id===myId);
+    if(mine){score=mine.points||mine.pts||score;}
+    if(Array.isArray(m.stars))stars=m.stars.map(st=>({x:st.x,y:st.y,r:st.r||3,team:st.team}));
+   }
+   if(m.type==='gameover')$('game-msg').textContent='⭐ ¡Alguien llegó a ALPHA y la sala se limpió!';
+  };
+  ws.onclose=()=>{online=false;};
+ }catch(_){online=false;}
+}
+setInterval(()=>{
+ if(ws&&ws.readyState===1&&playing){
+  const mx=joy.x,my=joy.y;
+  if(mx||my)ws.send(JSON.stringify({type:'move',angle:Math.atan2(my,mx)}));
+ }
+},100);
 $('play').onclick=start;
 $('split').onclick=()=>{
  if(!playing)return;if(!me.apex){$('game-msg').textContent='✂️ Partirte es poder de Apex, el Sol.';return;}if(me.r<36)return;
@@ -81,7 +112,7 @@ $('split').onclick=()=>{
  bots.push(twin);
  $('game-msg').textContent='✂️ Te partiste en dos mundos, cada uno a la mitad de tu tamaño.';
 };
-$('explode').onclick=()=>{
+$('explode').onclick=()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'explode'}));
  if(!playing)return;if(me.apex){$('game-msg').textContent='💥 Explotar es de los planetas normales, tú eres Apex.';return;}
  const donated=Math.max(5,Math.round(me.r));
  for(let i=0;i<donated;i++){
