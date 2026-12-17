@@ -35,6 +35,12 @@ async function load(){
    </div>
    <h3 style="margin:10px 0 2px">${esc(v.title)}</h3>
    <p style="opacity:.75;margin:0">por ${esc(v.author)}</p>
+   <div class="cv-comments" data-video="${v.id}" style="margin-top:12px">
+    <div class="cv-list" style="opacity:.9">Cargando comentarios…</div>
+    <p><input class="cv-name" type="text" maxlength="40" placeholder="Tu nombre (opcional)" style="width:100%;padding:10px;border-radius:10px;margin-top:8px"></p>
+    <p><input class="cv-text" type="text" maxlength="300" placeholder="Comenta sobre este video… el bot aprende de lo que digan" style="width:100%;padding:10px;border-radius:10px"></p>
+    <p><button class="button cv-send" type="button">Comentar</button></p>
+   </div>
   </article>`).join(''):'<p>Todavía no hay videos. ¡Publica el primero!</p>';
 }
 $('cv-go').onclick=async()=>{
@@ -48,6 +54,19 @@ $('cv-go').onclick=async()=>{
  }catch(e){$('cv-status').textContent=e.message;}
  $('cv-go').disabled=false;
 };
+async function loadComments(box){
+ const vid=box.dataset.video;
+ const d=await (await fetch('/api/video-comments?video='+vid)).json();
+ box.querySelector('.cv-list').innerHTML=d.comments.length?d.comments.map(c=>'<p style="margin:6px 0"><b>'+esc(c.author)+':</b> '+esc(c.text)+'</p>').join(''):'<p style="opacity:.7">Sé el primero en comentar.</p>';
+ box.querySelector('.cv-send').onclick=async()=>{
+  const text=box.querySelector('.cv-text').value.trim();if(!text)return;
+  await fetch('/api/video-comments',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({video_id:Number(vid),author:box.querySelector('.cv-name').value,text})});
+  box.querySelector('.cv-text').value='';loadComments(box);
+ };
+}
+const _load=load;
+load=async()=>{await _load();document.querySelectorAll('.cv-comments').forEach(loadComments);};
 load();
 </script>
 <script src="/nexora-chat.js" defer></script>
