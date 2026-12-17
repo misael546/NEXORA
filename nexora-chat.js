@@ -163,6 +163,10 @@ function answer(raw){
   const tema=temas[Math.floor(Math.random()*temas.length)];
   add('¡Va, sorpresa! Te tocó: '+tema+'. A ver qué te parece:');
   searchWallpapers(tema);return;}
+ if(/en qué página|en que pagina|dónde estoy|donde estoy|qué página es esta|que pagina es esta/.test(t)){
+  const p=location.pathname;
+  const donde=p==='/'?'la página principal':p.startsWith('/articulo-')?'un artículo':({'/wallpaper':'la galería de fondos','/fondos':'la galería de fondos','/animar':'el motor de animación','/videos':'la sección de videos','/remove-bg':'el Fotoeditor','/nova':'la página de Nova','/contacto':'la página de contacto','/acerca':'la página Acerca de'}[p]||'una sección de NEXORA');
+  add('Estás en '+donde+' ('+p+'). Si quieres ir a otra parte, dime "ayuda" y te muestro las opciones.');return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Contacto y secciones de la página');return;}
  add('No estoy seguro de eso todavía. Puedo buscar fondos (ej. "fondos de espacio"), mostrarte artículos o ayudarte a llegar a una sección. Escribe "ayuda" para ver opciones.');
