@@ -162,6 +162,7 @@ function answer(raw){
  if(/celular|móvil|movil|teléfono|telefono|android|iphone/.test(t)){add('La página funciona en celular. Los fondos se descargan en alta resolución y sirven para pantalla de inicio o bloqueo.');return;}
  if(/quién hizo|quien hizo|creador|dueño|dueno/.test(t)){add('NEXORA lo creó Yonis, también conocido por su música como adixto.');return;}
  if(/adixto|música|musica|canción|cancion|rap|beat/.test(t)){add('adixto es el proyecto musical del creador de NEXORA. En su página de Facebook sube rolas y retos de rap cada día.');return;}
+ if(/motor visual|animar|animación|animacion|video editor|editar video/.test(t)){add('Mi herramienta de animación es el motor visual de NEXORA: en <a href="/video-editor">Video Editor</a> animas fotograma por fotograma y miras videos de la comunidad.','bot',true);return;}
  if(/juguemos|piedra|tijera|papel(?!\s+tapiz)/.test(t)){
   const opciones=['piedra','papel','tijera'];
   const mencionadas=opciones.filter(o=>t.includes(o));
