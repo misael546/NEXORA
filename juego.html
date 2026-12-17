@@ -116,9 +116,19 @@ $('chat-toggle').onpointerdown=()=>{
 $('chat-send').onpointerdown=()=>{
  const t=$('chat-in').value.trim();if(!t)return;
  addChat('Tú',t);
- if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'chat',name:PLANETS[myPlanet][1],text:t}));
+ fetch('/api/game-chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:PLANETS[myPlanet][1],text:t})}).catch(()=>{});
  $('chat-in').value='';
 };
+let lastChatId=0;
+setInterval(async()=>{
+ if(!playing)return;
+ try{
+  const r=await fetch('/api/game-chat');const j=await r.json();
+  for(const m of j.messages||[]){
+   if(m.id>lastChatId){lastChatId=m.id;if(m.name!==PLANETS[myPlanet][1])addChat(m.name,m.text);}
+  }
+ }catch(_){}
+},3000);
 $('play').onclick=start;
 let actx=null;
 function sfx(freq,dur=.12,type='sine',vol=.15){
