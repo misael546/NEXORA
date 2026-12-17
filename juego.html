@@ -24,7 +24,7 @@
 <p>Elige tu planeta:</p>
 <p id="planets"></p>
 <p><button id="play" class="button button-primary" type="button">▶ Jugar</button></p>
-<p>En teléfono muévete con el joystick. En PC con WASD o flechas. Las estrellas doradas grandes ⭐ valen +50 pts y te hacen crecer más rápido. Tus aliados (mismo planeta) llevan un anillo verde 🟢 para reconocerlos de un vistazo.</p>
+<p>En teléfono muévete con el joystick. En PC con WASD o flechas. Las estrellas doradas grandes ⭐ valen +50 pts y te hacen crecer más rápido. Tus aliados (mismo planeta) llevan un anillo verde 🟢 para reconocerlos de un vistazo. Las estrellas verdes son donadas con Explota: solo las puede recoger tu equipo.</p>
 </div>
 <div id="game-wrap" hidden>
 <canvas id="game"></canvas>
@@ -142,7 +142,8 @@ function loop(ts){
  me.x=Math.max(me.r,Math.min(WORLD-me.r,me.x+mx*speed*dt));
  me.y=Math.max(me.r,Math.min(WORLD-me.r,me.y+my*speed*dt));
  // estrellas
- stars=stars.filter(s=>{if(eat(me,s,s.big?45:7)){score+=s.big?50:10;
+ stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==me.p)return true; // donadas: solo compañeros
+  if(eat(me,s,s.big?45:7)){score+=s.big?50:10;
   if(s.big)$('game-msg').textContent='⭐ ¡Estrella dorada! +50 pts y crecimiento extra.';
   return false;}return true;});
  evolve(me);for(const b of bots){b.pts+=dt*2;evolve(b);}
@@ -168,7 +169,8 @@ function loop(ts){
   const bs=220/Math.sqrt(b.r/18);
   b.x=Math.max(b.r,Math.min(WORLD-b.r,b.x+Math.cos(b.a)*bs*dt));
   b.y=Math.max(b.r,Math.min(WORLD-b.r,b.y+Math.sin(b.a)*bs*dt));
-  stars=stars.filter(s=>{if(eat(b,s,s.big?30:5)){b.pts+=s.big?50:10;return false;}return true;});
+  stars=stars.filter(s=>{if(s.team!==undefined&&s.team!==b.p)return true; // donadas: solo su equipo
+   if(eat(b,s,s.big?30:5)){b.pts+=s.big?50:10;return false;}return true;});
   if(b.p===me.p){/* aliado: mismo planeta, no se atacan */}
   else if(power(me)>power(b)*1.15&&Math.hypot(me.x-b.x,me.y-b.y)<me.r){
    me.r=Math.sqrt(me.r*me.r+b.r*b.r*.6);score+=Math.round(b.r*5);
@@ -196,7 +198,7 @@ function draw(){
  const camX=me.x-W/2,camY=me.y-H/2;
  for(const s of stars){const x=s.x-camX,y=s.y-camY;
   if(x<-12||y<-12||x>W+12||y>H+12)continue;
-  ctx.fillStyle=s.big?'#f59e0b':'#fde68a';
+  ctx.fillStyle=s.team!==undefined?'#4ade80':s.big?'#f59e0b':'#fde68a'; // verdes = donadas a tu equipo
   const rr=s.big?s.r+Math.sin(Date.now()/220)*1.6:s.r;
   ctx.beginPath();ctx.arc(x,y,rr,0,6.29);ctx.fill();
   if(s.big){ctx.strokeStyle='rgba(245,158,11,.55)';ctx.lineWidth=3;
