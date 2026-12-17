@@ -31,7 +31,7 @@
 <div id="hud"></div>
 <div id="joy"><div id="joy-knob"></div></div>
 <button id="explode" type="button" style="position:absolute;bottom:18px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">💥 Explota</button>
-<button id="split" type="button" style="position:absolute;bottom:90px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">✂️ Partirme</button>
+<button id="split" hidden type="button" style="position:absolute;bottom:90px;right:18px;padding:16px 20px;border-radius:999px;font-weight:800">✂️ Partirme</button>
 </div>
 <p id="game-msg" role="status"></p>
 </div></main>
@@ -219,6 +219,7 @@ function loop(ts){
    me.x=Math.random()*WORLD;me.y=Math.random()*WORLD;
   }
  }
+ $('split').hidden=!me.apex;$('explode').hidden=!!me.apex;
  draw();
  const rank=[{name:PLANETS[me.p][1],pts:score,me:true},...bots.map(b=>({name:PLANETS[b.p][1],pts:Math.round(b.pts)}))]
   .sort((a,b)=>b.pts-a.pts).slice(0,5);
