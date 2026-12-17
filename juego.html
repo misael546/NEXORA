@@ -56,7 +56,7 @@ setTimeout(()=>{$('server-status').textContent='✅ Mundo despierto. Elige tu pl
 const cv=$('game'),ctx=cv.getContext('2d');
 let WORLD=12000;let inMegaWorld=false;let portals=[];
 let W,H,playing=false,keys={},joy={x:0,y:0};
-let me,stars=[],bots=[],score=0;
+let me,stars=[],bots=[],score=0,particles=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function resize(){W=cv.width=cv.clientWidth||900;H=cv.height=cv.clientHeight||540;}
 addEventListener('resize',resize);
@@ -215,6 +215,8 @@ function loop(ts){
   }
  }
  $('split').hidden=!me.apex;$('explode').hidden=!!me.apex;
+ if(mx||my)particles.push({x:me.x,y:me.y,vx:-mx*40+rnd(-15,15),vy:-my*40+rnd(-15,15),life:1,c:me.apex?'#fbbf24':'#7dd3fc'});
+ particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.4;return p.life>0;});
  draw();
  const rank=[{name:PLANETS[me.p][1],pts:score,me:true},...bots.map(b=>({name:PLANETS[b.p][1],pts:Math.round(b.pts)}))]
   .sort((a,b)=>b.pts-a.pts).slice(0,5);
@@ -230,8 +232,8 @@ function draw(){
  for(const s of stars){const x=s.x-camX,y=s.y-camY;
   if(x<-12||y<-12||x>W+12||y>H+12)continue;
   ctx.fillStyle=s.team!==undefined?'#4ade80':s.big?'#f59e0b':'#fde68a'; // verdes = donadas a tu equipo
-  const rr=s.big?s.r+Math.sin(Date.now()/220)*1.6:s.r;
-  ctx.beginPath();ctx.arc(x,y,rr,0,6.29);ctx.fill();
+  const rr=(s.big?s.r+Math.sin(Date.now()/220)*1.6:s.r)*(0.8+0.35*Math.sin(Date.now()/300+s.x));ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=s.big?18:8;
+  ctx.beginPath();ctx.arc(x,y,rr,0,6.29);ctx.fill();ctx.shadowBlur=0;
   if(s.big){ctx.strokeStyle='rgba(245,158,11,.55)';ctx.lineWidth=3;
    ctx.beginPath();ctx.arc(x,y,rr+4,0,6.29);ctx.stroke();}}
  if(inMegaWorld)for(const p of portals){
@@ -246,10 +248,25 @@ function draw(){
    ctx.setLineDash([8,6]);ctx.lineDashOffset=-Date.now()/60;
    ctx.beginPath();ctx.arc(x,y,o.r+7,0,6.29);ctx.stroke();ctx.setLineDash([]);
   }
+  const t=Date.now()/600, bob=Math.sin(t+o.x)*2;
+  const grad=ctx.createRadialGradient(x,y,o.r*.2,x,y,o.r*1.7);
+  grad.addColorStop(0,o.apex?'rgba(251,191,36,.55)':'rgba(125,211,252,.35)');
+  grad.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,o.r*1.7,0,6.29);ctx.fill();
+  if(o.apex){ctx.strokeStyle='rgba(251,191,36,.8)';ctx.lineWidth=3;
+   for(let i=0;i<8;i++){const a=t+i*0.785;
+    ctx.beginPath();ctx.moveTo(x+Math.cos(a)*o.r*1.15,y+bob+Math.sin(a)*o.r*1.15);
+    ctx.lineTo(x+Math.cos(a)*o.r*1.45,y+bob+Math.sin(a)*o.r*1.45);ctx.stroke();}}
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(x,y+bob,o.r*1.35,o.r*.42,-.35,0,6.29);ctx.stroke();
   ctx.font=(o.r*2)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(PLANETS[o.p][0],x,y);
+  ctx.shadowColor=o.apex?'#f59e0b':'#38bdf8';ctx.shadowBlur=22;
+  ctx.fillText(o.apex?'☀️':PLANETS[o.p][0],x,y+bob);ctx.shadowBlur=0;
   ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';
   ctx.fillText(label+(o.apex?' ⭐'+o.apex:''),x,y-o.r-10);};
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;
+  ctx.beginPath();ctx.arc(p.x-camX,p.y-camY,3*p.life+1,0,6.29);ctx.fill();}
+ ctx.globalAlpha=1;
  for(const b of bots)drawPlanet(b,'');
  drawPlanet(me,inMegaWorld?'⭐ Tú':(me.apex?'☀️ Tú':'Tú'));
 }
