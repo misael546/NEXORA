@@ -110,9 +110,11 @@ function addChat(who,text){
  $('chat').appendChild(d);
  setTimeout(()=>d.remove(),60000);$('chat').scrollTop=$('chat').scrollHeight;
 }
-$('chat-toggle').onpointerdown=()=>{
+$('chat-toggle').onpointerdown=async()=>{
  const open=$('chat').hidden;
  $('chat').hidden=!open;$('chat-box').hidden=!open;
+ if(open){try{const r=await fetch('/api/game-chat');const j=await r.json();
+  for(const m of j.messages||[]){if(m.id>lastChatId){lastChatId=m.id;addChat(m.name,m.text);}}}catch(_){}}
 };
 $('chat-send').onpointerdown=()=>{
  const t=$('chat-in').value.trim();if(!t)return;
@@ -127,7 +129,9 @@ setInterval(async()=>{
   await fetch('/api/game-players',{method:'POST',headers:{'content-type':'application/json'},
    body:JSON.stringify({id:presenceId,name:me.name,planet:me.p,x:me.x,y:me.y,r:me.r,apex:me.apex,score})});
   const r=await fetch('/api/game-players');const j=await r.json();
+  const seenNames=new Set();
   remotePlayers=(j.players||[]).filter(p=>p.id!==presenceId)
+   .filter(p=>{const k=(p.name||'').toLowerCase();if(seenNames.has(k))return false;seenNames.add(k);return true;})
    .map(p=>({x:p.x,y:p.y,r:p.r,p:p.planet,apex:p.apex,name:p.name,pts:p.score}));
  }catch(_){}
 },1000);
