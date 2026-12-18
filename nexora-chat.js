@@ -143,7 +143,7 @@ function answer(raw){
  if(/nova/.test(t)){add('NOVA es nuestro robotito, la mascota de NEXORA.','bot',true);return;}
  if(/contacto|correo|email|hablar/.test(t)){add('Puedes escribirnos desde <a href="/contacto">Contacto</a>.','bot',true);return;}
  if(/qué es nexora|que es nexora|acerca|quiénes|quienes/.test(t)){
-  add('NEXORA es una página en español sobre inteligencia artificial, videojuegos y tecnología, con artículos, una galería de más de 15,000 fondos y un motor de animación cuadro por cuadro. Más en <a href="/acerca">Acerca de</a>.','bot',true);return;}
+  add('NEXORA es la página de Yonis con fondos gratis, artículos, Fotoeditor, Video Editor, Voice, el juego de planetas y la música de adixto. Más en <a href="/acerca">Acerca de</a>.','bot',true);return;}
  if(/descargar|bajar/.test(t)){add('Entra a <a href="/fondos">Fondos</a>, elige el que te guste y descárgalo en alta resolución.','bot',true);return;}
  if(/qué recuerdas|que recuerdas|mi favorito|mis gustos/.test(t)){
   const fav=favCat();
@@ -203,6 +203,13 @@ function answer(raw){
   add('Si tu compu va lenta, empieza por cerrar programas que no uses, revisar qué arranca solo al encender y liberar espacio en disco. Te dejo la guía completa: <a href="/articulo-pc">Mantenimiento de PC</a>','bot',true);return;}
  if(/privacidad|qué datos|que datos|guardas de mí|guardas de mi|mis datos|me rastreas/.test(t)){
   add('Solo guardo lo clave en tu propio navegador: tus temas favoritos y cuántas veces entras, para saludarte mejor. La memoria colectiva solo cuenta temas buscados, sin guardar conversaciones completas.');return;}
+ if(/qué es nexora|que es nexora|de qué trata|de que trata/.test(t)){add('NEXORA es la página de Yonis: fondos gratis para cel y PC, artículos, Fotoeditor, Video Editor, NEXORA Voice, el juego de planetas y la música de adixto. Todo gratis.');return;}
+ if(/secciones|qué hay|que hay|qué puedo hacer|que puedo hacer/.test(t)){add('En NEXORA puedes:\n• 🖼 Fondos gratis\n• 📰 Artículos\n• 📸 Fotoeditor (quitar fondo, filtros)\n• 🎬 Video Editor (animar fotogramas)\n• 🎙 Voice (texto a voz)\n• 🎮 NEXORA Game\n• 🎵 Música de adixto');return;}
+ if(/apex|alpha|asteroide|imán|iman|explota|partirme|aliado/.test(t)){add('Reglas del juego: mismo planeta = aliados. Explota dona tus puntos a tu equipo. A los 5000 eres Apex, el Sol ☀️, y puedes partirte en dos. A los 10000 eres Alpha ⭐ con imán que atrae partículas 5 segundos (enfriamiento 10 min). A los 50000 te vuelves asteroide ☄️.');return;}
+ if(/antimagia|brisa|polvo y sol|rola|reel|facebook/.test(t)){add('adixto sube una rola diaria y un reto de rap diario a su página de Facebook. ANTIMAGIA es la rola del juego, suena bajita de fondo.');return;}
+ if(/quitar fondo|sin fondo|transparente/.test(t)){add('En el <a href="/remove-bg">Fotoeditor</a> subes tu foto y se le quita el fondo con IA en tu navegador. También tiene filtros, brillo, contraste, girar y voltear.','bot',true);return;}
+ if(/comunidad|subir (un )?video|compartir video|drive|youtube/.test(t)){add('En Videos de la comunidad pegas el enlace de tu video de Google Drive o YouTube y aparece en NEXORA. La gente puede comentar y yo aprendo de los comentarios.');return;}
+ if(/contacto|correo|email|hablar con/.test(t)){add('Puedes escribir desde <a href="/contacto">Contacto</a>.','bot',true);return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Convertir texto a voz con NEXORA Voice\n• Contacto y secciones de la página');return;}
  logAct('sin_respuesta',raw);
