@@ -210,6 +210,13 @@ function answer(raw){
  if(/quitar fondo|sin fondo|transparente/.test(t)){add('En el <a href="/remove-bg">Fotoeditor</a> subes tu foto y se le quita el fondo con IA en tu navegador. También tiene filtros, brillo, contraste, girar y voltear.','bot',true);return;}
  if(/comunidad|subir (un )?video|compartir video|drive|youtube/.test(t)){add('En Videos de la comunidad pegas el enlace de tu video de Google Drive o YouTube y aparece en NEXORA. La gente puede comentar y yo aprendo de los comentarios.');return;}
  if(/contacto|correo|email|hablar con/.test(t)){add('Puedes escribir desde <a href="/contacto">Contacto</a>.','bot',true);return;}
+ if(/ciencia|universo|espacio|planeta|estrella|galaxia|agujero negro/.test(t)){add('Dato: la luz del Sol tarda unos 8 minutos en llegar a la Tierra. El universo observable mide unos 93,000 millones de años luz. ¿Quieres fondos de espacio?');return;}
+ if(/historia|quién fue|quien fue|año|siglo/.test(t)){add('De historia te ayudo con lo básico: dime un personaje o una época y te cuento lo importante en corto.');return;}
+ if(/matemática|matematica|cuánto es|cuanto es|suma|resta|multiplic/.test(t)){const m=t.match(/(\d+)\s*([+\-x*\/])\s*(\d+)/);if(m){const a=+m[1],b=+m[3];const r=m[2]==='+'?a+b:m[2]==='-'?a-b:m[2]==='/'?(b?a/b:'no se divide entre cero'):a*b;add(a+' '+m[2]+' '+b+' = '+r);return;}add('Pásame la cuenta, ej. 12 x 8, y te la resuelvo.');return;}
+ if(/salud|ejercicio|dormir|comer sano/.test(t)){add('Lo básico que funciona: dormir 7-9 horas, moverte diario aunque sea caminar, tomar agua y no saltarte comidas. Si es algo médico serio, ve con un doctor.');return;}
+ if(/inglés|ingles|traduce|traducción|traduccion/.test(t)){add('Te traduzco palabras y frases cortas al inglés o al español. Escríbeme la frase.');return;}
+ if(/consejo|motivación|motivacion|ánimo|animo/.test(t)){add('Consejo de hoy: empieza chiquito pero diario. La constancia le gana al talento cuando el talento no es constante.');return;}
+ if(/dato curioso|curiosidad|sabías|sabias/.test(t)){const datos=['Los pulpos tienen tres corazones.','La miel nunca se echa a perder.','Hay más estrellas en el universo que granos de arena en todas las playas.','Tu cerebro genera electricidad suficiente para encender una bombilla pequeña.','Los tiburones existen desde antes que los árboles.'];add(datos[Math.floor(Math.random()*datos.length)]);return;}
  if(/ayuda|qué puedes|que puedes|opciones/.test(t)){
   add('Puedo ayudarte con:\n• Buscar fondos: "busca fondos de anime"\n• Artículos: "¿qué artículos hay?"\n• Animar fotogramas\n• Quitar fondos de imágenes\n• Convertir texto a voz con NEXORA Voice\n• Contacto y secciones de la página');return;}
  logAct('sin_respuesta',raw);
