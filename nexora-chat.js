@@ -149,6 +149,9 @@ function answer(raw){
   const fav=favCat();
   add(fav?('Solo guardo lo clave: te gustan los fondos de '+fav+' y has entrado '+mem.visits+' veces. Nada pesado, y queda en tu navegador.')
    :'Todavía no aprendo tus gustos. Busca fondos y voy recordando tus categorías favoritas.');return;}
+ if(/c[oó]mo me llamo|cu[aá]l es mi nombre|recuerdas mi nombre|sabes mi nombre/.test(t)){
+  add(mem.name?('Claro, te llamas '+mem.name+'. Lo guardé de cuando me lo dijiste. ¿En qué te ayudo?')
+   :'Todavía no me has dicho tu nombre. Escríbeme "me llamo..." y lo recuerdo para saludarte.');return;}
  const nameMatch=t.match(/me llamo ([a-záéíóúñ]+)/);
  if(nameMatch){mem.name=nameMatch[1];saveMem(mem);add('¡Mucho gusto, '+mem.name+'! Lo recordaré.');return;}
  if(/cómo estás|como estas|qué onda|que onda/.test(t)){add('¡Muy bien! Aquí aprendiendo de cada persona que entra. ¿Y tú, cómo estás?');return;}
