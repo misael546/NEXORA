@@ -12,12 +12,13 @@ canvas{display:block}
 #start h1{margin:0;font-size:42px;letter-spacing:2px}
 #start p{margin:0;max-width:440px;color:#222}
 #start button{padding:16px 28px;border-radius:999px;border:0;background:#000;color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%);opacity:0;transition:opacity .25s}
 #msg{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;z-index:4;white-space:nowrap;opacity:0;transition:opacity .3s}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="dot"></div><div id="msg"></div>
+<div id="vig"></div><div id="dot"></div><div id="msg"></div>
 <div id="start">
 <h1>NEXORA VR</h1>
 <p>Parque 3D. Control de Xbox: stick izquierdo caminar, derecho cámara, A saltar. Sin control: arrastra para mirar y camina con WASD.</p>
@@ -332,6 +333,7 @@ function animate(){
    const ang=i*2.399,r=ph*1.15;
    pos.setXYZ(i,Math.cos(ang)*r,2.75+ph*1.5-ph*ph*2.1,Math.sin(ang)*r);}
   pos.needsUpdate=true;}
+ document.getElementById('vig').style.opacity=speed>1?Math.min(0.85,speed/9):0;
  renderer.render(scene,camera);
 }
 animate();
