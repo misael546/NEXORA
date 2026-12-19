@@ -75,12 +75,15 @@ function resize(){W=cv.width=cv.clientWidth||900;H=cv.height=cv.clientHeight||54
 addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>{$('full').hidden=!!document.fullscreenElement;setTimeout(resize,200);});
 function spawnStars(n){for(let i=0;i<n;i++){const big=Math.random()<.08;
  stars.push({x:rnd(0,WORLD),y:rnd(0,WORLD),r:big?rnd(6,8):rnd(2,4),big});}}
-function newBot(){return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor(rnd(0,PLANETS.length)),
- name:['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex'][Math.floor(rnd(0,8))],a:rnd(0,6.28),t:0,apex:0,team:Math.floor(rnd(0,4)),seed:rnd(0,6.28),pts:Math.floor(rnd(0,400))};}
+function newBot(){const names=['Kira','Leo','Nova','Zed','Luna','Orbe','Vega','Rex','Astra','Cosmo','Nilo','Iris','Tilo','Mira','Sora','Pax'];
+ const free=names.filter(n=>!(bots||[]).some(b=>b.name===n));
+ return{x:rnd(0,WORLD),y:rnd(0,WORLD),r:rnd(14,34),p:Math.floor(rnd(0,PLANETS.length)),
+ name:(free.length?free:names)[Math.floor(rnd(0,(free.length?free:names).length))],a:rnd(0,6.28),t:0,apex:0,team:Math.floor(rnd(0,4)),seed:rnd(0,6.28),pts:Math.floor(rnd(0,400))};}
+function makeBots(n){bots=[];for(let i=0;i<n;i++)bots.push(newBot());}
 function start(){
  score=0;WORLD=12000;inMegaWorld=false;portals=[];stars=[];spawnStars(1800);
  me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,team:myTeam,seed:Math.random()*6.28,apex:0,name:($('player-name').value.trim()||'Tú')};
- bots=Array.from({length:9},newBot);
+ makeBots(9);
  
  $('lobby').hidden=true;$('game-wrap').hidden=false;resize();playing=true;last=0;$('game-wrap').scrollIntoView({behavior:'instant',block:'start'});setTimeout(()=>{if(playing)$('game-wrap').scrollIntoView({behavior:'instant',block:'start'});},450);
  $('game-msg').textContent='';
@@ -231,7 +234,7 @@ function enterMegaWorld(){
  inMegaWorld=true;WORLD=9000;
  me.r=70;me.x=WORLD/2;me.y=WORLD/2;me.apex=0;
  stars=[];spawnStars(1200);
- bots=Array.from({length:9},newBot);
+ makeBots(9);
  for(const b of bots){b.r=40+Math.random()*40;b.pts=500+Math.random()*500;}
  portals=[{x:800,y:800,name:'Mundo Tierra'},{x:WORLD-800,y:800,name:'Mundo Marte'},{x:800,y:WORLD-800,name:'Mundo Saturno'},{x:WORLD-800,y:WORLD-800,name:'Mundo Neptuno'}];
  $('game-msg').textContent='☀️ ¡PLANETA MEGA! Llegaste al Mundo de los Megas como un Sol. Sala privada: usa los portales para ir a otros mundos.';
