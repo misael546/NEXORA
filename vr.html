@@ -99,6 +99,8 @@ for(const rot of [0,Math.PI/2]){
 }
 const plaza=new THREE.Mesh(new THREE.CircleGeometry(9,32),pathMat);
 plaza.rotation.x=-Math.PI/2;plaza.position.y=0.03;plaza.receiveShadow=true;scene.add(plaza);
+// colisiones sólidas: círculos {x,z,r} que el jugador no atraviesa
+const colliders=[{x:0,z:0,r:3.6}]; // fuente central
 // árboles 3D
 const trunkMat=new THREE.MeshStandardMaterial({map:barkTex});
 const leafMats=[0xffffff,0xd8ffd8,0xbfe8bf].map(c=>new THREE.MeshStandardMaterial({map:leafTex,color:c}));
@@ -111,7 +113,8 @@ function tree(x,z,s=1){
   ball.position.set((i-1)*0.55*s,(3.4+i*0.9)*s,(i%2?0.4:-0.3)*s);
   ball.castShadow=true;g.add(ball);
  }
- g.position.set(x,0,z);scene.add(g);return g;
+ g.position.set(x,0,z);scene.add(g);
+ colliders.push({x,z,r:0.55*s});return g;
 }
 const trees=[];
 [[-14,-16],[14,-16],[-22,4],[22,4],[-10,22],[10,22],[-30,-6],[30,-6],[-26,26],[26,26],[-36,-28],[36,-28],[0,38],[-18,36],[18,36]]
@@ -130,6 +133,7 @@ function bench(x,z,rot){
   leg.position.set(sx*1.0,0.27,0);g.add(leg);
  }
  g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+ for(const sx of [-0.8,0,0.8])colliders.push({x:x+Math.cos(rot)*sx,z:z-Math.sin(rot)*sx,r:0.5});
 }
 bench(-5,-12,0);bench(5,-12,0);bench(-5,9,Math.PI);bench(5,9,Math.PI);bench(-12,0,Math.PI/2);bench(12,0,-Math.PI/2);
 
@@ -153,6 +157,7 @@ function lamp(x,z){
   new THREE.MeshStandardMaterial({color:0xfff7cc,emissive:0xffdf80,emissiveIntensity:0.7}));
  bulb.position.y=3.8;g.add(bulb);
  g.position.set(x,0,z);scene.add(g);
+ colliders.push({x,z,r:0.3});
 }
 [[-4,-20],[4,-20],[-4,16],[4,16],[-16,-4],[16,-4]].forEach(([x,z])=>lamp(x,z));
 // arbustos y rocas
@@ -303,6 +308,13 @@ function animate(){
  vx+=(tx-vx)*Math.min(1,dt*8);vz+=(tz-vz)*Math.min(1,dt*8);
  px=Math.max(-80,Math.min(80,px+vx*dt));
  pz=Math.max(-80,Math.min(80,pz+vz*dt));
+ // empuje suave fuera de objetos sólidos (desliza por el borde, sin freno brusco)
+ for(const c of colliders){
+  let dx=px-c.x;const dz=pz-c.z,min=c.r+0.35,d2=dx*dx+dz*dz;
+  if(d2<min*min&&d2>0.0001){
+   if(Math.abs(dx)<0.08)dx=0.08; // de frente exacto: desliza por un lado, no se atasca
+   const d=Math.hypot(dx,dz);px=c.x+dx/d*min;pz=c.z+dz/d*min;}
+ }
  if((keys[' ']||keys.space)&&py===0)vy=4.6;
  py+=vy*dt;vy-=12*dt;if(py<0){py=0;vy=0;}
  const speed=Math.hypot(vx,vz);
