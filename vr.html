@@ -92,8 +92,8 @@ function draw(now){
   line([tx,0,tz],[tx,4,tz]);
   const sh=project(tx,0.05,tz);if(sh){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(sh.x,sh.y,sh.s*2.4,sh.s*0.7,0,0,6.29);ctx.fill();} const tp=project(tx,6,tz);if(tp){ctx.fillStyle='#15803d';ctx.beginPath();ctx.arc(tp.x,tp.y,Math.min(H*0.16,tp.s*3),0,6.29);ctx.fill();ctx.fillStyle='#166534';ctx.beginPath();ctx.arc(tp.x+tp.s*0.8,tp.y+tp.s*0.7,Math.min(H*0.11,tp.s*2),0,6.29);ctx.fill();ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(tp.x-tp.s*0.7,tp.y-tp.s*0.8,Math.min(H*0.09,tp.s*1.6),0,6.29);ctx.fill();}
  }
- const pp=project(0,4,-34);
- if(pp){const pr=Math.min(H*0.34,pp.s*4.2)*(1+Math.sin(now/500)*0.04);
+ const pp=project(0,4,-34);let pr=0;
+ if(pp){pr=Math.min(H*0.34,pp.s*4.2)*(1+Math.sin(now/500)*0.04);
   ctx.strokeStyle='#a855f7';ctx.lineWidth=Math.max(4,H/160);
   ctx.shadowColor='#a855f7';ctx.shadowBlur=30;
   ctx.fillStyle='rgba(168,85,247,.35)';ctx.beginPath();ctx.ellipse(pp.x,pp.y,pr*0.62,pr,0,0,6.29);ctx.fill();ctx.stroke();
