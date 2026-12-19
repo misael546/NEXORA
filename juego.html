@@ -121,12 +121,14 @@ $('chat-toggle').onpointerdown=async()=>{
  if(open){try{const r=await fetch('/api/game-chat');const j=await r.json();
   for(const m of j.messages||[]){if(m.id>lastChatId){lastChatId=m.id;addChat(m.name,m.text);}}}catch(_){}}
 };
-$('chat-send').onpointerdown=()=>{
- const t=$('chat-in').value.trim();if(!t)return;
+function sendChat(){
+ const t=$('chat-in').value.trim();if(!t||!me)return;
  addChat('Tú',t);
  fetch('/api/game-chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:me.name,text:t})}).catch(()=>{});
  $('chat-in').value='';
-};
+}
+$('chat-send').onpointerdown=sendChat;
+$('chat-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat();}});
 let lastChatId=0,remotePlayers=[],presenceId=Math.random().toString(36).slice(2);
 setInterval(async()=>{
  if(!playing||!me)return;
