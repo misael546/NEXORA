@@ -90,7 +90,7 @@ function draw(now){
  }
  for(const [tx,tz] of [[-18,-18],[18,-18],[-24,10],[24,10],[-10,24],[10,24],[-30,-4],[30,-4],[0,34],[-26,30],[26,30],[-36,-26],[36,-26]]){
   line([tx,0,tz],[tx,4,tz]);
-  const sh=project(tx,0.05,tz);if(sh){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(sh.x,sh.y,sh.s*2.4,sh.s*0.7,0,0,6.29);ctx.fill();} const tp=project(tx,6,tz);if(tp){ctx.fillStyle='#15803d';ctx.beginPath();ctx.arc(tp.x,tp.y,Math.min(H*0.16,tp.s*3),0,6.29);ctx.fill();}
+  const sh=project(tx,0.05,tz);if(sh){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(sh.x,sh.y,sh.s*2.4,sh.s*0.7,0,0,6.29);ctx.fill();} const tp=project(tx,6,tz);if(tp){ctx.fillStyle='#15803d';ctx.beginPath();ctx.arc(tp.x,tp.y,Math.min(H*0.16,tp.s*3),0,6.29);ctx.fill();ctx.fillStyle='#166534';ctx.beginPath();ctx.arc(tp.x+tp.s*0.8,tp.y+tp.s*0.7,Math.min(H*0.11,tp.s*2),0,6.29);ctx.fill();ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(tp.x-tp.s*0.7,tp.y-tp.s*0.8,Math.min(H*0.09,tp.s*1.6),0,6.29);ctx.fill();}
  }
  const pp=project(0,4,-34);
  if(pp){const pr=Math.min(H*0.34,pp.s*4.2)*(1+Math.sin(now/500)*0.04);
@@ -104,6 +104,9 @@ function draw(now){
  for(const [cx0,cy,cs] of [[.18,.16,1],[.45,.1,.7],[.65,.22,.85]]){const cx=((cx0+now/240000)%1.2)-0.1;
   ctx.beginPath();ctx.ellipse(W*cx,H*cy,H*0.07*cs,H*0.028*cs,0,0,6.29);ctx.fill();
   ctx.beginPath();ctx.ellipse(W*cx+H*0.04*cs,H*cy-H*0.015,H*0.05*cs,H*0.024*cs,0,0,6.29);ctx.fill();}
+ if(pp){for(let i=0;i<26;i++){const a=now/700+i*2.4,rr2=pr*(0.25+0.55*((i*37)%10)/10);
+   ctx.fillStyle='rgba(216,180,254,.9)';ctx.beginPath();
+   ctx.arc(pp.x+Math.cos(a)*rr2*0.62,pp.y+Math.sin(a)*rr2,Math.max(2,H/400),0,6.29);ctx.fill();}}
  ctx.strokeStyle='#000';
  let best=null,bestD=1e9;
  const sorted=[...things].sort((a,b)=>((b.x-px)**2+(b.z-pz)**2)-((a.x-px)**2+(a.z-pz)**2));
