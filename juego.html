@@ -27,7 +27,7 @@
 <p>Elige tu equipo:</p>
 <p id="teams"></p>
 <p><button id="play" class="button button-primary" type="button">▶ Jugar</button></p>
-<p>En teléfono muévete con el joystick. En PC con WASD o flechas. Las estrellas doradas grandes ⭐ valen +50 pts y te hacen crecer más rápido. Cada equipo se distingue por el color de su aro: verde 🟢, rojo 🔴, azul 🔵 o amarillo 🟡. Las estrellas donadas con Explota llevan el color de tu equipo y solo las puede recoger tu equipo.</p>
+<p>En teléfono muévete con el joystick. En PC con WASD o flechas. Las estrellas doradas grandes ⭐ valen +50 pts y te hacen crecer más rápido. Cada equipo se distingue por el color de su aro: verde 🟢, rojo 🔴, azul 🔵 o amarillo 🟡. Las estrellas donadas con Explota llevan el color de tu equipo y solo las puede recoger tu equipo; si pasan 2 minutos sin recogerlas, cualquiera puede tomarlas.</p>
 </div>
 <div id="game-wrap" hidden>
 <canvas id="game"></canvas>
@@ -82,7 +82,7 @@ function start(){
  me={x:WORLD/2,y:WORLD/2,r:18,p:myPlanet,team:myTeam,seed:Math.random()*6.28,apex:0,name:($('player-name').value.trim()||'Tú')};
  bots=Array.from({length:9},newBot);
  
- $('lobby').hidden=true;$('game-wrap').hidden=false;resize();playing=true;last=0;
+ $('lobby').hidden=true;$('game-wrap').hidden=false;resize();playing=true;last=0;$('game-wrap').scrollIntoView({behavior:'smooth',block:'start'});
  $('game-msg').textContent='';
  connectServer();
  requestAnimationFrame(loop);
