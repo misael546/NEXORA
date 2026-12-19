@@ -107,7 +107,11 @@ document.getElementById('gyro').onclick=async()=>{
    const r=await DeviceOrientationEvent.requestPermission();
    if(r!=='granted'){say('Permiso del giroscopio denegado');return;}
   }
-  if(!gyroOn){gyroOn=true;addEventListener('deviceorientation',onGyro,true);addEventListener('deviceorientationabsolute',onGyro,true);}
+  if(!gyroOn){gyroOn=true;addEventListener('deviceorientation',onGyro,true);addEventListener('deviceorientationabsolute',onGyro,true);
+   addEventListener('devicemotion',e=>{const r=e.rotationRate;if(!r)return;
+    if(gyroBase===null){gyroBase=0;say('Giroscopio listo: mueve el teléfono');}
+    targetYaw-=(r.alpha||0)*Math.PI/180*0.016;
+    targetPitch=Math.max(-0.65,Math.min(0.65,targetPitch+(r.beta||0)*Math.PI/180*0.016));},true);}
   gyroBase=null;
   say('Girando… mueve el teléfono');
   setTimeout(()=>{if(gyroBase===null)say('No llegan datos del giroscopio: revisa permisos del navegador o arrastra');},2500);
