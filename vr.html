@@ -38,7 +38,7 @@ const things=[
  {e:'🤖',n:'Nova',x:0,z:-22,t:'Nova: ¡Hola! Bienvenido a NEXORA VR.',bob:0},
  {e:'🎵',n:'Música',x:-12,z:16,t:'Aquí sonará adixto.',bob:1},
  {e:'🎮',n:'Game',x:12,z:16,t:'NEXORA Game tendrá su sala.',bob:1},
- {e:'🚪',n:'Puerta',x:0,z:-29,t:'Puerta a la siguiente sala… pronto.',bob:0},
+ {e:'🚪',n:'Puerta',x:7,z:-29,t:'Puerta a la siguiente sala… pronto.',bob:0},
  {e:'🌳',n:'Árbol',x:-22,z:-20,t:'Un árbol en la sala blanca.',bob:0},
  {e:'🌳',n:'Árbol',x:22,z:-20,t:'Otro árbol.',bob:0},
  {e:'💡',n:'Luz',x:0,z:0,t:'La luz de la sala.',bob:1,y:6},
@@ -54,7 +54,7 @@ function project(x,y,z){
  const cp=Math.cos(pitch),sp=Math.sin(pitch);
  let y2=y*cp-z1*sp,z2=y*sp+z1*cp;
  if(z2>-0.4)return null;
- const f=H*0.85;
+ const f=Math.max(W,H)*0.75;
  return{x:W/2+x1*f/-z2,y:H/2-y2*f/-z2,s:f/-z2};
 }
 function line(a,b){const p=project(...a),q=project(...b);if(!p||!q)return;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
@@ -85,7 +85,7 @@ function draw(now){
  const sorted=[...things].sort((a,b)=>((b.x-px)**2+(b.z-pz)**2)-((a.x-px)**2+(a.z-pz)**2));
  for(const o of sorted){
   const bobY=o.bob?Math.sin(now/700+o.x)*0.35:0;
-  const p=project(o.x,(o.y||1.8)+bobY,o.z);if(!p)continue;
+  const p=project(o.x,(o.y||1.4)+bobY,o.z);if(!p)continue;
   const size=Math.max(10,Math.min(H*0.3,p.s*2.2));
   ctx.font=size+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(o.e,p.x,p.y);
@@ -109,8 +109,8 @@ function draw(now){
 requestAnimationFrame(draw);
 cv.addEventListener('pointerdown',e=>drag={x:e.clientX,y:e.clientY,yaw,pitch});
 cv.addEventListener('pointermove',e=>{if(!drag)return;
- yaw=drag.yaw-(e.clientX-drag.x)/240;
- pitch=Math.max(-0.8,Math.min(0.8,drag.pitch+(e.clientY-drag.y)/240));});
+ yaw=drag.yaw-(e.clientX-drag.x)/420;
+ pitch=Math.max(-0.8,Math.min(0.8,drag.pitch+(e.clientY-drag.y)/420));});
 addEventListener('pointerup',()=>drag=null);
 addEventListener('gamepadconnected',()=>say('🎮 Control conectado'));
 document.getElementById('enter').onclick=async()=>{
