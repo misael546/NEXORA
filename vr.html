@@ -81,6 +81,25 @@ function draw(now){
   line([i,0,-R],[i,0,R]);line([-R,0,i],[R,0,i]);
   line([i,top,-R],[i,top,R]);line([-R,top,i],[R,top,i]);
  }
+
+ // detalle: pilares, ventanas, círculo central, lámparas y marcos
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  line([sx*30,0,sz*30],[sx*30,top,sz*30]);line([sx*31,0,sz*30],[sx*31,top,sz*30]);
+  line([sx*30,0,sz*31],[sx*30,top,sz*31]);
+ }
+ for(let i=-48;i<=48;i+=12){
+  line([i,4,-R],[i+6,4,-R]);line([i,10,-R],[i+6,10,-R]);line([i,4,-R],[i,10,-R]);line([i+6,4,-R],[i+6,10,-R]);
+  line([i,4,R],[i+6,4,R]);line([i,10,R],[i+6,10,R]);line([i,4,R],[i,10,R]);line([i+6,4,R],[i+6,10,R]);
+  line([-R,4,i],[-R,10,i+6]);line([R,4,i],[R,10,i+6]);
+ }
+ for(let a=0;a<6.28;a+=0.2){
+  line([Math.cos(a)*10,0.02,Math.sin(a)*10],[Math.cos(a+0.2)*10,0.02,Math.sin(a+0.2)*10]);
+  line([Math.cos(a)*16,0.02,Math.sin(a)*16],[Math.cos(a+0.2)*16,0.02,Math.sin(a+0.2)*16]);
+ }
+ for(let i=-36;i<=36;i+=12)for(let j=-36;j<=36;j+=12){
+  line([i-2,top-0.5,j],[i+2,top-0.5,j]);line([i,top-0.5,j-2],[i,top-0.5,j+2]);
+ }
+ line([-4,0,-R],[-4,8,-R]);line([4,0,-R],[4,8,-R]);line([-4,8,-R],[4,8,-R]);
  let best=null,bestD=1e9;
  const sorted=[...things].sort((a,b)=>((b.x-px)**2+(b.z-pz)**2)-((a.x-px)**2+(a.z-pz)**2));
  for(const o of sorted){
