@@ -128,6 +128,12 @@ function draw(now){
   ring.style.background='conic-gradient(rgba(0,0,0,.35) '+(k*360)+'deg, transparent 0deg)';
   if(k>=1){say(best.t);gazeStart=now+2600;}
  }else{gaze=null;ring.style.background='transparent';ring.style.borderColor='rgba(0,0,0,.25)';}
+ if(Math.abs(px)<2.5&&Math.abs(pz+34)<1.6&&!window._portalCd){
+  window._portalCd=Date.now()+3000;say('🌀 ¡Cruzaste el portal!');
+  ctx.fillStyle='rgba(168,85,247,.55)';ctx.fillRect(0,0,W,H);
+  pz=26;yaw=0;pitch=0;
+ }
+ if(window._portalCd&&Date.now()>window._portalCd)window._portalCd=0;
  const moving=Math.min(1,Math.hypot(vx,vz)*4);
  if(moving>0.05){const vg=ctx.createRadialGradient(W/2,H/2,H*0.32,W/2,H/2,H*0.75);
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(0.38*moving)+')');
@@ -137,8 +143,8 @@ function draw(now){
 requestAnimationFrame(draw);
 cv.addEventListener('pointerdown',e=>drag={x:e.clientX,y:e.clientY,yaw,pitch});
 cv.addEventListener('pointermove',e=>{if(!drag)return;
- yaw=drag.yaw-(e.clientX-drag.x)/420;
- pitch=Math.max(-0.8,Math.min(0.8,drag.pitch+(e.clientY-drag.y)/420));});
+ yaw=drag.yaw-(e.clientX-drag.x)/650;
+ pitch=Math.max(-0.8,Math.min(0.8,drag.pitch+(e.clientY-drag.y)/650));});
 addEventListener('pointerup',()=>drag=null);
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 addEventListener('gamepadconnected',()=>say('🎮 Control conectado'));
