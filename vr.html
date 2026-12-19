@@ -20,7 +20,7 @@ button:active{background:#000;color:#fff}
 <body>
 <canvas id="vr"></canvas>
 <div id="ring"></div><div id="dot"></div>
-<div id="hud"><b>NEXORA VR</b><div>Sala blanca · mira un objeto con el punto</div></div>
+<div id="hud"><b>NEXORA VR</b><div>Sala blanca · control Xbox: camina y mira</div></div>
 <div id="debug" style="position:fixed;left:12px;bottom:70px;z-index:5;background:rgba(0,0,0,.75);color:#0f0;padding:6px 10px;border-radius:8px;font:12px monospace">sensor: sin datos</div>
 <div id="msg">Mueve el teléfono o arrastra para mirar</div>
 <div id="bar">
@@ -30,7 +30,7 @@ button:active{background:#000;color:#fff}
 </div>
 <script>
 const cv=document.getElementById('vr'),ctx=cv.getContext('2d');
-let W,H,yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=null,gaze=null,gazeStart=0,msgTimer=0;
+let W,H,yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=null,gaze=null,gazeStart=0,msgTimer=0,px=0,pz=0,padMsg=false;
 const objects=[
  {name:'⭐ Estrella',x:-2.2,y:1.6,z:-6,emoji:'⭐',text:'¡Agarraste la estrella!'},
  {name:'🌍 Planeta',x:-5,y:1,z:-3,emoji:'🌍',text:'Planeta Tierra, tu skin de NEXORA Game.'},
@@ -42,7 +42,7 @@ const objects=[
 function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;}
 addEventListener('resize',resize);resize();
 function say(t){const m=document.getElementById('msg');m.textContent=t;clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.textContent='Mira un objeto con el punto del centro',3500);}
-function project(x,y,z){
+function project(x,y,z){x-=px;z-=pz;
  const cy=Math.cos(-yaw),sy=Math.sin(-yaw),cp=Math.cos(-pitch),sp=Math.sin(-pitch);
  let x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y;
  let y2=y1*cp-z1*sp,z2=y1*sp+z1*cp;
@@ -52,6 +52,17 @@ function project(x,y,z){
 }
 function line(a,b){const p=project(...a),q=project(...b);if(!p||!q)return;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
 function draw(){
+ const pad=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
+ if(pad){
+  if(!padMsg){padMsg=true;say('🎮 Control conectado: stick izquierdo caminar, derecho cámara');}
+  const dz=v=>Math.abs(v)<0.18?0:v;
+  const lx=dz(pad.axes[0]||0),ly=dz(pad.axes[1]||0),rx=dz(pad.axes[2]||0),ry=dz(pad.axes[3]||0);
+  targetYaw-=rx*0.045;targetPitch=Math.max(-0.65,Math.min(0.65,targetPitch+ry*0.03));
+  const sp=0.09,sin=Math.sin(targetYaw),cos=Math.cos(targetYaw);
+  px=Math.max(-7,Math.min(7,px+(lx*cos-ly*sin)*sp));
+  pz=Math.max(-7,Math.min(7,pz+(-lx*sin-ly*cos)*sp));
+  if(pad.buttons[0]&&pad.buttons[0].pressed&&gaze)say(gaze.text);
+ }
  yaw+=(targetYaw-yaw)*0.12;pitch+=(targetPitch-pitch)*0.12;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  ctx.strokeStyle='#000';ctx.lineWidth=Math.max(2,H/500);
