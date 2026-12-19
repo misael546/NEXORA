@@ -30,20 +30,7 @@ body:fullscreen #start{display:none}
 const cv=document.getElementById('vr'),ctx=cv.getContext('2d');
 const ROOM=60,EYE=1.7;
 let W,H,yaw=0,pitch=0,px=0,pz=18,drag=null,gaze=null,gazeStart=0,padSeen=false,msgTimer=0;
-const things=[
- {e:'⭐',n:'Estrella',x:-8,z:-14,t:'¡Agarraste la estrella!',bob:1},
- {e:'🌍',n:'Tierra',x:10,z:-10,t:'Tierra, tu skin de NEXORA Game.',bob:1},
- {e:'🔴',n:'Marte',x:-16,z:2,t:'Marte, el planeta rojo.',bob:1},
- {e:'🟡',n:'Saturno',x:16,z:4,t:'Saturno y sus anillos.',bob:1},
- {e:'🤖',n:'Nova',x:0,z:-22,t:'Nova: ¡Hola! Bienvenido a NEXORA VR.',bob:0},
- {e:'🎵',n:'Música',x:-12,z:16,t:'Aquí sonará adixto.',bob:1},
- {e:'🎮',n:'Game',x:12,z:16,t:'NEXORA Game tendrá su sala.',bob:1},
- {e:'🚪',n:'Puerta',x:7,z:-29,t:'Puerta a la siguiente sala… pronto.',bob:0},
- {e:'🌳',n:'Árbol',x:-22,z:-20,t:'Un árbol en la sala blanca.',bob:0},
- {e:'🌳',n:'Árbol',x:22,z:-20,t:'Otro árbol.',bob:0},
- {e:'💡',n:'Luz',x:0,z:0,t:'La luz de la sala.',bob:1,y:6},
- {e:'☀️',n:'Sol',x:24,z:-26,t:'El Sol, como Apex.',bob:1,y:7}
-];
+const things=[];
 function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;}
 addEventListener('resize',resize);resize();
 function say(t){const m=document.getElementById('msg');m.textContent=t;m.style.opacity=1;clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.style.opacity=0,3200);}
