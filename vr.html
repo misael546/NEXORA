@@ -21,6 +21,7 @@ button:active{background:#000;color:#fff}
 <canvas id="vr"></canvas>
 <div id="ring"></div><div id="dot"></div>
 <div id="hud"><b>NEXORA VR</b><div>Sala blanca · mira un objeto con el punto</div></div>
+<div id="debug" style="position:fixed;left:12px;bottom:70px;z-index:5;background:rgba(0,0,0,.75);color:#0f0;padding:6px 10px;border-radius:8px;font:12px monospace">sensor: sin datos</div>
 <div id="msg">Mueve el teléfono o arrastra para mirar</div>
 <div id="bar">
 <button id="gyro" type="button">🧭 Activar giroscopio</button>
@@ -91,7 +92,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;
  targetPitch=Math.max(-0.65,Math.min(0.65,drag.pitch+(e.clientY-drag.y)/220));});
 addEventListener('pointerup',()=>drag=null);
 let gyroOn=false,gyroBase=null,gyroLast=null,gyroYaw=0;
-function onGyro(e){
+function onGyro(e){document.getElementById('debug').textContent='sensor: a='+Math.round(e.alpha||0)+' b='+Math.round(e.beta||0)+' g='+Math.round(e.gamma||0);
  if(e.alpha===null&&e.beta===null)return;
  const a=e.alpha||0;
  if(gyroBase===null){gyroBase=a;gyroLast=a;gyroYaw=targetYaw;say('Giroscopio listo: mueve el teléfono');}
@@ -103,12 +104,11 @@ function onGyro(e){
 }
 document.getElementById('gyro').onclick=async()=>{
  try{
-  if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
-   const r=await DeviceOrientationEvent.requestPermission();
-   if(r!=='granted'){say('Permiso del giroscopio denegado');return;}
+  for(const Ev of [window.DeviceOrientationEvent,window.DeviceMotionEvent]){
+   if(Ev&&Ev.requestPermission){const r=await Ev.requestPermission();if(r!=='granted'){say('Permiso del giroscopio denegado');return;}}
   }
   if(!gyroOn){gyroOn=true;addEventListener('deviceorientation',onGyro,true);addEventListener('deviceorientationabsolute',onGyro,true);
-   addEventListener('devicemotion',e=>{const r=e.rotationRate;if(!r)return;
+   addEventListener('devicemotion',e=>{const r=e.rotationRate;if(!r)return;document.getElementById('debug').textContent='motion: a='+Math.round(r.alpha||0)+' b='+Math.round(r.beta||0);
     if(gyroBase===null){gyroBase=0;say('Giroscopio listo: mueve el teléfono');}
     targetYaw-=(r.alpha||0)*Math.PI/180*0.016;
     targetPitch=Math.max(-0.65,Math.min(0.65,targetPitch+(r.beta||0)*Math.PI/180*0.016));},true);}
