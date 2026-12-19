@@ -67,7 +67,7 @@ function draw(now){
   if(Math.hypot(vx,vz)>0.02&&py===0)bobT+=0.22;
   if((keys[' ']||keys.space)&&py===0)vy=0.32;
   py+=vy;vy-=0.018;if(py<0){py=0;vy=0;}}
- const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#38bdf8');sky.addColorStop(.55,'#bae6fd');sky.addColorStop(.56,'#4ade80');sky.addColorStop(1,'#16a34a');
+ const hz=Math.max(0.05,Math.min(0.95,0.55+pitch*0.55));const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#38bdf8');sky.addColorStop(Math.max(0,hz-0.01),'#bae6fd');sky.addColorStop(hz,'#4ade80');sky.addColorStop(1,'#16a34a');
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  ctx.strokeStyle='#000';ctx.lineWidth=Math.max(1.5,H/700);
  const R=ROOM,top=14;
@@ -131,7 +131,7 @@ function draw(now){
   ring.style.background='conic-gradient(rgba(0,0,0,.35) '+(k*360)+'deg, transparent 0deg)';
   if(k>=1){say(best.t);gazeStart=now+2600;}
  }else{gaze=null;ring.style.background='transparent';ring.style.borderColor='rgba(0,0,0,.25)';}
- if(Math.abs(px)<2.5&&Math.abs(pz+34)<1.6&&!window._portalCd){
+ if(Math.abs(px)<1.4&&Math.abs(pz+34)<1.2&&!window._portalCd){
   window._portalCd=Date.now()+3000;say('🌀 ¡Cruzaste el portal!');
   ctx.fillStyle='rgba(168,85,247,.55)';ctx.fillRect(0,0,W,H);
   pz=26;yaw=0;pitch=0;
