@@ -59,7 +59,8 @@ function pad(){
 }
 function draw(now){
  pad();
- ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#38bdf8');sky.addColorStop(.55,'#bae6fd');sky.addColorStop(.56,'#4ade80');sky.addColorStop(1,'#16a34a');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  ctx.strokeStyle='#000';ctx.lineWidth=Math.max(1.5,H/700);
  const R=ROOM,top=14;
  for(let i=-R;i<=R;i+=6){
@@ -87,6 +88,33 @@ function draw(now){
   line([i-2,top-0.5,j],[i+2,top-0.5,j]);line([i,top-0.5,j-2],[i,top-0.5,j+2]);
  }
  line([-4,0,-R],[-4,8,-R]);line([4,0,-R],[4,8,-R]);line([-4,8,-R],[4,8,-R]);
+
+ // parque: caminos, bancas, árboles y portal
+ function poly(pts,color){ctx.fillStyle=color;ctx.beginPath();let ok=true;
+  pts.forEach((pt,i)=>{const q=project(...pt);if(!q){ok=false;return;}i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+  if(ok){ctx.closePath();ctx.fill();}}
+ poly([[-3,0.03,-R],[3,0.03,-R],[3,0.03,R],[-3,0.03,R]],'#d6c7a8');
+ poly([[-R,0.03,-3],[R,0.03,-3],[R,0.03,3],[-R,0.03,3]],'#d6c7a8');
+ poly([[-10,0.04,-10],[10,0.04,-10],[10,0.04,10],[-10,0.04,10]],'rgba(214,199,168,.55)');
+ ctx.strokeStyle='#14532d';
+ for(const [bx,bz,rot] of [[-6,-12,0],[6,-12,0],[-6,8,0],[6,8,0],[-14,0,1],[14,0,1]]){
+  const dx=rot?0:2.2,dz=rot?2.2:0;
+  poly([[bx-dx,0.8,bz-dz],[bx+dx,0.8,bz+dz],[bx+dx,0.8,bz+dz+ (rot?0.8:0)],[bx-dx,0.8,bz-dz+(rot?0.8:0)]],'#92400e');
+  line([bx-dx,0,bz-dz],[bx-dx,0.8,bz-dz]);line([bx+dx,0,bz+dz],[bx+dx,0.8,bz+dz]);
+  line([bx-dx,1.4,bz-dz-0.4],[bx+dx,1.4,bz+dz-0.4]);
+ }
+ for(const [tx,tz] of [[-18,-18],[18,-18],[-24,10],[24,10],[-10,24],[10,24]]){
+  line([tx,0,tz],[tx,4,tz]);
+  const tp=project(tx,6,tz);if(tp){ctx.fillStyle='#15803d';ctx.beginPath();ctx.arc(tp.x,tp.y,Math.min(H*0.16,tp.s*3),0,6.29);ctx.fill();}
+ }
+ const pp=project(0,4,-34);
+ if(pp){const pr=Math.min(H*0.34,pp.s*4.2);
+  ctx.strokeStyle='#a855f7';ctx.lineWidth=Math.max(4,H/160);
+  ctx.shadowColor='#a855f7';ctx.shadowBlur=30;
+  ctx.beginPath();ctx.ellipse(pp.x,pp.y,pr*0.62,pr,0,0,6.29);ctx.stroke();
+  ctx.strokeStyle='rgba(216,180,254,.8)';ctx.lineWidth=Math.max(2,H/300);
+  ctx.beginPath();ctx.ellipse(pp.x,pp.y,pr*0.45,pr*0.8,now/900,0,6.29);ctx.stroke();ctx.shadowBlur=0;}
+ ctx.strokeStyle='#000';
  let best=null,bestD=1e9;
  const sorted=[...things].sort((a,b)=>((b.x-px)**2+(b.z-pz)**2)-((a.x-px)**2+(a.z-pz)**2));
  for(const o of sorted){
