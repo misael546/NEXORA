@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NEXORA VR</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:system-ui,sans-serif}
+#vr{display:block;width:100vw;height:100dvh;touch-action:none}
+#dot{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#000;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:3}
+#ring{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid rgba(0,0,0,.25);pointer-events:none;z-index:3}
+#hud{position:fixed;left:12px;top:12px;z-index:4;color:#000}
+#hud b{font-size:20px}
+#msg{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;z-index:4;white-space:nowrap}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
+button{padding:12px 16px;border-radius:999px;border:2px solid #000;background:#fff;font-weight:800;cursor:pointer}
+button:active{background:#000;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="vr"></canvas>
+<div id="ring"></div><div id="dot"></div>
+<div id="hud"><b>NEXORA VR</b><div>Sala blanca · mira un objeto con el punto</div></div>
+<div id="msg">Mueve el teléfono o arrastra para mirar</div>
+<div id="bar">
+<button id="gyro" type="button">🧭 Activar giroscopio</button>
+<button id="full" type="button">⛶ Pantalla completa</button>
+<button id="home" type="button">← NEXORA</button>
+</div>
+<script>
+const cv=document.getElementById('vr'),ctx=cv.getContext('2d');
+let W,H,yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=null,gaze=null,gazeStart=0,msgTimer=0;
+const objects=[
+ {name:'⭐ Estrella',x:0,y:1.2,z:-6,emoji:'⭐',text:'¡Agarraste la estrella!'},
+ {name:'🌍 Planeta',x:-5,y:1,z:-3,emoji:'🌍',text:'Planeta Tierra, tu skin de NEXORA Game.'},
+ {name:'🎵 Música',x:5,y:1,z:-3,emoji:'🎵',text:'Aquí sonará adixto en VR.'},
+ {name:'🚪 Puerta',x:0,y:1,z:6,emoji:'🚪',text:'Puerta a otra sala… pronto.'},
+ {name:'🤖 Nova',x:-4,y:1,z:4,emoji:'🤖',text:'Nova: ¡Hola! Bienvenido a NEXORA VR.'},
+ {name:'🎮 Game',x:4,y:1,z:4,emoji:'🎮',text:'NEXORA Game también tendrá su sala.'}
+];
+function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;}
+addEventListener('resize',resize);resize();
+function say(t){const m=document.getElementById('msg');m.textContent=t;clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.textContent='Mira un objeto con el punto del centro',3500);}
+function project(x,y,z){
+ const cy=Math.cos(-yaw),sy=Math.sin(-yaw),cp=Math.cos(-pitch),sp=Math.sin(-pitch);
+ let x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y;
+ let y2=y1*cp-z1*sp,z2=y1*sp+z1*cp;
+ if(z2>-0.5)return null;
+ const f=H*0.9;
+ return{x:W/2+x1*f/-z2,y:H/2-y2*f/-z2,s:f/-z2,z:z2};
+}
+function line(a,b){const p=project(...a),q=project(...b);if(!p||!q)return;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+function draw(){
+ yaw+=(targetYaw-yaw)*0.12;pitch+=(targetPitch-pitch)*0.12;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#000';ctx.lineWidth=Math.max(2,H/500);
+ const R=8,hh=3.2;
+ // paredes, piso y techo con líneas negras
+ for(let i=-R;i<=R;i+=2){
+  line([i,-1.6,-R],[i,hh,-R]);line([i,-1.6,R],[i,hh,R]);
+  line([-R,-1.6,i],[R,-1.6,i]);line([-R,hh,i],[R,hh,i]);
+  line([-R,-1.6,i],[-R,hh,i]);line([R,-1.6,i],[R,hh,i]);
+ }
+ line([-R,-1.6,-R],[R,-1.6,-R]);line([-R,hh,-R],[R,hh,-R]);
+ line([-R,-1.6,R],[R,-1.6,R]);line([-R,hh,R],[R,hh,R]);
+ let best=null,bestD=1e9;
+ for(const o of objects){
+  const p=project(o.x,o.y-0.6,o.z);if(!p)continue;
+  const size=Math.min(H*0.22,p.s*0.9);
+  ctx.font=size+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(o.emoji,p.x,p.y);
+  ctx.font='bold '+Math.max(14*devicePixelRatio,size*0.22)+'px system-ui';
+  ctx.fillStyle='#000';ctx.fillText(o.name,p.x,p.y+size*0.72);
+  const d=Math.hypot(p.x-W/2,p.y-H/2);
+  if(d<size*0.75&&d<bestD){best=o;bestD=d;}
+ }
+ const ring=document.getElementById('ring');
+ if(best){
+  if(gaze!==best){gaze=best;gazeStart=performance.now();}
+  const k=Math.min(1,(performance.now()-gazeStart)/1500);
+  ring.style.borderColor='#000';
+  ring.style.background='conic-gradient(rgba(0,0,0,.35) '+(k*360)+'deg, transparent 0deg)';
+  if(k>=1){say(best.text);gazeStart=performance.now()+2500;}
+ }else{gaze=null;ring.style.background='transparent';ring.style.borderColor='rgba(0,0,0,.25)';}
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+cv.addEventListener('pointerdown',e=>drag={x:e.clientX,y:e.clientY,yaw:targetYaw,pitch:targetPitch});
+cv.addEventListener('pointermove',e=>{if(!drag)return;
+ targetYaw=drag.yaw-(e.clientX-drag.x)/220;
+ targetPitch=Math.max(-1.1,Math.min(1.1,drag.pitch+(e.clientY-drag.y)/220));});
+addEventListener('pointerup',()=>drag=null);
+document.getElementById('gyro').onclick=async()=>{
+ try{
+  if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)
+   await DeviceOrientationEvent.requestPermission();
+  let base=null;
+  addEventListener('deviceorientation',e=>{
+   if(e.alpha===null)return;
+   if(base===null)base=e.alpha;
+   targetYaw=(base-e.alpha)*Math.PI/180;
+   targetPitch=Math.max(-1.1,Math.min(1.1,((e.beta||90)-90)*Math.PI/180));
+  });
+  say('Giroscopio activado: mueve el teléfono');
+ }catch(_){say('Tu teléfono no dejó usar el giroscopio, arrastra para mirar');}
+};
+document.getElementById('full').onclick=()=>{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
+document.getElementById('home').onclick=()=>location.href='index.html';
+</script>
+<script src="/nexora-chat.js" defer></script>
+</body>
+</html>
