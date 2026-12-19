@@ -166,9 +166,7 @@ function ambience(){try{actx=new (window.AudioContext||window.webkitAudioContext
 }catch(_){}}
 document.getElementById('enter').onclick=async()=>{ambience();
  document.getElementById('start').style.display='none';
- try{await document.documentElement.requestFullscreen();}catch(_){}
- try{await screen.orientation.lock('landscape');}catch(_){}
- resize();
+ resize();setTimeout(resize,150);
 };
 </script>
 </body>
