@@ -59,36 +59,13 @@ function pad(){
 }
 function draw(now){
  pad();
+ {const sp=0.18,sin=Math.sin(yaw),cos=Math.cos(yaw);let fx=0,fz=0;
+  if(keys.w||keys.arrowup)fz-=1;if(keys.s||keys.arrowdown)fz+=1;if(keys.a||keys.arrowleft)fx-=1;if(keys.d||keys.arrowright)fx+=1;
+  px=Math.max(-ROOM+2,Math.min(ROOM-2,px+(fx*cos-fz*sin)*sp));pz=Math.max(-ROOM+2,Math.min(ROOM-2,pz+(-fx*sin-fz*cos)*sp));}
  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#38bdf8');sky.addColorStop(.55,'#bae6fd');sky.addColorStop(.56,'#4ade80');sky.addColorStop(1,'#16a34a');
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  ctx.strokeStyle='#000';ctx.lineWidth=Math.max(1.5,H/700);
  const R=ROOM,top=14;
- for(let i=-R;i<=R;i+=6){
-  line([i,0,-R],[i,top,-R]);line([i,0,R],[i,top,R]);
-  line([-R,0,i],[-R,top,i]);line([R,0,i],[R,top,i]);
-  line([i,0,-R],[i,0,R]);line([-R,0,i],[R,0,i]);
-  line([i,top,-R],[i,top,R]);line([-R,top,i],[R,top,i]);
- }
-
- // detalle: pilares, ventanas, círculo central, lámparas y marcos
- for(const sx of [-1,1])for(const sz of [-1,1]){
-  line([sx*30,0,sz*30],[sx*30,top,sz*30]);line([sx*31,0,sz*30],[sx*31,top,sz*30]);
-  line([sx*30,0,sz*31],[sx*30,top,sz*31]);
- }
- for(let i=-48;i<=48;i+=12){
-  line([i,4,-R],[i+6,4,-R]);line([i,10,-R],[i+6,10,-R]);line([i,4,-R],[i,10,-R]);line([i+6,4,-R],[i+6,10,-R]);
-  line([i,4,R],[i+6,4,R]);line([i,10,R],[i+6,10,R]);line([i,4,R],[i,10,R]);line([i+6,4,R],[i+6,10,R]);
-  line([-R,4,i],[-R,10,i+6]);line([R,4,i],[R,10,i+6]);
- }
- for(let a=0;a<6.28;a+=0.2){
-  line([Math.cos(a)*10,0.02,Math.sin(a)*10],[Math.cos(a+0.2)*10,0.02,Math.sin(a+0.2)*10]);
-  line([Math.cos(a)*16,0.02,Math.sin(a)*16],[Math.cos(a+0.2)*16,0.02,Math.sin(a+0.2)*16]);
- }
- for(let i=-36;i<=36;i+=12)for(let j=-36;j<=36;j+=12){
-  line([i-2,top-0.5,j],[i+2,top-0.5,j]);line([i,top-0.5,j-2],[i,top-0.5,j+2]);
- }
- line([-4,0,-R],[-4,8,-R]);line([4,0,-R],[4,8,-R]);line([-4,8,-R],[4,8,-R]);
-
  // parque: caminos, bancas, árboles y portal
  function poly(pts,color){ctx.fillStyle=color;ctx.beginPath();let ok=true;
   pts.forEach((pt,i)=>{const q=project(...pt);if(!q){ok=false;return;}i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
@@ -96,7 +73,7 @@ function draw(now){
  poly([[-3,0.03,-R],[3,0.03,-R],[3,0.03,R],[-3,0.03,R]],'#d6c7a8');
  poly([[-R,0.03,-3],[R,0.03,-3],[R,0.03,3],[-R,0.03,3]],'#d6c7a8');
  poly([[-10,0.04,-10],[10,0.04,-10],[10,0.04,10],[-10,0.04,10]],'rgba(214,199,168,.55)');
- ctx.strokeStyle='#14532d';
+ ctx.strokeStyle='#14532d';ctx.lineWidth=Math.max(3,H/220);
  for(const [bx,bz,rot] of [[-6,-12,0],[6,-12,0],[-6,8,0],[6,8,0],[-14,0,1],[14,0,1]]){
   const dx=rot?0:2.2,dz=rot?2.2:0;
   poly([[bx-dx,0.8,bz-dz],[bx+dx,0.8,bz+dz],[bx+dx,0.8,bz+dz+ (rot?0.8:0)],[bx-dx,0.8,bz-dz+(rot?0.8:0)]],'#92400e');
@@ -105,13 +82,13 @@ function draw(now){
  }
  for(const [tx,tz] of [[-18,-18],[18,-18],[-24,10],[24,10],[-10,24],[10,24]]){
   line([tx,0,tz],[tx,4,tz]);
-  const tp=project(tx,6,tz);if(tp){ctx.fillStyle='#15803d';ctx.beginPath();ctx.arc(tp.x,tp.y,Math.min(H*0.16,tp.s*3),0,6.29);ctx.fill();}
+  const sh=project(tx,0.05,tz);if(sh){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(sh.x,sh.y,sh.s*2.4,sh.s*0.7,0,0,6.29);ctx.fill();} const tp=project(tx,6,tz);if(tp){ctx.fillStyle='#15803d';ctx.beginPath();ctx.arc(tp.x,tp.y,Math.min(H*0.16,tp.s*3),0,6.29);ctx.fill();}
  }
  const pp=project(0,4,-34);
  if(pp){const pr=Math.min(H*0.34,pp.s*4.2);
   ctx.strokeStyle='#a855f7';ctx.lineWidth=Math.max(4,H/160);
   ctx.shadowColor='#a855f7';ctx.shadowBlur=30;
-  ctx.beginPath();ctx.ellipse(pp.x,pp.y,pr*0.62,pr,0,0,6.29);ctx.stroke();
+  ctx.fillStyle='rgba(168,85,247,.35)';ctx.beginPath();ctx.ellipse(pp.x,pp.y,pr*0.62,pr,0,0,6.29);ctx.fill();ctx.stroke();
   ctx.strokeStyle='rgba(216,180,254,.8)';ctx.lineWidth=Math.max(2,H/300);
   ctx.beginPath();ctx.ellipse(pp.x,pp.y,pr*0.45,pr*0.8,now/900,0,6.29);ctx.stroke();ctx.shadowBlur=0;}
  ctx.strokeStyle='#000';
@@ -146,6 +123,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;
  yaw=drag.yaw-(e.clientX-drag.x)/420;
  pitch=Math.max(-0.8,Math.min(0.8,drag.pitch+(e.clientY-drag.y)/420));});
 addEventListener('pointerup',()=>drag=null);
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 addEventListener('gamepadconnected',()=>say('🎮 Control conectado'));
 document.getElementById('enter').onclick=async()=>{
  document.getElementById('start').style.display='none';
