@@ -190,7 +190,7 @@ $('explode').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true}
  me.x=Math.random()*WORLD;me.y=Math.random()*WORLD;
  sfx(90,.5,'square',.25);$('game-msg').textContent='💥 Explotaste y donaste '+donated+' estrellas. Reviviste pequeño con tu planeta.';
 };
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();keys[e.key.toLowerCase()]=true;});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const joyEl=$('joy'),knob=$('joy-knob');let joyId=null;
 joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId);moveJoy(e);});
