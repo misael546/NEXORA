@@ -103,7 +103,7 @@ $('tVoz').onclick=()=>{panel('<textarea id="inVoz" rows="2" placeholder="Narraci
  $('probar').onclick=async()=>{$('estado').textContent='Generando voz...';
   try{const a=await generarVoz(voz||'Hola, soy el narrador de NEXORA');a.play();$('estado').textContent='🎙️ Voz lista'}
   catch(e){$('estado').textContent='No se pudo generar la voz'}}};
-$('tMusica').onclick=()=>{panel('<button id="elegirMusica">🎵 Elegir música</button>');
+$('tMusica').onclick=()=>{panel('<button id="elegirMusica">🎵 Elegir música</button><label>Volumen</label><input id="musVol" type="range" min="0" max="100" value="80">');$('musVol').oninput=e=>{if(musicaEl)musicaEl.volume=e.target.value/100};
  $('elegirMusica').onclick=()=>$('musicaFile').click()};
 $('musicaFile').onchange=e=>{if(e.target.files[0]){musicaEl=new Audio(URL.createObjectURL(e.target.files[0]));
  $('trackMusica').style.display='flex';$('trackMusica').textContent='🎵 '+e.target.files[0].name;$('estado').textContent='Música cargada'}};
@@ -114,7 +114,7 @@ $('tFiltro').onclick=()=>{panel('<select id="inFiltro"><option value="none">Norm
  $('inFiltro').value=filtro;$('inFiltro').onchange=e=>{filtro=e.target.value;draw(idx)}};
 $('tSticker').onclick=()=>{panel('<div style="display:flex;gap:6px;justify-content:space-around">'+
  ['🔥','❤️','⭐','💥','👑','😂','🎬',''].map((s,i)=>'<button class="stk" data-i="'+i+'" style="font-size:32px;background:#262626">'+(s||'✖')+'</button>').join('')+'</div>');
- document.querySelectorAll('.stk').forEach(b=>b.onclick=()=>{sticker=['🔥','❤️','⭐','💥','👑','😂','🎬',''][b.dataset.i];
+ panel($('panel').innerHTML+'<label>Tamaño sticker</label><input id="stkSize" type="range" min="50" max="220" value="'+stickerSize+'">');$('stkSize').oninput=e=>{stickerSize=+e.target.value;draw(idx)};document.querySelectorAll('.stk').forEach(b=>b.onclick=()=>{sticker=['🔥','❤️','⭐','💥','👑','😂','🎬',''][b.dataset.i];
   draw(idx)})};
 $('tEfecto').onclick=()=>{panel('<select id="inMov"><option value="zoom">Zoom suave</option>'+
  '<option value="pan">Paneo</option><option value="shake">Temblor</option><option value="none">Quieto</option></select>');
