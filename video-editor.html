@@ -24,7 +24,7 @@ canvas{width:100%;height:100%;object-fit:cover;background:#000}
 #estado{position:fixed;left:12px;bottom:190px;z-index:10;color:#fff;text-shadow:0 1px 4px #000;font-size:14px}
 </style></head><body>
 <header><button class="btn" onclick="location.href='index.html'">← NEXORA</button><b>🎬 Video Editor</b><button class="btn" id="exp">⬇ Exportar</button></header>
-<div id="preview"><div id="prog" style="position:absolute;top:0;left:0;height:3px;background:#fff;width:0;z-index:11"></div><canvas id="cv" width="720" height="1280"></canvas><div id="timeline"><div id="track" style="position:relative"><div id="clipProg" style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35);z-index:2;pointer-events:none"></div><span style="color:#facc15;font-size:16px">🎞️ Línea de tiempo — tus clips aquí</span></div><div class="track2" id="trackVoz" style="display:none;background:rgba(34,197,94,.35)">🎙️ voz</div>
+<div id="preview"><canvas id="cv" width="720" height="1280"></canvas><div id="timeline"><div id="track" style="position:relative"><div id="clipProg" style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35);z-index:2;pointer-events:none"></div><span style="color:#facc15;font-size:16px">🎞️ Línea de tiempo — tus clips aquí</span></div><div class="track2" id="trackVoz" style="display:none;background:rgba(34,197,94,.35)">🎙️ voz</div>
 <div class="track2" id="trackMusica" style="display:none;background:rgba(59,130,246,.35)">🎵 música</div>
 <div class="track2" id="trackTexto" style="display:none;background:rgba(168,85,247,.35)">🔤 texto</div></div>
 <div id="player"><button id="play">▶</button><span id="tCur">0:00</span><span id="tTot">0:00</span></div>
@@ -151,7 +151,7 @@ async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos 
   const el=(now-t0)/1000;if(el>=total){reproduciendo=false;if(musicaEl)musicaEl.pause();if(vozAudio)vozAudio.pause();imgs.forEach(v=>{if(v.pause)v.pause()});$('play').style.opacity=1;$('play').textContent='▶';
    if(rec)rec.stop();return}
   let acc=0;idx=0;while(idx<imgs.length-1&&el>=acc+durs[idx]){acc+=durs[idx];idx++}
-  const v=imgs[idx];if(v&&v.tagName==='VIDEO'&&Math.abs(v.currentTime-(el-acc))>0.4)v.currentTime=el-acc;draw(idx,(el-acc)/durs[idx]);$('tCur').textContent=fmt(el);$('prog').style.width=(el/total*100)+'%';$('clipProg').style.width=(el/total*100)+'%';
+  const v=imgs[idx];if(v&&v.tagName==='VIDEO'&&Math.abs(v.currentTime-(el-acc))>0.4)v.currentTime=el-acc;draw(idx,(el-acc)/durs[idx]);$('tCur').textContent=fmt(el);$('clipProg').style.width=(el/total*100)+'%';
   requestAnimationFrame(f)})(t0)}
 $('play').onclick=()=>{if(reproduciendo){pausado=!pausado;$('play').style.opacity=1;$('play').textContent=pausado?'▶':'❚❚';if(!pausado)setTimeout(()=>{if(reproduciendo&&!pausado)$('play').style.opacity=0},600);
   if(pausado){if(musicaEl)musicaEl.pause();if(vozAudio)vozAudio.pause()}
