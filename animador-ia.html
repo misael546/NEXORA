@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA Animador IA</title>
+<style>body{background:#0b0f1a;color:#e8ecf5;font-family:system-ui;margin:0;padding:20px;max-width:720px;margin:auto}
+h1{color:#22d3ee}label{display:block;margin:14px 0 6px}textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334;background:#131a2c;color:#fff;box-sizing:border-box}
+button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:12px;background:#0891b2;color:#fff;font-size:17px}
+video{width:100%;margin-top:16px;border-radius:12px}#estado{margin-top:12px;color:#fbbf24;white-space:pre-wrap}
+a{color:#22d3ee}</style></head><body>
+<h1>🎬 NEXORA Animador IA</h1>
+<p>Genera clips animados con IA estilo manhwa. Usa tu clave gratis de Agnes AI: créala en <a href="https://platform.agnes-ai.com/" target="_blank">platform.agnes-ai.com</a> y pégala aquí. Se guarda solo en tu navegador.</p>
+<label>Tu clave API de Agnes</label><input id="key" type="password" placeholder="sk-...">
+<label>Describe la escena</label><textarea id="prompt" rows="4">William, joven de pelo negro, despierta asustado en su cama, se sienta respirando fuerte y mira su teléfono, estilo manhwa anime, vertical</textarea>
+<label>Estilo</label><select id="estilo"><option>estilo manhwa anime</option><option>estilo anime cinematográfico</option><option>estilo caricatura</option><option>realista</option></select>
+<label>Duración (segundos)</label><select id="dur"><option>5</option><option>8</option><option>10</option><option>12</option></select>
+<button id="btn">Generar clip animado</button>
+<div id="estado"></div><video id="vid" controls playsinline></video>
+<p><a id="dl" download style="display:none">⬇ Descargar clip</a></p>
+<script>
+const $=id=>document.getElementById(id);
+$('key').value=localStorage.getItem('agnes_key')||'';
+$('btn').onclick=async()=>{
+ const key=$('key').value.trim(); if(!key){$('estado').textContent='Pega tu clave de Agnes primero.';return;}
+ localStorage.setItem('agnes_key',key);
+ $('btn').disabled=true; $('estado').textContent='Creando clip... puede tardar 1-3 minutos.';
+ try{
+  const r=await fetch('https://apihub.agnes-ai.com/v1/videos',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+   body:JSON.stringify({model:'agnes-video-2.5-flash',prompt:$('prompt').value+', '+$('estilo').value,size:'720P',duration:+$('dur').value})});
+  const j=await r.json(); if(!r.ok) throw new Error(JSON.stringify(j));
+  const id=j.video_id||j.id||j.task_id; if(!id) throw new Error('Sin video_id: '+JSON.stringify(j));
+  for(let i=0;i<180;i++){
+   await new Promise(s=>setTimeout(s,3000));
+   const q=await fetch('https://apihub.agnes-ai.com/agnesapi?video_id='+encodeURIComponent(id)+'&model_name=agnes-video-2.5-flash',{headers:{'Authorization':'Bearer '+key}});
+   const s=await q.json(); $('estado').textContent='Estado: '+(s.status||'procesando')+'...';
+   const url=s.url||(s.metadata&&s.metadata.url);
+   if(s.status==='completed'&&url){$('vid').src=url;$('dl').href=url;$('dl').style.display='inline';$('estado').textContent='✅ Listo';break;}
+   if(s.status==='failed') throw new Error(JSON.stringify(s));
+  }
+ }catch(e){$('estado').textContent='Error: '+e.message;}
+ $('btn').disabled=false;
+};
+</script></body></html>
