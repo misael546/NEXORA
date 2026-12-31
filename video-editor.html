@@ -98,7 +98,7 @@ $('tVoz').onclick=()=>{panel('<textarea id="inVoz" rows="2" placeholder="Narraci
  '<select id="inSpeaker"><option value="sirio">Sirio · hombre</option><option value="nestor">Néstor · hombre</option>'+
  '<option value="alvaro">Álvaro · hombre</option><option value="javier">Javier · hombre</option>'+
  '<option value="aquila">Aquila · hombre</option></select><button id="probar">▶ Probar voz</button>');
- $('inVoz').oninput=e=>{voz=e.target.value;};
+ $('inVoz').oninput=e=>{voz=e.target.value;$('trackVoz').style.display=voz?'flex':'none';$('trackVoz').textContent='🎙️ '+voz.slice(0,40)};
  $('inSpeaker').value=speaker;$('inSpeaker').onchange=e=>speaker=e.target.value;
  $('probar').onclick=async()=>{$('estado').textContent='Generando voz...';
   try{const a=await generarVoz(voz||'Hola, soy el narrador de NEXORA');a.play();$('estado').textContent='🎙️ Voz lista'}
