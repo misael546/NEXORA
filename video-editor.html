@@ -5,7 +5,7 @@ body{margin:0;background:#111;color:#eee;font-family:system-ui;height:100dvh;dis
 header{display:flex;align-items:center;gap:8px;padding:10px;background:#1a1a1a}
 header b{flex:1;color:#facc15}
 .btn{background:#2a2a2a;color:#fff;border:0;border-radius:20px;padding:10px 14px;font-size:15px}
-#preview{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;padding:6px}
+#preview{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;padding:6px}
 canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;background:#000}
 #tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:#181818}
 #tools button{background:#262626;color:#eee;border:0;border-radius:12px;padding:12px 2px;font-size:13px;min-height:62px}
@@ -13,21 +13,21 @@ canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;background:#000}
 #panel{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:#242424;padding:16px;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none}
 #panel input,#panel textarea,#panel select{width:100%;padding:13px;margin:5px 0;border-radius:10px;border:1px solid #444;background:#111;color:#fff;font-size:16px}
 #panel button{width:100%;padding:14px;border:0;border-radius:10px;background:#facc15;color:#000;font-size:16px;margin:5px 0}
-#player{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#161616}
+#player{position:absolute;left:0;right:0;bottom:0;z-index:5;background:rgba(10,10,10,.85);display:flex;align-items:center;gap:10px;padding:8px 12px;background:#161616}
 #play{background:#facc15;color:#000;border:0;border-radius:50%;width:56px;height:56px;font-size:24px;flex:none}
 #seek{flex:1;height:28px}
-#timeline{background:#202020;padding:10px;overflow-x:auto;border-top:2px solid #facc15;min-height:96px;flex:none}
+#timeline{position:absolute;left:0;right:0;bottom:64px;z-index:5;background:rgba(20,20,20,.85);padding:10px;overflow-x:auto;border-top:2px solid #facc15;min-height:96px;flex:none}
 #track{display:flex;gap:4px;min-height:64px;align-items:center}
 #track img{height:64px;object-fit:cover;border-radius:6px;border:2px solid #facc15}
 .pista{height:38px;background:#1e293b;border-radius:6px;color:#cbd5e1;font-size:14px;display:flex;align-items:center;padding:0 10px;margin-top:6px}
 #estado{padding:6px 12px;color:#facc15;background:#161616;font-size:14px}
 </style></head><body>
 <header><button class="btn" onclick="location.href='index.html'">← NEXORA</button><b>🎬 Video Editor</b><button class="btn" id="exp">⬇ Exportar</button></header>
-<div id="preview"><canvas id="cv" width="720" height="1280"></canvas></div>
-<div id="timeline"><div id="track"><span style="color:#facc15;font-size:16px">🎞️ Línea de tiempo — tus clips aquí</span></div>
+<div id="preview"><canvas id="cv" width="720" height="1280"></canvas><div id="timeline"><div id="track"><span style="color:#facc15;font-size:16px">🎞️ Línea de tiempo — tus clips aquí</span></div>
+<div id="player"><button id="play">▶</button><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="100" value="0"><span id="tTot">0:00</span></div>
+</div>
 
 </div>
-<div id="player"><button id="play">▶</button><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="100" value="0"><span id="tTot">0:00</span></div>
 <div id="estado">Toca Media para subir tus fotos o videos</div>
 <div id="panel"></div>
 <div id="tools">
