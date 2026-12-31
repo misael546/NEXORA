@@ -24,7 +24,7 @@ canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;background:#000}
 </style></head><body>
 <header><button class="btn" onclick="location.href='index.html'">← NEXORA</button><b>🎬 Video Editor</b><button class="btn" id="exp">⬇ Exportar</button></header>
 <div id="preview"><canvas id="cv" width="720" height="1280"></canvas><div id="timeline"><div id="track"><span style="color:#facc15;font-size:16px">🎞️ Línea de tiempo — tus clips aquí</span></div>
-<div id="player"><button id="play">▶</button><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="100" value="0"><span id="tTot">0:00</span></div>
+<div id="player"><button id="play">▶</button><span id="tCur">0:00</span><span id="tTot">0:00</span></div>
 </div>
 
 </div>
@@ -118,7 +118,7 @@ async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos 
   const el=(now-t0)/1000;if(el>=total){reproduciendo=false;$('play').textContent='▶';
    if(rec)rec.stop();return}
   let acc=0;idx=0;while(idx<imgs.length-1&&el>=acc+durs[idx]){acc+=durs[idx];idx++}
-  draw(idx,(el-acc)/durs[idx]);$('seek').value=el/total*100;$('tCur').textContent=fmt(el);
+  draw(idx,(el-acc)/durs[idx]);$('tCur').textContent=fmt(el);
   requestAnimationFrame(f)})(t0)}
 $('play').onclick=()=>{if(reproduciendo){pausado=!pausado;$('play').textContent=pausado?'▶':'⏸';
   if(pausado){if(musicaEl)musicaEl.pause();if(vozAudio)vozAudio.pause()}
