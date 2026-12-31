@@ -26,6 +26,7 @@ canvas{height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-radiu
 <button id="tMedia"><span>🖼️</span>Media</button>
 <button id="tTexto"><span>🔤</span>Texto</button>
 <button id="tVoz"><span>🎙️</span>Voz</button>
+<button id="tFondo"><span>🖌️</span>Fondo</button>
 <button id="tFiltro"><span>🎨</span>Filtro</button>
 <button id="tSticker"><span>😀</span>Sticker</button>
 <button id="tFormato"><span>📐</span>Formato</button>
@@ -40,8 +41,8 @@ canvas{height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-radiu
 <input type="file" id="files" accept="image/*,video/*" multiple hidden>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
-let textoColor='#ffffff',textoSize=44,velocidad=1,vozSel=null,filtro='none',sticker='',imgs=[],texto='',voz='',seg=3,mov='zoom',idx=0,durs=[],sel=-1,musicaEl=null;
-function draw(i,t=0){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);const im=imgs[i];
+let fondo='#000000',transicion='fade',textoColor='#ffffff',textoSize=44,velocidad=1,vozSel=null,filtro='none',sticker='',imgs=[],texto='',voz='',seg=3,mov='zoom',idx=0,durs=[],sel=-1,musicaEl=null;
+function draw(i,t=0){ctx.fillStyle=fondo;ctx.fillRect(0,0,cv.width,cv.height);const im=imgs[i];
  if(!im){ctx.fillStyle='#334155';ctx.font='bold 40px system-ui';ctx.textAlign='center';ctx.fillText('🖼️ Toca Media',cv.width/2,cv.height/2-20);ctx.font='28px system-ui';ctx.fillText('para subir tus fotos o videos',cv.width/2,cv.height/2+30);
   if(texto){ctx.font='bold '+textoSize+'px system-ui';ctx.fillStyle=textoColor;ctx.fillText(texto,cv.width/2,cv.height-120,cv.width-40)}
   if(sticker){ctx.font='120px system-ui';ctx.textAlign='right';ctx.fillText(sticker,cv.width-20,180)}return}
@@ -56,11 +57,11 @@ $('tTexto').onclick=()=>{panel('<input id="pTexto" placeholder="Texto en pantall
 $('tVoz').onclick=()=>{panel('<textarea id="pVoz" rows="2" placeholder="Narración...">'+voz+'</textarea><select id="pVozSel"></select><button id="pProbar">▶ Probar voz</button>');$('pVoz').oninput=e=>voz=e.target.value;const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('es'));$('pVozSel').innerHTML=vs.map((v,i)=>'<option value="'+i+'">'+v.name+'</option>').join('')||'<option>Voz del teléfono</option>';$('pVozSel').onchange=e=>vozSel=vs[+e.target.value];if(vs.length)vozSel=vs[0];$('pProbar').onclick=()=>{const u=new SpeechSynthesisUtterance(voz||'Hola, soy el narrador de NEXORA');u.lang='es-MX';if(vozSel)u.voice=vozSel;speechSynthesis.cancel();speechSynthesis.speak(u)}};
 $('tMov').onclick=()=>{panel('<label>Movimiento</label><select id="pMov"><option value="zoom">Zoom suave</option><option value="pan">Paneo</option><option value="shake">Temblor</option><option value="none">Quieto</option></select><label>Segundos por foto</label><select id="pSeg"><option>2</option><option selected>3</option><option>5</option></select>');
  panel($('panel').innerHTML+'<label>Velocidad</label><select id="pVel"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>');$('pVel').onchange=e=>velocidad=+e.target.value;$('pMov').value=mov;$('pMov').onchange=e=>mov=e.target.value;$('pSeg').onchange=e=>seg=+e.target.value};
-function panelClip(){panel('<b>Clip '+(sel+1)+'</b> <label>Segundos <input id="pDur" type="range" min="1" max="10" value="'+durs[sel]+'"></label> <button id="pDel">🗑 Borrar</button> <button id="pLeft">◀ Mover</button> <button id="pRight">Mover ▶</button>');
+function panelClip(){panel('<b>Clip '+(sel+1)+'</b> <label>Segundos <input id="pDur" type="range" min="1" max="10" value="'+durs[sel]+'"></label> <button id="pDel">🗑 Borrar</button> <button id="pLeft">◀ Mover</button> <button id="pRight">Mover ▶</button> <button id="pDup">📄 Duplicar</button>');
  $('pDur').oninput=e=>durs[sel]=+e.target.value;
  $('pDel').onclick=()=>{imgs.splice(sel,1);durs.splice(sel,1);$('track').children[sel].remove();sel=-1;$('panel').style.display='none';draw(0)};
  const swap=d=>{const j=sel+d;if(j<0||j>=imgs.length)return;[imgs[sel],imgs[j]]=[imgs[j],imgs[sel]];[durs[sel],durs[j]]=[durs[j],durs[sel]];const tr=$('track');tr.insertBefore(tr.children[sel],d>0?tr.children[j].nextSibling:tr.children[j]);sel=j;idx=j;draw(j)};
- $('pLeft').onclick=()=>swap(-1);$('pRight').onclick=()=>swap(1)}
+ $('pLeft').onclick=()=>swap(-1);$('pRight').onclick=()=>swap(1);$('pDup').onclick=()=>{imgs.splice(sel+1,0,imgs[sel]);durs.splice(sel+1,0,durs[sel]);const t=$('track').children[sel].cloneNode();t.onclick=()=>{sel=[...$('track').children].indexOf(t);idx=sel;draw(sel);panelClip()};$('track').insertBefore(t,$('track').children[sel].nextSibling);$('estado').textContent='Clip duplicado'}}
 $('tMusica').onclick=()=>$('musica').click();
 $('musica').onchange=e=>{if(e.target.files[0]){musicaEl=new Audio(URL.createObjectURL(e.target.files[0]));$('audioTrack').textContent='🎵 '+e.target.files[0].name}};
 $('tFiltro').onclick=()=>{panel('<label>Filtro</label><select id="pF"><option value="none">Normal</option><option value="grayscale(1)">Blanco y negro</option><option value="sepia(1)">Sepia</option><option value="saturate(2)">Color vivo</option><option value="contrast(1.4) brightness(1.1)">Cine</option><option value="hue-rotate(90deg)">Neón</option></select>');$('pF').onchange=e=>{filtro=e.target.value;draw(idx)}};
@@ -70,6 +71,8 @@ $('tFormato').onclick=()=>{panel('<label>Formato</label><select id="pFmt"><optio
  $('pFmt').onchange=e=>{const[w,h]=e.target.value.split('x');cv.width=+w;cv.height=+h;cv.style.aspectRatio=w+'/'+h;draw(idx)}};
 async function girar(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){$('estado').textContent='Gira tu teléfono a horizontal'}}
 $('rot').onclick=girar;document.addEventListener('click',function once(){girar();document.removeEventListener('click',once)},{once:false});
+$('tFondo').onclick=()=>{panel('<label>Color de fondo</label><input id="pFondo" type="color" value="'+fondo+'"><label>Transición</label><select id="pTrans"><option value="fade">Desvanecer</option><option value="none">Corte directo</option></select>');
+ $('pFondo').oninput=e=>{fondo=e.target.value;draw(idx)};$('pTrans').value=transicion;$('pTrans').onchange=e=>transicion=e.target.value};
 $('rew').onclick=()=>{idx=Math.max(0,idx-1);draw(idx)};
 $('fwd').onclick=()=>{idx=Math.min(imgs.length-1,idx+1);draw(idx)};
 async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos primero (Media)';return}
@@ -79,7 +82,7 @@ async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos 
  if(musicaEl){musicaEl.currentTime=0;musicaEl.play()} if(voz){const u=new SpeechSynthesisUtterance(voz);u.lang='es-MX';u.rate=.92;u.pitch=.6;if(vozSel)u.voice=vozSel;speechSynthesis.cancel();speechSynthesis.speak(u)}
  imgs.forEach(v=>{if(v.play){v.currentTime=0;v.play()}});$('playBtn').textContent='⏸';const t0=performance.now();
  (function f(now){const el=(now-t0)/1000*velocidad;if(el>=total){$('playBtn').textContent='▶';if(rec)rec.stop();return}
-  let acc=0;idx=0;while(idx<imgs.length-1&&el>=acc+durs[idx]){acc+=durs[idx];idx++}const lt=(el-acc)/durs[idx];draw(idx,lt);if(lt>0.85&&idx<imgs.length-1){ctx.globalAlpha=(lt-0.85)/0.15;const keep=texto;texto='';draw(idx+1,0);texto=keep;ctx.globalAlpha=1}requestAnimationFrame(f)})(t0)}
+  let acc=0;idx=0;while(idx<imgs.length-1&&el>=acc+durs[idx]){acc+=durs[idx];idx++}const lt=(el-acc)/durs[idx];draw(idx,lt);if(transicion==='fade'&&lt>0.85&&idx<imgs.length-1){ctx.globalAlpha=(lt-0.85)/0.15;const keep=texto;texto='';draw(idx+1,0);texto=keep;ctx.globalAlpha=1}requestAnimationFrame(f)})(t0)}
 $('playBtn').onclick=()=>run(false);$('exp').onclick=()=>run(true);
 draw(0);
 </script><script src="/nexora-chat.js" defer></script></body></html>
