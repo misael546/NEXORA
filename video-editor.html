@@ -20,7 +20,7 @@ canvas{max-height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-r
 .track .vacio{color:#777;font-size:13px}
 #audioTrack{height:34px;background:#134e4a;border-radius:4px;color:#5eead4;font-size:12px;display:flex;align-items:center;padding:0 8px;margin-top:6px}
 #estado{padding:4px 12px;color:#facc15;font-size:13px;background:#161616}</style></head><body>
-<div id="top"><button class="ic" onclick="location.href='index.html'">←</button><b>🎬 Video Editor</b><button class="ic" id="exp">⬇</button></div>
+<div id="top"><button class="ic" id="rot">🔄</button><button class="ic" onclick="location.href='index.html'">←</button><b>🎬 Video Editor</b><button class="ic" id="exp">⬇</button></div>
 <div id="stage"><div id="preview"><canvas id="cv" width="720" height="1280"></canvas></div>
 <div id="tools">
 <button id="tMedia"><span>🖼️</span>Media</button>
@@ -40,7 +40,7 @@ canvas{max-height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-r
 <input type="file" id="files" accept="image/*,video/*" multiple hidden>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
-let filtro='none',sticker='',imgs=[],texto='',voz='',seg=3,mov='zoom',idx=0,durs=[],sel=-1,musicaEl=null;
+let vozSel=null,filtro='none',sticker='',imgs=[],texto='',voz='',seg=3,mov='zoom',idx=0,durs=[],sel=-1,musicaEl=null;
 function draw(i,t=0){ctx.fillStyle='#000';ctx.fillRect(0,0,720,1280);const im=imgs[i];if(!im)return;
  const iw=im.videoWidth||im.width,ih=im.videoHeight||im.height;let s=Math.max(720/iw,1280/ih),x=0,y=0;ctx.filter=filtro;
  if(mov==='zoom')s*=1+0.15*t;if(mov==='pan')x=(t-.5)*80;if(mov==='shake'){x=(Math.random()-.5)*14;y=(Math.random()-.5)*14}
@@ -50,7 +50,7 @@ $('tMedia').onclick=()=>$('files').click();
 $('files').onchange=e=>{imgs=[];$('track').innerHTML='';[...e.target.files].forEach(f=>{const u=URL.createObjectURL(f);let im;if(f.type.startsWith('video')){im=document.createElement('video');im.src=u;im.muted=true;im.playsInline=true;im.onloadeddata=()=>{imgs.push(im);durs.push(Math.min(10,im.duration||seg));draw(0)}}else{im=new Image();im.onload=()=>{imgs.push(im);durs.push(seg);draw(0)};im.src=u}const t=document.createElement('img');t.src=u;t.onclick=()=>{sel=[...$('track').children].indexOf(t);idx=sel;draw(sel);panelClip()};$('track').appendChild(t)});$('estado').textContent=e.target.files.length+' fotos en la línea de tiempo'};
 function panel(html){$('panel').innerHTML=html;$('panel').style.display='block'}
 $('tTexto').onclick=()=>{panel('<input id="pTexto" placeholder="Texto en pantalla" value="'+texto+'">');$('pTexto').oninput=e=>{texto=e.target.value;draw(idx)}};
-$('tVoz').onclick=()=>{panel('<textarea id="pVoz" rows="2" placeholder="Narración...">'+voz+'</textarea>');$('pVoz').oninput=e=>voz=e.target.value};
+$('tVoz').onclick=()=>{panel('<textarea id="pVoz" rows="2" placeholder="Narración...">'+voz+'</textarea><select id="pVozSel"></select><button id="pProbar">▶ Probar voz</button>');$('pVoz').oninput=e=>voz=e.target.value;const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('es'));$('pVozSel').innerHTML=vs.map((v,i)=>'<option value="'+i+'">'+v.name+'</option>').join('')||'<option>Voz del teléfono</option>';$('pVozSel').onchange=e=>vozSel=vs[+e.target.value];if(vs.length)vozSel=vs[0];$('pProbar').onclick=()=>{const u=new SpeechSynthesisUtterance(voz||'Hola, soy el narrador de NEXORA');u.lang='es-MX';if(vozSel)u.voice=vozSel;speechSynthesis.cancel();speechSynthesis.speak(u)}};
 $('tMov').onclick=()=>{panel('<select id="pMov"><option value="zoom">Zoom suave</option><option value="pan">Paneo</option><option value="shake">Temblor</option><option value="none">Quieto</option></select><select id="pSeg"><option>2</option><option selected>3</option><option>5</option></select>');
  $('pMov').value=mov;$('pMov').onchange=e=>mov=e.target.value;$('pSeg').onchange=e=>seg=+e.target.value};
 function panelClip(){panel('<b>Clip '+(sel+1)+'</b> <label>Segundos <input id="pDur" type="range" min="1" max="10" value="'+durs[sel]+'"></label> <button id="pDel">🗑 Borrar</button> <button id="pLeft">◀ Mover</button> <button id="pRight">Mover ▶</button>');
@@ -65,13 +65,15 @@ $('tSticker').onclick=()=>{panel('<div style="font-size:34px">'+['😀','🔥','
  document.querySelectorAll('.stk').forEach((b,i)=>b.onclick=()=>{sticker=['😀','🔥','❤️','⭐','💥','👑','🎬',''][i];draw(idx)})};
 $('tFormato').onclick=()=>{panel('<select id="pFmt"><option value="720x1280">Vertical 9:16</option><option value="1280x720">Horizontal 16:9</option><option value="1080x1080">Cuadrado 1:1</option></select>');
  $('pFmt').onchange=e=>{const[w,h]=e.target.value.split('x');cv.width=+w;cv.height=+h;cv.style.aspectRatio=w+'/'+h;draw(idx)}};
+async function girar(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){$('estado').textContent='Gira tu teléfono a horizontal'}}
+$('rot').onclick=girar;document.addEventListener('click',function once(){girar();document.removeEventListener('click',once)},{once:false});
 $('rew').onclick=()=>{idx=Math.max(0,idx-1);draw(idx)};
 $('fwd').onclick=()=>{idx=Math.min(imgs.length-1,idx+1);draw(idx)};
 async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos primero (Media)';return}
  const total=durs.reduce((a,b)=>a+b,0);let rec,chunks=[];
  if(record){rec=new MediaRecorder(cv.captureStream(30),{mimeType:'video/webm'});rec.ondataavailable=e=>chunks.push(e.data);
   rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='nexora-video.webm';a.click();$('estado').textContent='✅ Exportado'};rec.start();$('estado').textContent='Exportando...'}
- if(musicaEl){musicaEl.currentTime=0;musicaEl.play()} if(voz){const u=new SpeechSynthesisUtterance(voz);u.lang='es-MX';u.rate=.92;u.pitch=.6;speechSynthesis.cancel();speechSynthesis.speak(u)}
+ if(musicaEl){musicaEl.currentTime=0;musicaEl.play()} if(voz){const u=new SpeechSynthesisUtterance(voz);u.lang='es-MX';u.rate=.92;u.pitch=.6;if(vozSel)u.voice=vozSel;speechSynthesis.cancel();speechSynthesis.speak(u)}
  imgs.forEach(v=>{if(v.play){v.currentTime=0;v.play()}});$('playBtn').textContent='⏸';const t0=performance.now();
  (function f(now){const el=(now-t0)/1000;if(el>=total){$('playBtn').textContent='▶';if(rec)rec.stop();return}
   let acc=0;idx=0;while(idx<imgs.length-1&&el>=acc+durs[idx]){acc+=durs[idx];idx++}const lt=(el-acc)/durs[idx];draw(idx,lt);if(lt>0.85&&idx<imgs.length-1){ctx.globalAlpha=(lt-0.85)/0.15;const keep=texto;texto='';draw(idx+1,0);texto=keep;ctx.globalAlpha=1}requestAnimationFrame(f)})(t0)}
