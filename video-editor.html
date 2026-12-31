@@ -46,7 +46,7 @@ const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 let imgs=[],durs=[],idx=0,texto='',voz='',speaker='sirio',sticker='',filtro='none',mov='zoom',musicaEl=null,vozAudio=null,pausado=false,reproduciendo=false;
 function draw(i,t=0){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);const im=imgs[i];
  if(!im){ctx.fillStyle='#475569';ctx.font='bold 42px system-ui';ctx.textAlign='center';
-  ctx.fillStyle='#facc15';ctx.font='bold 64px system-ui';ctx.fillText('NEXORA',cv.width/2,cv.height/2-20);ctx.fillStyle='#fff';ctx.font='36px system-ui';ctx.fillText('Video Editor',cv.width/2,cv.height/2+35);ctx.font='28px system-ui';ctx.fillStyle='#cbd5e1';ctx.fillText('Toca Media para empezar',cv.width/2,cv.height/2+90)}
+  ctx.fillStyle='#facc15';ctx.font='bold 64px system-ui';ctx.fillText('NEXORA',cv.width/2,cv.height/2-220);ctx.fillStyle='#fff';ctx.font='36px system-ui';ctx.fillText('Video Editor',cv.width/2,cv.height/2-165);ctx.font='28px system-ui';ctx.fillStyle='#cbd5e1';ctx.fillText('Toca Media para empezar',cv.width/2,cv.height/2-110)}
  else{const iw=im.videoWidth||im.width,ih=im.videoHeight||im.height;let s=Math.max(cv.width/iw,cv.height/ih),x=0,y=0;
   if(mov==='zoom')s*=1+.15*t;if(mov==='pan')x=(t-.5)*80;if(mov==='shake'){x=(Math.random()-.5)*14;y=(Math.random()-.5)*14}
   ctx.filter=filtro;ctx.drawImage(im,(cv.width-iw*s)/2+x,(cv.height-ih*s)/2+y,iw*s,ih*s);ctx.filter='none'}
