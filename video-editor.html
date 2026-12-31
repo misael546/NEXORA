@@ -5,8 +5,8 @@
 #top b{color:#facc15;flex:1}.ic{background:#2a2a2a;color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:18px}
 #stage{flex:1;display:flex;background:#000;min-height:0}
 #preview{flex:1;display:flex;align-items:center;justify-content:center;padding:8px}
-canvas{max-height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-radius:6px}
-#tools{width:76px;background:#1a1a1a;display:flex;flex-direction:column;gap:6px;padding:8px 6px}
+canvas{height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-radius:6px}
+#tools{width:76px;overflow-y:auto;background:#1a1a1a;display:flex;flex-direction:column;gap:6px;padding:8px 6px}
 #tools button{background:#2a2a2a;color:#eee;border:0;border-radius:10px;padding:10px 2px;font-size:11px}
 #tools button span{display:block;font-size:20px}
 #panel{background:#1f1f1f;padding:10px;display:none}
@@ -34,14 +34,17 @@ canvas{max-height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-r
 </div></div>
 <div id="panel"></div>
 <div id="transport"><button id="rew">⏮</button><button id="playBtn">▶</button><button id="fwd">⏭</button></div>
-<div id="estado">Toca Media pa subir tus fotos</div>
-<div id="timeline"><div class="track" id="track"><span class="vacio">— línea de tiempo —</span></div><div id="audioTrack">🎵 narración</div></div>
+<div id="estado">Toca Media para subir tus fotos</div>
+<div id="timeline"><div class="track" id="track"><span class="vacio">— línea de tiempo —</span></div><div id="audioTrack">🎙️ narración</div></div>
 <input type="file" id="musica" accept="audio/*" hidden>
 <input type="file" id="files" accept="image/*,video/*" multiple hidden>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 let textoColor='#ffffff',textoSize=44,velocidad=1,vozSel=null,filtro='none',sticker='',imgs=[],texto='',voz='',seg=3,mov='zoom',idx=0,durs=[],sel=-1,musicaEl=null;
-function draw(i,t=0){ctx.fillStyle='#000';ctx.fillRect(0,0,720,1280);const im=imgs[i];if(!im)return;
+function draw(i,t=0){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);const im=imgs[i];
+ if(!im){ctx.fillStyle='#334155';ctx.font='bold 40px system-ui';ctx.textAlign='center';ctx.fillText('🖼️ Toca Media',cv.width/2,cv.height/2-20);ctx.font='28px system-ui';ctx.fillText('para subir tus fotos o videos',cv.width/2,cv.height/2+30);
+  if(texto){ctx.font='bold '+textoSize+'px system-ui';ctx.fillStyle=textoColor;ctx.fillText(texto,cv.width/2,cv.height-120,cv.width-40)}
+  if(sticker){ctx.font='120px system-ui';ctx.textAlign='right';ctx.fillText(sticker,cv.width-20,180)}return}
  const iw=im.videoWidth||im.width,ih=im.videoHeight||im.height;let s=Math.max(720/iw,1280/ih),x=0,y=0;ctx.filter=filtro;
  if(mov==='zoom')s*=1+0.15*t;if(mov==='pan')x=(t-.5)*80;if(mov==='shake'){x=(Math.random()-.5)*14;y=(Math.random()-.5)*14}
  const w=iw*s,h=ih*s;ctx.drawImage(im,(720-w)/2+x,(1280-h)/2+y,w,h);ctx.filter='none';if(sticker){ctx.font='120px system-ui';ctx.textAlign='right';ctx.fillText(sticker,700,180)}
@@ -51,7 +54,7 @@ $('files').onchange=e=>{imgs=[];$('track').innerHTML='';[...e.target.files].forE
 function panel(html){$('panel').innerHTML=html;$('panel').style.display='block'}
 $('tTexto').onclick=()=>{panel('<input id="pTexto" placeholder="Texto en pantalla" value="'+texto+'"><input id="pColor" type="color" value="'+textoColor+'"><input id="pSize" type="range" min="24" max="90" value="'+textoSize+'">');$('pTexto').oninput=e=>{texto=e.target.value;draw(idx)};$('pColor').oninput=e=>{textoColor=e.target.value;draw(idx)};$('pSize').oninput=e=>{textoSize=+e.target.value;draw(idx)}};
 $('tVoz').onclick=()=>{panel('<textarea id="pVoz" rows="2" placeholder="Narración...">'+voz+'</textarea><select id="pVozSel"></select><button id="pProbar">▶ Probar voz</button>');$('pVoz').oninput=e=>voz=e.target.value;const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('es'));$('pVozSel').innerHTML=vs.map((v,i)=>'<option value="'+i+'">'+v.name+'</option>').join('')||'<option>Voz del teléfono</option>';$('pVozSel').onchange=e=>vozSel=vs[+e.target.value];if(vs.length)vozSel=vs[0];$('pProbar').onclick=()=>{const u=new SpeechSynthesisUtterance(voz||'Hola, soy el narrador de NEXORA');u.lang='es-MX';if(vozSel)u.voice=vozSel;speechSynthesis.cancel();speechSynthesis.speak(u)}};
-$('tMov').onclick=()=>{panel('<select id="pMov"><option value="zoom">Zoom suave</option><option value="pan">Paneo</option><option value="shake">Temblor</option><option value="none">Quieto</option></select><select id="pSeg"><option>2</option><option selected>3</option><option>5</option></select>');
+$('tMov').onclick=()=>{panel('<label>Movimiento</label><select id="pMov"><option value="zoom">Zoom suave</option><option value="pan">Paneo</option><option value="shake">Temblor</option><option value="none">Quieto</option></select><label>Segundos por foto</label><select id="pSeg"><option>2</option><option selected>3</option><option>5</option></select>');
  panel($('panel').innerHTML+'<label>Velocidad</label><select id="pVel"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>');$('pVel').onchange=e=>velocidad=+e.target.value;$('pMov').value=mov;$('pMov').onchange=e=>mov=e.target.value;$('pSeg').onchange=e=>seg=+e.target.value};
 function panelClip(){panel('<b>Clip '+(sel+1)+'</b> <label>Segundos <input id="pDur" type="range" min="1" max="10" value="'+durs[sel]+'"></label> <button id="pDel">🗑 Borrar</button> <button id="pLeft">◀ Mover</button> <button id="pRight">Mover ▶</button>');
  $('pDur').oninput=e=>durs[sel]=+e.target.value;
@@ -60,10 +63,10 @@ function panelClip(){panel('<b>Clip '+(sel+1)+'</b> <label>Segundos <input id="p
  $('pLeft').onclick=()=>swap(-1);$('pRight').onclick=()=>swap(1)}
 $('tMusica').onclick=()=>$('musica').click();
 $('musica').onchange=e=>{if(e.target.files[0]){musicaEl=new Audio(URL.createObjectURL(e.target.files[0]));$('audioTrack').textContent='🎵 '+e.target.files[0].name}};
-$('tFiltro').onclick=()=>{panel('<select id="pF"><option value="none">Normal</option><option value="grayscale(1)">Blanco y negro</option><option value="sepia(1)">Sepia</option><option value="saturate(2)">Color vivo</option><option value="contrast(1.4) brightness(1.1)">Cine</option><option value="hue-rotate(90deg)">Neón</option></select>');$('pF').onchange=e=>{filtro=e.target.value;draw(idx)}};
+$('tFiltro').onclick=()=>{panel('<label>Filtro</label><select id="pF"><option value="none">Normal</option><option value="grayscale(1)">Blanco y negro</option><option value="sepia(1)">Sepia</option><option value="saturate(2)">Color vivo</option><option value="contrast(1.4) brightness(1.1)">Cine</option><option value="hue-rotate(90deg)">Neón</option></select>');$('pF').onchange=e=>{filtro=e.target.value;draw(idx)}};
 $('tSticker').onclick=()=>{panel('<div style="font-size:34px">'+['😀','🔥','❤️','⭐','💥','👑','🎬',''].map(s=>'<button class="stk" style="font-size:30px;background:none;border:0">'+(s||'✖')+'</button>').join('')+'</div>');
  document.querySelectorAll('.stk').forEach((b,i)=>b.onclick=()=>{sticker=['😀','🔥','❤️','⭐','💥','👑','🎬',''][i];draw(idx)})};
-$('tFormato').onclick=()=>{panel('<select id="pFmt"><option value="720x1280">Vertical 9:16</option><option value="1280x720">Horizontal 16:9</option><option value="1080x1080">Cuadrado 1:1</option></select>');
+$('tFormato').onclick=()=>{panel('<label>Formato</label><select id="pFmt"><option value="720x1280">Vertical 9:16</option><option value="1280x720">Horizontal 16:9</option><option value="1080x1080">Cuadrado 1:1</option></select>');
  $('pFmt').onchange=e=>{const[w,h]=e.target.value.split('x');cv.width=+w;cv.height=+h;cv.style.aspectRatio=w+'/'+h;draw(idx)}};
 async function girar(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){$('estado').textContent='Gira tu teléfono a horizontal'}}
 $('rot').onclick=girar;document.addEventListener('click',function once(){girar();document.removeEventListener('click',once)},{once:false});
@@ -78,4 +81,5 @@ async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos 
  (function f(now){const el=(now-t0)/1000*velocidad;if(el>=total){$('playBtn').textContent='▶';if(rec)rec.stop();return}
   let acc=0;idx=0;while(idx<imgs.length-1&&el>=acc+durs[idx]){acc+=durs[idx];idx++}const lt=(el-acc)/durs[idx];draw(idx,lt);if(lt>0.85&&idx<imgs.length-1){ctx.globalAlpha=(lt-0.85)/0.15;const keep=texto;texto='';draw(idx+1,0);texto=keep;ctx.globalAlpha=1}requestAnimationFrame(f)})(t0)}
 $('playBtn').onclick=()=>run(false);$('exp').onclick=()=>run(true);
+draw(0);
 </script><script src="/nexora-chat.js" defer></script></body></html>
