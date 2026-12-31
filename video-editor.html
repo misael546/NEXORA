@@ -16,9 +16,9 @@ canvas{width:100%;height:100%;object-fit:cover;background:#000}
 #player{position:absolute;left:0;right:0;bottom:76px;z-index:5;background:transparent;display:flex;align-items:center;gap:10px;padding:8px 12px;text-shadow:0 1px 4px #000}
 #play{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;background:rgba(0,0,0,.35);color:#fff;border:2px solid #fff;border-radius:50%;width:76px;height:76px;font-size:32px}
 #seek{flex:1;height:28px}
-#timeline{position:absolute;left:0;right:0;bottom:8px;z-index:5;background:transparent;padding:6px;overflow-x:auto}
+#timeline{position:absolute;left:0;right:0;bottom:8px;z-index:5;background:rgba(0,0,0,.55);padding:8px;overflow-x:auto;border-top:1px solid rgba(255,255,255,.35)}
 #track{display:flex;gap:4px;min-height:64px;align-items:center}
-#track img{height:64px;object-fit:cover;border-radius:6px;border:2px solid #facc15}
+#track img,#track video{height:44px;object-fit:cover;border-radius:6px;border:2px solid #facc15}
 .track2{height:30px;border-radius:6px;color:#fff;font-size:13px;display:flex;align-items:center;padding:0 10px;margin-top:5px;text-shadow:0 1px 3px #000}
 .pista{height:38px;background:#1e293b;border-radius:6px;color:#cbd5e1;font-size:14px;display:flex;align-items:center;padding:0 10px;margin-top:6px}
 #estado{position:fixed;left:12px;bottom:190px;z-index:10;color:#fff;text-shadow:0 1px 4px #000;font-size:14px}
@@ -58,9 +58,17 @@ $('tMedia').onclick=()=>$('files').click();
 $('files').onchange=e=>{imgs=[];durs=[];$('track').innerHTML='';
  [...e.target.files].forEach(f=>{const u=URL.createObjectURL(f);let im;
   if(f.type.startsWith('video')){im=document.createElement('video');im.src=u;im.muted=true;im.playsInline=true;
-   im.onloadeddata=()=>{imgs.push(im);durs.push(Math.min(10,im.duration||3));cv.onclick=()=>$('play').click();draw(0);upd()}}
-  else{im=new Image();im.onload=()=>{imgs.push(im);durs.push(3);cv.onclick=()=>$('play').click();draw(0);upd()};im.src=u}
-  const th=f.type.startsWith('video')?document.createElement('video'):document.createElement('img');th.src=u;th.muted=true;th.playsInline=true;th.style.width='84px';th.style.height='64px';th.style.objectFit='cover';
+   im.onloadeddata=()=>{imgs.push(im);durs.push(Math.min(10,im.duration||3));cv.onclick=()=>$('play').click();document.querySelectorAll('.track2').forEach(t=>{t.style.touchAction='none';let sx,ml;
+ t.onpointerdown=e=>{sx=e.clientX;ml=parseInt(t.style.marginLeft)||0;t.setPointerCapture(e.pointerId)};
+ t.onpointermove=e=>{if(sx!==undefined)t.style.marginLeft=Math.max(0,ml+e.clientX-sx)+'px'};
+ t.onpointerup=()=>sx=undefined});
+cv.onclick=()=>$('play').click();draw(0);upd()}}
+  else{im=new Image();im.onload=()=>{imgs.push(im);durs.push(3);cv.onclick=()=>$('play').click();document.querySelectorAll('.track2').forEach(t=>{t.style.touchAction='none';let sx,ml;
+ t.onpointerdown=e=>{sx=e.clientX;ml=parseInt(t.style.marginLeft)||0;t.setPointerCapture(e.pointerId)};
+ t.onpointermove=e=>{if(sx!==undefined)t.style.marginLeft=Math.max(0,ml+e.clientX-sx)+'px'};
+ t.onpointerup=()=>sx=undefined});
+cv.onclick=()=>$('play').click();draw(0);upd()};im.src=u}
+  const th=f.type.startsWith('video')?document.createElement('video'):document.createElement('img');th.src=u;th.muted=true;th.playsInline=true;th.style.width='84px';th.style.height='44px';th.style.objectFit='cover';
   th.onclick=()=>{idx=[...$('track').children].indexOf(th);draw(idx);
  [...$('track').children].forEach(c=>c.style.outline='');th.style.outline='3px solid #facc15';
  let h=th.nextElementSibling;if(!h||!h.classList.contains('handle')){h=document.createElement('div');h.className='handle';
@@ -77,7 +85,11 @@ function clipPanel(){panel('<b>Clip '+(idx+1)+'</b><label>Segundos: <span id="dV
  '<button id="pDel">🗑 Borrar clip</button>');
  $('pDur').oninput=e=>{durs[idx]=+e.target.value;$('dVal').textContent=e.target.value;upd()};
  $('pDel').onclick=()=>{imgs.splice(idx,1);durs.splice(idx,1);$('track').children[idx].remove();
-  $('panel').style.display='none';cv.onclick=()=>$('play').click();draw(0);upd()}}
+  $('panel').style.display='none';cv.onclick=()=>$('play').click();document.querySelectorAll('.track2').forEach(t=>{t.style.touchAction='none';let sx,ml;
+ t.onpointerdown=e=>{sx=e.clientX;ml=parseInt(t.style.marginLeft)||0;t.setPointerCapture(e.pointerId)};
+ t.onpointermove=e=>{if(sx!==undefined)t.style.marginLeft=Math.max(0,ml+e.clientX-sx)+'px'};
+ t.onpointerup=()=>sx=undefined});
+cv.onclick=()=>$('play').click();draw(0);upd()}}
 $('tTexto').onclick=()=>{panel('<input id="inTexto" placeholder="Texto en pantalla" value="'+texto+'">');
  $('inTexto').oninput=e=>{texto=e.target.value;$('trackTexto').style.display=texto?'flex':'none';$('trackTexto').textContent='🔤 '+texto;draw(idx)}};
 async function generarVoz(t){const r=await fetch('/api/voice',{method:'POST',headers:{'content-type':'application/json'},
@@ -133,5 +145,9 @@ $('play').onclick=()=>{if(reproduciendo){pausado=!pausado;$('play').textContent=
   if(pausado){if(musicaEl)musicaEl.pause();if(vozAudio)vozAudio.pause()}
   else{if(musicaEl)musicaEl.play();if(vozAudio)vozAudio.play()}return}run(false)};
 $('exp').onclick=()=>run(true);
+cv.onclick=()=>$('play').click();document.querySelectorAll('.track2').forEach(t=>{t.style.touchAction='none';let sx,ml;
+ t.onpointerdown=e=>{sx=e.clientX;ml=parseInt(t.style.marginLeft)||0;t.setPointerCapture(e.pointerId)};
+ t.onpointermove=e=>{if(sx!==undefined)t.style.marginLeft=Math.max(0,ml+e.clientX-sx)+'px'};
+ t.onpointerup=()=>sx=undefined});
 cv.onclick=()=>$('play').click();draw(0);
 </script><script src="/nexora-chat.js" defer></script></body></html>
