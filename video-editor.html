@@ -13,7 +13,7 @@ canvas{width:100%;height:100%;object-fit:cover;background:#000}
 #panel{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:#242424;padding:16px;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none}
 #panel input,#panel textarea,#panel select{width:100%;padding:13px;margin:5px 0;border-radius:10px;border:1px solid #444;background:#111;color:#fff;font-size:16px}
 #panel button{width:100%;padding:14px;border:0;border-radius:10px;background:#facc15;color:#000;font-size:16px;margin:5px 0}
-#player{position:absolute;left:0;right:0;bottom:120px;z-index:5;background:transparent;display:flex;align-items:center;gap:10px;padding:8px 12px;text-shadow:0 1px 4px #000}
+#player{display:none;position:absolute;left:0;right:0;bottom:120px;z-index:5;background:transparent;display:flex;align-items:center;gap:10px;padding:8px 12px;text-shadow:0 1px 4px #000}
 #play{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;background:rgba(0,0,0,.35);color:#fff;border:2px solid #fff;border-radius:50%;width:76px;height:76px;font-size:32px}
 #seek{flex:1;height:28px}
 #timeline{display:none;position:absolute;left:0;right:0;bottom:0;z-index:5;background:transparent;max-height:38dvh;overflow-y:auto;padding:8px;overflow-x:auto;}
@@ -21,7 +21,7 @@ canvas{width:100%;height:100%;object-fit:cover;background:#000}
 #track img,#track video{height:44px;object-fit:cover;border-radius:6px;border:2px solid #fff}
 .track2{height:30px;border-radius:6px;color:#fff;font-size:13px;display:flex;align-items:center;padding:0 10px;margin-top:5px;text-shadow:0 1px 3px #000}
 .pista{height:38px;background:#1e293b;border-radius:6px;color:#cbd5e1;font-size:14px;display:flex;align-items:center;padding:0 10px;margin-top:6px}
-#estado{position:fixed;left:12px;bottom:190px;z-index:10;color:#fff;text-shadow:0 1px 4px #000;font-size:14px}
+#estado{display:none;position:fixed;left:12px;bottom:190px;z-index:10;color:#fff;text-shadow:0 1px 4px #000;font-size:14px}
 </style></head><body>
 <header><button class="btn" onclick="location.href='index.html'">← NEXORA</button><b>🎬 Video Editor</b><button class="btn" id="exp">⬇ Exportar</button></header>
 <div id="preview"><div id="prog" style="position:absolute;top:0;left:0;height:3px;background:#fff;width:0;z-index:11"></div><canvas id="cv" width="720" height="1280"></canvas><div id="timeline"><div id="track" style="position:relative"><span style="color:#facc15;font-size:16px">🎞️ Línea de tiempo — tus clips aquí</span></div><div class="track2" id="trackVoz" style="display:none;background:rgba(34,197,94,.35)">🎙️ voz</div>
