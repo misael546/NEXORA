@@ -151,7 +151,7 @@ async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos 
   const el=(now-t0)/1000;if(el>=total){reproduciendo=false;if(musicaEl)musicaEl.pause();if(vozAudio)vozAudio.pause();imgs.forEach(v=>{if(v.pause)v.pause()});$('play').style.opacity=1;$('play').textContent='▶';
    if(rec)rec.stop();return}
   let acc=0;idx=0;while(idx<imgs.length-1&&el>=acc+durs[idx]){acc+=durs[idx];idx++}
-  const v=imgs[idx];if(v&&v.tagName==='VIDEO'&&Math.abs(v.currentTime-(el-acc))>0.4)v.currentTime=el-acc;draw(idx,(el-acc)/durs[idx]);$('tCur').textContent=fmt(el);$('prog').style.width=(el/total*100)+'%';
+  const v=imgs[idx];if(v&&v.tagName==='VIDEO'&&Math.abs(v.currentTime-(el-acc))>0.4)v.currentTime=el-acc;draw(idx,(el-acc)/durs[idx]);$('tCur').textContent=fmt(el);if($('prog'))$('prog').style.width=(el/total*100)+'%';
   requestAnimationFrame(f)})(t0)}
 $('play').onclick=()=>{if(reproduciendo){pausado=!pausado;$('play').style.opacity=1;$('play').textContent=pausado?'▶':'❚❚';if(!pausado)setTimeout(()=>{if(reproduciendo&&!pausado)$('play').style.opacity=0},600);
   if(pausado){if(musicaEl)musicaEl.pause();if(vozAudio)vozAudio.pause()}
