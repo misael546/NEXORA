@@ -10,7 +10,7 @@ canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;background:#000}
 #tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:#181818}
 #tools button{background:#262626;color:#eee;border:0;border-radius:12px;padding:12px 2px;font-size:13px;min-height:62px}
 #tools span{display:block;font-size:22px}
-#panel{background:#1f1f1f;padding:12px;display:none}
+#panel{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:#242424;padding:16px;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none}
 #panel input,#panel textarea,#panel select{width:100%;padding:13px;margin:5px 0;border-radius:10px;border:1px solid #444;background:#111;color:#fff;font-size:16px}
 #panel button{width:100%;padding:14px;border:0;border-radius:10px;background:#facc15;color:#000;font-size:16px;margin:5px 0}
 #player{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#161616}
@@ -24,6 +24,9 @@ canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;background:#000}
 </style></head><body>
 <header><button class="btn" onclick="location.href='index.html'">← NEXORA</button><b>🎬 Video Editor</b><button class="btn" id="exp">⬇ Exportar</button></header>
 <div id="preview"><canvas id="cv" width="720" height="1280"></canvas></div>
+<div id="timeline"><div id="track"><span style="color:#888">— tus clips aquí —</span></div>
+
+</div>
 <div id="player"><button id="play">▶</button><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="100" value="0"><span id="tTot">0:00</span></div>
 <div id="estado">Toca Media para subir tus fotos o videos</div>
 <div id="panel"></div>
@@ -33,9 +36,6 @@ canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;background:#000}
 <button id="tFiltro"><span>🎨</span>Filtro</button><button id="tSticker"><span>😀</span>Sticker</button>
 <button id="tEfecto"><span>✨</span>Efecto</button><button id="tFormato"><span>📐</span>Formato</button>
 </div>
-<div id="timeline"><div id="track"><span style="color:#888">— tus clips aquí —</span></div>
-<div class="pista" id="pVoz">🎙️ narración</div><div class="pista" id="pTexto">🔤 texto</div>
-<div class="pista" id="pMusica">🎵 música</div><div class="pista" id="pSticker">😀 sticker</div></div>
 <input type="file" id="files" accept="image/*,video/*" multiple hidden>
 <input type="file" id="musicaFile" accept="audio/*" hidden>
 <script>
@@ -51,7 +51,7 @@ function draw(i,t=0){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);c
  if(sticker){ctx.font='110px system-ui';ctx.textAlign='right';ctx.fillText(sticker,cv.width-16,150)}
  if(texto){ctx.font='bold 46px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.55)';
   ctx.fillRect(0,cv.height-140,cv.width,110);ctx.fillStyle='#fff';ctx.fillText(texto,cv.width/2,cv.height-70,cv.width-40)}}
-function panel(h){$('panel').innerHTML=h;$('panel').style.display='block'}
+function panel(h){$('panel').innerHTML='<button onclick="document.getElementById(\'panel\').style.display=\'none\'" style="float:right;width:auto;padding:6px 12px;background:#333;color:#fff">✖</button>'+h;$('panel').style.display='block'}
 $('tMedia').onclick=()=>$('files').click();
 $('files').onchange=e=>{imgs=[];durs=[];$('track').innerHTML='';
  [...e.target.files].forEach(f=>{const u=URL.createObjectURL(f);let im;
@@ -70,14 +70,14 @@ function clipPanel(){panel('<b>Clip '+(idx+1)+'</b><label>Segundos: <span id="dV
  $('pDel').onclick=()=>{imgs.splice(idx,1);durs.splice(idx,1);$('track').children[idx].remove();
   $('panel').style.display='none';draw(0);upd()}}
 $('tTexto').onclick=()=>{panel('<input id="inTexto" placeholder="Texto en pantalla" value="'+texto+'">');
- $('inTexto').oninput=e=>{texto=e.target.value;$('pTexto').textContent='🔤 '+(texto||'texto');draw(idx)}};
+ $('inTexto').oninput=e=>{texto=e.target.value;draw(idx)}};
 async function generarVoz(t){const r=await fetch('/api/voice',{method:'POST',headers:{'content-type':'application/json'},
  body:JSON.stringify({text:t,speaker})});if(!r.ok)throw 0;return new Audio(URL.createObjectURL(await r.blob()))}
 $('tVoz').onclick=()=>{panel('<textarea id="inVoz" rows="2" placeholder="Narración...">'+voz+'</textarea>'+
  '<select id="inSpeaker"><option value="sirio">Sirio · hombre</option><option value="nestor">Néstor · hombre</option>'+
  '<option value="alvaro">Álvaro · hombre</option><option value="javier">Javier · hombre</option>'+
  '<option value="aquila">Aquila · hombre</option></select><button id="probar">▶ Probar voz</button>');
- $('inVoz').oninput=e=>{voz=e.target.value;$('pVoz').textContent='🎙️ '+(voz.slice(0,40)||'narración')};
+ $('inVoz').oninput=e=>{voz=e.target.value;};
  $('inSpeaker').value=speaker;$('inSpeaker').onchange=e=>speaker=e.target.value;
  $('probar').onclick=async()=>{$('estado').textContent='Generando voz...';
   try{const a=await generarVoz(voz||'Hola, soy el narrador de NEXORA');a.play();$('estado').textContent='🎙️ Voz lista'}
@@ -85,7 +85,7 @@ $('tVoz').onclick=()=>{panel('<textarea id="inVoz" rows="2" placeholder="Narraci
 $('tMusica').onclick=()=>{panel('<button id="elegirMusica">🎵 Elegir música</button>');
  $('elegirMusica').onclick=()=>$('musicaFile').click()};
 $('musicaFile').onchange=e=>{if(e.target.files[0]){musicaEl=new Audio(URL.createObjectURL(e.target.files[0]));
- $('pMusica').textContent='🎵 '+e.target.files[0].name;$('estado').textContent='Música cargada'}};
+ $('estado').textContent='Música cargada'}};
 $('tFiltro').onclick=()=>{panel('<select id="inFiltro"><option value="none">Normal</option>'+
  '<option value="grayscale(1)">Blanco y negro</option><option value="sepia(1)">Sepia</option>'+
  '<option value="saturate(2)">Color vivo</option><option value="contrast(1.4) brightness(1.1)">Cine</option>'+
@@ -94,7 +94,7 @@ $('tFiltro').onclick=()=>{panel('<select id="inFiltro"><option value="none">Norm
 $('tSticker').onclick=()=>{panel('<div style="display:flex;gap:6px;justify-content:space-around">'+
  ['🔥','❤️','⭐','💥','👑','😂','🎬',''].map((s,i)=>'<button class="stk" data-i="'+i+'" style="font-size:32px;background:#262626">'+(s||'✖')+'</button>').join('')+'</div>');
  document.querySelectorAll('.stk').forEach(b=>b.onclick=()=>{sticker=['🔥','❤️','⭐','💥','👑','😂','🎬',''][b.dataset.i];
-  $('pSticker').textContent=(sticker||'😀')+' sticker';draw(idx)})};
+  draw(idx)})};
 $('tEfecto').onclick=()=>{panel('<select id="inMov"><option value="zoom">Zoom suave</option>'+
  '<option value="pan">Paneo</option><option value="shake">Temblor</option><option value="none">Quieto</option></select>');
  $('inMov').value=mov;$('inMov').onchange=e=>mov=e.target.value};
@@ -102,8 +102,6 @@ $('tFormato').onclick=()=>{panel('<select id="inFmt"><option value="720x1280">Ve
  '<option value="1280x720">Horizontal 16:9</option><option value="1080x1080">Cuadrado 1:1</option></select>');
  $('inFmt').onchange=e=>{const[w,h]=e.target.value.split('x');cv.width=+w;cv.height=+h;
   cv.style.aspectRatio=w+'/'+h;draw(idx)}};
-$('pVoz').onclick=()=>$('tVoz').click();$('pTexto').onclick=()=>$('tTexto').click();
-$('pMusica').onclick=()=>$('tMusica').click();$('pSticker').onclick=()=>$('tSticker').click();
 async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos primero (Media)';return}
  const total=durs.reduce((a,b)=>a+b,0);let rec,chunks=[];
  if(record){rec=new MediaRecorder(cv.captureStream(30),{mimeType:'video/webm'});
