@@ -1,22 +1,37 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEXORA Video Editor — Anima y mira videos</title>
-<meta name="description" content="NEXORA Video Editor: anima tus fotogramas cuadro por cuadro y mira los videos y animaciones de NEXORA en un solo lugar.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
-<body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">N</span></a>
-<button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
-<nav class="nav" id="mainNav"><a href="articulos.html">Artículos</a><a href="wallpaper.html">Fondos</a><a href="remove-bg.html">Fotoeditor</a><a href="video-editor.html">Video Editor</a><a href="voice.html">Voice</a><a href="juego.html">Game</a><a class="nav-cta" href="contacto.html">Contacto ↗</a></nav></header>
-<main class="content-page"><div class="content-wrap">
-<div class="article-kicker">NEXORA · VIDEO EDITOR</div>
-<h1>NEXORA Video Editor</h1>
-<p class="article-deck">Todo el video de NEXORA en un solo lugar: crea animaciones cuadro por cuadro y mira los videos publicados.</p>
-<div class="prose">
-<p><a href="animar.html"><strong>🎬 Animar fotogramas</strong></a><br>Sube tus imágenes en secuencia o una hoja de sprites y el motor las anima. Ajusta columnas, filas y velocidad.</p>
-<p><a href="videos-comunidad.html"><strong>👥 Videos de la comunidad</strong></a><br>Publica tu video desde tu Google Drive y mira los de los demás.</p>
-<p><a href="videos.html"><strong>▶ Ver videos</strong></a><br>Videoclips, animaciones y cortometrajes originales de NEXORA.</p>
-</div></div></main>
-<footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark">N</span></a>
-<div class="footer-links"><a href="acerca.html">Sobre NEXORA</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="contacto.html">Contacto</a></div>
-<span>© <span id="year"></span> NEXORA.</span></div></footer>
-<script src="script.js"></script><script src="/nexora-chat.js" defer></script>
-</body></html>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA Video Editor</title><link rel="icon" href="favicon.svg">
+<style>body{background:#0b0f1a;color:#e8ecf5;font-family:system-ui;margin:0;padding:16px;max-width:760px;margin:auto}
+h1{color:#22d3ee;margin:8px 0}button{background:#0891b2;color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;width:100%;margin:8px 0}
+button.sec{background:#1e293b}input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334;background:#131a2c;color:#fff;box-sizing:border-box;margin:6px 0}
+canvas{width:100%;background:#000;border-radius:12px;aspect-ratio:9/16;object-fit:contain}
+#lista{display:flex;gap:8px;overflow-x:auto;padding:8px 0}#lista img{height:90px;border-radius:8px}
+label{color:#94a3b8;font-size:14px}a{color:#22d3ee}</style></head><body>
+<h1>🎬 Video Editor</h1><p>1. Sube tus fotos · 2. Escribe el texto · 3. Exporta tu video</p>
+<input type="file" id="files" accept="image/*" multiple>
+<div id="lista"></div>
+<label>Texto en pantalla</label><input id="texto" placeholder="Escribe algo...">
+<label>Narración (voz)</label><textarea id="voz" rows="2" placeholder="Lo que dirá el narrador..."></textarea>
+<label>Segundos por foto</label><select id="seg"><option>2</option><option selected>3</option><option>5</option></select>
+<label>Movimiento</label><select id="mov"><option value="zoom">Zoom suave</option><option value="pan">Paneo</option><option value="shake">Temblor</option><option value="none">Quieto</option></select>
+<canvas id="cv" width="720" height="1280"></canvas>
+<button id="play">▶ Ver</button><button id="exp" class="sec">⬇ Exportar video</button>
+<p id="estado"></p><p><a href="index.html">← NEXORA</a></p>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');let imgs=[];
+$('files').onchange=e=>{imgs=[];$('lista').innerHTML='';[...e.target.files].forEach(f=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{imgs.push(im);draw(0,0)};im.src=u;const t=document.createElement('img');t.src=u;$('lista').appendChild(t)})};
+function draw(i,t){ctx.fillStyle='#000';ctx.fillRect(0,0,720,1280);const im=imgs[i];if(!im)return;
+ let s=Math.max(720/im.width,1280/im.height),x=0,y=0,m=$('mov').value;
+ if(m==='zoom')s*=1+0.15*t; if(m==='pan')x=(t-0.5)*80; if(m==='shake'){x=(Math.random()-0.5)*14;y=(Math.random()-0.5)*14}
+ const w=im.width*s,h=im.height*s;ctx.drawImage(im,(720-w)/2+x,(1280-h)/2+y,w,h);
+ const tx=$('texto').value;if(tx){ctx.font='bold 44px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,1130,720,110);ctx.fillStyle='#fff';ctx.fillText(tx,360,1200,680)}}
+let playing=false;
+async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos primero.';return}
+ const seg=+$('seg').value,total=imgs.length*seg;let rec,chunks=[];
+ if(record){const st=cv.captureStream(30);rec=new MediaRecorder(st,{mimeType:'video/webm'});rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='nexora-video.webm';a.click();$('estado').textContent='✅ Video exportado'};rec.start()}
+ if($('voz').value){const u=new SpeechSynthesisUtterance($('voz').value);u.lang='es-MX';u.rate=0.92;u.pitch=0.6;speechSynthesis.cancel();speechSynthesis.speak(u)}
+ playing=true;const t0=performance.now();
+ (function frame(now){const el=(now-t0)/1000;if(el>=total){playing=false;if(rec)rec.stop();return}
+  draw(Math.min(imgs.length-1,Math.floor(el/seg)),(el%seg)/seg);requestAnimationFrame(frame)})(t0)}
+$('play').onclick=()=>run(false);$('exp').onclick=()=>run(true);
+</script><script src="/nexora-chat.js" defer></script></body></html>
