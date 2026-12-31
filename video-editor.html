@@ -24,9 +24,9 @@ canvas{width:100%;height:100%;object-fit:cover;background:#000}
 #estado{position:fixed;left:12px;bottom:190px;z-index:10;color:#fff;text-shadow:0 1px 4px #000;font-size:14px}
 </style></head><body>
 <header><button class="btn" onclick="location.href='index.html'">← NEXORA</button><b>🎬 Video Editor</b><button class="btn" id="exp">⬇ Exportar</button></header>
-<div id="preview"><canvas id="cv" width="720" height="1280"></canvas><div id="timeline"><div id="track"><span style="color:#facc15;font-size:16px">🎞️ Línea de tiempo — tus clips aquí</span></div><div class="track2" id="trackVoz" style="background:rgba(34,197,94,.35)">🎙️ voz</div>
-<div class="track2" id="trackMusica" style="background:rgba(59,130,246,.35)">🎵 música</div>
-<div class="track2" id="trackTexto" style="background:rgba(168,85,247,.35)">🔤 texto</div></div>
+<div id="preview"><canvas id="cv" width="720" height="1280"></canvas><div id="timeline"><div id="track"><span style="color:#facc15;font-size:16px">🎞️ Línea de tiempo — tus clips aquí</span></div><div class="track2" id="trackVoz" style="display:none;background:rgba(34,197,94,.35)">🎙️ voz</div>
+<div class="track2" id="trackMusica" style="display:none;background:rgba(59,130,246,.35)">🎵 música</div>
+<div class="track2" id="trackTexto" style="display:none;background:rgba(168,85,247,.35)">🔤 texto</div></div>
 <div id="player"><button id="play">▶</button><span id="tCur">0:00</span><span id="tTot">0:00</span></div>
 </div>
 
@@ -46,8 +46,7 @@ const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 let imgs=[],durs=[],idx=0,texto='',voz='',speaker='sirio',sticker='',filtro='none',mov='zoom',musicaEl=null,vozAudio=null,pausado=false,reproduciendo=false;
 function draw(i,t=0){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);const im=imgs[i];
  if(!im){ctx.fillStyle='#475569';ctx.font='bold 42px system-ui';ctx.textAlign='center';
-  ctx.fillText('🖼️ Toca Media',cv.width/2,cv.height/2-10);ctx.font='30px system-ui';
-  ctx.fillText('para subir fotos o videos',cv.width/2,cv.height/2+45)}
+  ctx.fillStyle='#facc15';ctx.font='bold 64px system-ui';ctx.fillText('NEXORA',cv.width/2,cv.height/2-20);ctx.fillStyle='#fff';ctx.font='36px system-ui';ctx.fillText('Video Editor',cv.width/2,cv.height/2+35);ctx.font='28px system-ui';ctx.fillStyle='#cbd5e1';ctx.fillText('Toca Media para empezar',cv.width/2,cv.height/2+90)}
  else{const iw=im.videoWidth||im.width,ih=im.videoHeight||im.height;let s=Math.max(cv.width/iw,cv.height/ih),x=0,y=0;
   if(mov==='zoom')s*=1+.15*t;if(mov==='pan')x=(t-.5)*80;if(mov==='shake'){x=(Math.random()-.5)*14;y=(Math.random()-.5)*14}
   ctx.filter=filtro;ctx.drawImage(im,(cv.width-iw*s)/2+x,(cv.height-ih*s)/2+y,iw*s,ih*s);ctx.filter='none'}
@@ -61,7 +60,7 @@ $('files').onchange=e=>{imgs=[];durs=[];$('track').innerHTML='';
   if(f.type.startsWith('video')){im=document.createElement('video');im.src=u;im.muted=true;im.playsInline=true;
    im.onloadeddata=()=>{imgs.push(im);durs.push(Math.min(10,im.duration||3));cv.onclick=()=>$('play').click();draw(0);upd()}}
   else{im=new Image();im.onload=()=>{imgs.push(im);durs.push(3);cv.onclick=()=>$('play').click();draw(0);upd()};im.src=u}
-  const th=document.createElement('img');th.src=u;th.style.width='84px';
+  const th=f.type.startsWith('video')?document.createElement('video'):document.createElement('img');th.src=u;th.muted=true;th.playsInline=true;th.style.width='84px';th.style.height='64px';th.style.objectFit='cover';
   th.onclick=()=>{idx=[...$('track').children].indexOf(th);draw(idx);
  [...$('track').children].forEach(c=>c.style.outline='');th.style.outline='3px solid #facc15';
  let h=th.nextElementSibling;if(!h||!h.classList.contains('handle')){h=document.createElement('div');h.className='handle';
@@ -80,7 +79,7 @@ function clipPanel(){panel('<b>Clip '+(idx+1)+'</b><label>Segundos: <span id="dV
  $('pDel').onclick=()=>{imgs.splice(idx,1);durs.splice(idx,1);$('track').children[idx].remove();
   $('panel').style.display='none';cv.onclick=()=>$('play').click();draw(0);upd()}}
 $('tTexto').onclick=()=>{panel('<input id="inTexto" placeholder="Texto en pantalla" value="'+texto+'">');
- $('inTexto').oninput=e=>{texto=e.target.value;draw(idx)}};
+ $('inTexto').oninput=e=>{texto=e.target.value;$('trackTexto').style.display=texto?'flex':'none';$('trackTexto').textContent='🔤 '+texto;draw(idx)}};
 async function generarVoz(t){const r=await fetch('/api/voice',{method:'POST',headers:{'content-type':'application/json'},
  body:JSON.stringify({text:t,speaker})});if(!r.ok)throw 0;return new Audio(URL.createObjectURL(await r.blob()))}
 $('tVoz').onclick=()=>{panel('<textarea id="inVoz" rows="2" placeholder="Narración...">'+voz+'</textarea>'+
@@ -95,7 +94,7 @@ $('tVoz').onclick=()=>{panel('<textarea id="inVoz" rows="2" placeholder="Narraci
 $('tMusica').onclick=()=>{panel('<button id="elegirMusica">🎵 Elegir música</button>');
  $('elegirMusica').onclick=()=>$('musicaFile').click()};
 $('musicaFile').onchange=e=>{if(e.target.files[0]){musicaEl=new Audio(URL.createObjectURL(e.target.files[0]));
- $('estado').textContent='Música cargada'}};
+ $('trackMusica').style.display='flex';$('trackMusica').textContent='🎵 '+e.target.files[0].name;$('estado').textContent='Música cargada'}};
 $('tFiltro').onclick=()=>{panel('<select id="inFiltro"><option value="none">Normal</option>'+
  '<option value="grayscale(1)">Blanco y negro</option><option value="sepia(1)">Sepia</option>'+
  '<option value="saturate(2)">Color vivo</option><option value="contrast(1.4) brightness(1.1)">Cine</option>'+
