@@ -1,37 +1,62 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEXORA Video Editor</title><link rel="icon" href="favicon.svg">
-<style>body{background:#0b0f1a;color:#e8ecf5;font-family:system-ui;margin:0;padding:16px;max-width:760px;margin:auto}
-h1{color:#22d3ee;margin:8px 0}button{background:#0891b2;color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;width:100%;margin:8px 0}
-button.sec{background:#1e293b}input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334;background:#131a2c;color:#fff;box-sizing:border-box;margin:6px 0}
-canvas{width:100%;background:#000;border-radius:12px;aspect-ratio:9/16;object-fit:contain}
-#lista{display:flex;gap:8px;overflow-x:auto;padding:8px 0}#lista img{height:90px;border-radius:8px}
-label{color:#94a3b8;font-size:14px}a{color:#22d3ee}</style></head><body>
-<h1>🎬 Video Editor</h1><p>1. Sube tus fotos · 2. Escribe el texto · 3. Exporta tu video</p>
-<input type="file" id="files" accept="image/*" multiple>
-<div id="lista"></div>
-<label>Texto en pantalla</label><input id="texto" placeholder="Escribe algo...">
-<label>Narración (voz)</label><textarea id="voz" rows="2" placeholder="Lo que dirá el narrador..."></textarea>
-<label>Segundos por foto</label><select id="seg"><option>2</option><option selected>3</option><option>5</option></select>
-<label>Movimiento</label><select id="mov"><option value="zoom">Zoom suave</option><option value="pan">Paneo</option><option value="shake">Temblor</option><option value="none">Quieto</option></select>
-<canvas id="cv" width="720" height="1280"></canvas>
-<button id="play">▶ Ver</button><button id="exp" class="sec">⬇ Exportar video</button>
-<p id="estado"></p><p><a href="index.html">← NEXORA</a></p>
+<style>*{box-sizing:border-box}body{background:#111;color:#eee;font-family:system-ui;margin:0;height:100dvh;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1a1a1a}
+#top b{color:#facc15;flex:1}.ic{background:#2a2a2a;color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:18px}
+#stage{flex:1;display:flex;background:#000;min-height:0}
+#preview{flex:1;display:flex;align-items:center;justify-content:center;padding:8px}
+canvas{max-height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-radius:6px}
+#tools{width:76px;background:#1a1a1a;display:flex;flex-direction:column;gap:6px;padding:8px 6px}
+#tools button{background:#2a2a2a;color:#eee;border:0;border-radius:10px;padding:10px 2px;font-size:11px}
+#tools button span{display:block;font-size:20px}
+#panel{background:#1f1f1f;padding:10px;display:none}
+#panel input,#panel textarea,#panel select{width:100%;padding:11px;border-radius:8px;border:1px solid #444;background:#111;color:#fff}
+#transport{display:flex;align-items:center;justify-content:center;gap:18px;padding:6px;background:#161616}
+#transport button{background:none;border:0;color:#fff;font-size:22px}
+#playBtn{background:#facc15!important;color:#000!important;border-radius:50%;width:52px;height:52px}
+#timeline{background:#181818;padding:10px;overflow-x:auto}
+.track{display:flex;gap:4px;min-height:56px;align-items:center}
+.track img{height:56px;width:44px;object-fit:cover;border-radius:4px;border:2px solid #facc15}
+.track .vacio{color:#777;font-size:13px}
+#audioTrack{height:34px;background:#134e4a;border-radius:4px;color:#5eead4;font-size:12px;display:flex;align-items:center;padding:0 8px;margin-top:6px}
+#estado{padding:4px 12px;color:#facc15;font-size:13px;background:#161616}</style></head><body>
+<div id="top"><button class="ic" onclick="location.href='index.html'">←</button><b>🎬 Video Editor</b><button class="ic" id="exp">⬇</button></div>
+<div id="stage"><div id="preview"><canvas id="cv" width="720" height="1280"></canvas></div>
+<div id="tools">
+<button id="tMedia"><span>🖼️</span>Media</button>
+<button id="tTexto"><span>🔤</span>Texto</button>
+<button id="tVoz"><span>🎙️</span>Voz</button>
+<button id="tMov"><span>✨</span>Efecto</button>
+</div></div>
+<div id="panel"></div>
+<div id="transport"><button id="rew">⏮</button><button id="playBtn">▶</button><button id="fwd">⏭</button></div>
+<div id="estado">Toca Media pa subir tus fotos</div>
+<div id="timeline"><div class="track" id="track"><span class="vacio">— línea de tiempo —</span></div><div id="audioTrack">🎵 narración</div></div>
+<input type="file" id="files" accept="image/*" multiple hidden>
 <script>
-const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');let imgs=[];
-$('files').onchange=e=>{imgs=[];$('lista').innerHTML='';[...e.target.files].forEach(f=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{imgs.push(im);draw(0,0)};im.src=u;const t=document.createElement('img');t.src=u;$('lista').appendChild(t)})};
-function draw(i,t){ctx.fillStyle='#000';ctx.fillRect(0,0,720,1280);const im=imgs[i];if(!im)return;
- let s=Math.max(720/im.width,1280/im.height),x=0,y=0,m=$('mov').value;
- if(m==='zoom')s*=1+0.15*t; if(m==='pan')x=(t-0.5)*80; if(m==='shake'){x=(Math.random()-0.5)*14;y=(Math.random()-0.5)*14}
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+let imgs=[],texto='',voz='',seg=3,mov='zoom',idx=0;
+function draw(i,t=0){ctx.fillStyle='#000';ctx.fillRect(0,0,720,1280);const im=imgs[i];if(!im)return;
+ let s=Math.max(720/im.width,1280/im.height),x=0,y=0;
+ if(mov==='zoom')s*=1+0.15*t;if(mov==='pan')x=(t-.5)*80;if(mov==='shake'){x=(Math.random()-.5)*14;y=(Math.random()-.5)*14}
  const w=im.width*s,h=im.height*s;ctx.drawImage(im,(720-w)/2+x,(1280-h)/2+y,w,h);
- const tx=$('texto').value;if(tx){ctx.font='bold 44px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,1130,720,110);ctx.fillStyle='#fff';ctx.fillText(tx,360,1200,680)}}
-let playing=false;
-async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos primero.';return}
- const seg=+$('seg').value,total=imgs.length*seg;let rec,chunks=[];
- if(record){const st=cv.captureStream(30);rec=new MediaRecorder(st,{mimeType:'video/webm'});rec.ondataavailable=e=>chunks.push(e.data);
-  rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='nexora-video.webm';a.click();$('estado').textContent='✅ Video exportado'};rec.start()}
- if($('voz').value){const u=new SpeechSynthesisUtterance($('voz').value);u.lang='es-MX';u.rate=0.92;u.pitch=0.6;speechSynthesis.cancel();speechSynthesis.speak(u)}
- playing=true;const t0=performance.now();
- (function frame(now){const el=(now-t0)/1000;if(el>=total){playing=false;if(rec)rec.stop();return}
-  draw(Math.min(imgs.length-1,Math.floor(el/seg)),(el%seg)/seg);requestAnimationFrame(frame)})(t0)}
-$('play').onclick=()=>run(false);$('exp').onclick=()=>run(true);
+ if(texto){ctx.font='bold 44px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,1130,720,110);ctx.fillStyle='#fff';ctx.fillText(texto,360,1200,680)}}
+$('tMedia').onclick=()=>$('files').click();
+$('files').onchange=e=>{imgs=[];$('track').innerHTML='';[...e.target.files].forEach(f=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{imgs.push(im);draw(0)};im.src=u;const t=document.createElement('img');t.src=u;$('track').appendChild(t)});$('estado').textContent=e.target.files.length+' fotos en la línea de tiempo'};
+function panel(html){$('panel').innerHTML=html;$('panel').style.display='block'}
+$('tTexto').onclick=()=>{panel('<input id="pTexto" placeholder="Texto en pantalla" value="'+texto+'">');$('pTexto').oninput=e=>{texto=e.target.value;draw(idx)}};
+$('tVoz').onclick=()=>{panel('<textarea id="pVoz" rows="2" placeholder="Narración...">'+voz+'</textarea>');$('pVoz').oninput=e=>voz=e.target.value};
+$('tMov').onclick=()=>{panel('<select id="pMov"><option value="zoom">Zoom suave</option><option value="pan">Paneo</option><option value="shake">Temblor</option><option value="none">Quieto</option></select><select id="pSeg"><option>2</option><option selected>3</option><option>5</option></select>');
+ $('pMov').value=mov;$('pMov').onchange=e=>mov=e.target.value;$('pSeg').onchange=e=>seg=+e.target.value};
+$('rew').onclick=()=>{idx=Math.max(0,idx-1);draw(idx)};
+$('fwd').onclick=()=>{idx=Math.min(imgs.length-1,idx+1);draw(idx)};
+async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos primero (Media)';return}
+ const total=imgs.length*seg;let rec,chunks=[];
+ if(record){rec=new MediaRecorder(cv.captureStream(30),{mimeType:'video/webm'});rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='nexora-video.webm';a.click();$('estado').textContent='✅ Exportado'};rec.start();$('estado').textContent='Exportando...'}
+ if(voz){const u=new SpeechSynthesisUtterance(voz);u.lang='es-MX';u.rate=.92;u.pitch=.6;speechSynthesis.cancel();speechSynthesis.speak(u)}
+ $('playBtn').textContent='⏸';const t0=performance.now();
+ (function f(now){const el=(now-t0)/1000;if(el>=total){$('playBtn').textContent='▶';if(rec)rec.stop();return}
+  idx=Math.min(imgs.length-1,Math.floor(el/seg));draw(idx,(el%seg)/seg);requestAnimationFrame(f)})(t0)}
+$('playBtn').onclick=()=>run(false);$('exp').onclick=()=>run(true);
 </script><script src="/nexora-chat.js" defer></script></body></html>
