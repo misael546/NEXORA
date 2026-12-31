@@ -35,6 +35,7 @@ canvas{height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-radiu
 <button id="tMov"><span>✨</span>Efecto</button>
 </div></div>
 <div id="panel"></div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 12px;background:#161616"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="100" value="0" style="flex:1"><span id="tTot">0:00</span><button id="fs" style="background:none;border:0;color:#fff;font-size:20px">⛶</button><button id="loop" style="background:none;border:0;color:#fff;font-size:20px">🔁</button></div>
 <div id="transport"><button id="rew">⏮</button><button id="playBtn">▶</button><button id="fwd">⏭</button></div>
 <div id="estado">Toca Media para subir tus fotos</div>
 <div id="timeline"><div id="regla" style="color:#888;font-size:11px">0s</div><div class="track" id="track"><span class="vacio">— línea de tiempo —</span></div><div id="audioTrack">🎙️ narración</div></div>
@@ -42,7 +43,7 @@ canvas{height:100%;max-width:100%;aspect-ratio:9/16;background:#000;border-radiu
 <input type="file" id="files" accept="image/*,video/*" multiple hidden>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
-let vozPreset={pitch:.6,rate:.92},fondo='#000000',transicion='fade',textoColor='#ffffff',textoSize=44,velocidad=1,vozSel=null,filtro='none',sticker='',imgs=[],texto='',voz='',seg=3,mov='zoom',idx=0,durs=[],sel=-1,musicaEl=null;
+let pausado=false,loopOn=false,vozPreset={pitch:.6,rate:.92},fondo='#000000',transicion='fade',textoColor='#ffffff',textoSize=44,velocidad=1,vozSel=null,filtro='none',sticker='',imgs=[],texto='',voz='',seg=3,mov='zoom',idx=0,durs=[],sel=-1,musicaEl=null;
 function draw(i,t=0){ctx.fillStyle=fondo;ctx.fillRect(0,0,cv.width,cv.height);const im=imgs[i];
  if(!im){ctx.fillStyle='#334155';ctx.font='bold 40px system-ui';ctx.textAlign='center';ctx.fillText('🖼️ Toca Media',cv.width/2,cv.height/2-20);ctx.font='28px system-ui';ctx.fillText('para subir tus fotos o videos',cv.width/2,cv.height/2+30);
   if(texto){ctx.font='bold '+textoSize+'px system-ui';ctx.fillStyle=textoColor;ctx.fillText(texto,cv.width/2,cv.height-120,cv.width-40)}
@@ -83,8 +84,14 @@ async function run(record){if(!imgs.length){$('estado').textContent='Sube fotos 
   rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='nexora-video.webm';a.click();$('estado').textContent='✅ Exportado'};rec.start();$('estado').textContent='Exportando...'}
  if(musicaEl){musicaEl.currentTime=0;musicaEl.play()} if(voz){const u=new SpeechSynthesisUtterance(voz);u.lang='es-MX';u.rate=vozPreset.rate;u.pitch=vozPreset.pitch;if(vozSel)u.voice=vozSel;speechSynthesis.cancel();speechSynthesis.speak(u)}
  imgs.forEach(v=>{if(v.play){v.currentTime=0;v.play()}});$('playBtn').textContent='⏸';const t0=performance.now();
- (function f(now){const el=(now-t0)/1000*velocidad;if(el>=total){$('playBtn').textContent='▶';if(rec)rec.stop();return}
-  let acc=0;idx=0;while(idx<imgs.length-1&&el>=acc+durs[idx]){acc+=durs[idx];idx++}const lt=(el-acc)/durs[idx];draw(idx,lt);if(transicion==='fade'&&lt>0.85&&idx<imgs.length-1){ctx.globalAlpha=(lt-0.85)/0.15;const keep=texto;texto='';draw(idx+1,0);texto=keep;ctx.globalAlpha=1}requestAnimationFrame(f)})(t0)}
-$('playBtn').onclick=()=>run(false);$('exp').onclick=()=>run(true);
+ (function f(now){const el=(now-t0)/1000*velocidad;if(el>=total){$('playBtn').textContent='▶';if(rec)rec.stop();if(loopOn&&!rec)run(false);return}
+  let acc=0;idx=0;while(idx<imgs.length-1&&el>=acc+durs[idx]){acc+=durs[idx];idx++}const lt=(el-acc)/durs[idx];draw(idx,lt);$('seek').value=el/(total*velocidad)*100;$('tCur').textContent=Math.floor(el/60)+':'+String(Math.floor(el%60)).padStart(2,'0');$('tTot').textContent=Math.floor(total*velocidad/60)+':'+String(Math.floor(total*velocidad%60)).padStart(2,'0');if(pausado){requestAnimationFrame(()=>f(now));return}if(transicion==='fade'&&lt>0.85&&idx<imgs.length-1){ctx.globalAlpha=(lt-0.85)/0.15;const keep=texto;texto='';draw(idx+1,0);texto=keep;ctx.globalAlpha=1}requestAnimationFrame(f)})(t0)}
+let rafId=null,playStart=0,pauseAt=0;
+$('fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('preview').requestFullscreen()};
+$('loop').onclick=()=>{loopOn=!loopOn;$('loop').style.color=loopOn?'#facc15':'#fff'};
+$('seek').oninput=e=>{if(!imgs.length)return;const total=durs.reduce((a,b)=>a+b,0);let el=e.target.value/100*total,acc=0,i=0;while(i<imgs.length-1&&el>=acc+durs[i]){acc+=durs[i];i++}idx=i;draw(i,(el-acc)/durs[i])};
+$('playBtn').onclick=()=>{if(pausado){pausado=false;$('playBtn').textContent='⏸';speechSynthesis.resume();if(musicaEl)musicaEl.play();return}
+ if($('playBtn').textContent==='⏸'){pausado=true;$('playBtn').textContent='▶';speechSynthesis.pause();if(musicaEl)musicaEl.pause();return}
+ run(false)};$('exp').onclick=()=>run(true);
 draw(0);
 </script><script src="/nexora-chat.js" defer></script></body></html>
