@@ -43,14 +43,14 @@ canvas{width:100%;height:100%;object-fit:cover;background:#000}
 <input type="file" id="musicaFile" accept="audio/*" hidden>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
-let textoPos='abajo',imgs=[],durs=[],idx=0,texto='',voz='',speaker='sirio',sticker='',filtro='none',mov='zoom',musicaEl=null,vozAudio=null,pausado=false,reproduciendo=false;
+let stickerSize=110,textoPos='abajo',imgs=[],durs=[],idx=0,texto='',voz='',speaker='sirio',sticker='',filtro='none',mov='zoom',musicaEl=null,vozAudio=null,pausado=false,reproduciendo=false;
 function draw(i,t=0){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);const im=imgs[i];
  if(!im){ctx.fillStyle='#475569';ctx.font='bold 42px system-ui';ctx.textAlign='center';
   ctx.fillStyle='#facc15';ctx.font='bold 64px system-ui';ctx.fillText('NEXORA',cv.width/2,cv.height/2-220);ctx.fillStyle='#fff';ctx.font='36px system-ui';ctx.fillText('Video Editor',cv.width/2,cv.height/2-165);ctx.font='28px system-ui';ctx.fillStyle='#cbd5e1';ctx.fillText('Toca Media para empezar',cv.width/2,cv.height/2-110)}
  else{const iw=im.videoWidth||im.width,ih=im.videoHeight||im.height;let s=Math.max(cv.width/iw,cv.height/ih),x=0,y=0;
   if(mov==='zoom')s*=1+.15*t;if(mov==='pan')x=(t-.5)*80;if(mov==='shake'){x=(Math.random()-.5)*14;y=(Math.random()-.5)*14}
   ctx.filter=filtro;ctx.drawImage(im,(cv.width-iw*s)/2+x,(cv.height-ih*s)/2+y,iw*s,ih*s);ctx.filter='none'}
- if(sticker){ctx.font='110px system-ui';ctx.textAlign='right';ctx.fillText(sticker,cv.width-16,150)}
+ if(sticker){ctx.font=stickerSize+'px system-ui';ctx.textAlign='right';ctx.fillText(sticker,cv.width-16,150)}
  if(texto){ctx.font='bold 46px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.55)';
   const ty=textoPos==='arriba'?90:textoPos==='centro'?cv.height/2:cv.height-70;ctx.fillRect(0,ty-70,cv.width,110);ctx.fillStyle='#fff';ctx.fillText(texto,cv.width/2,ty,cv.width-40)}}
 function panel(h){$('panel').innerHTML='<button onclick="document.getElementById(\'panel\').style.display=\'none\'" style="float:right;width:auto;padding:6px 12px;background:#333;color:#fff">✖</button>'+h;$('panel').style.display='block'}
