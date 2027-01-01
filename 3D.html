@@ -11,7 +11,7 @@ const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.domElement.style.touchAction='none';document.body.appendChild(ren.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x446644,1.2));
 const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(20,30,10);sun.castShadow=true;scene.add(sun);
-const tex=new THREE.TextureLoader().load('https://threejs.org/examples/textures/terrain/grasslight-big.jpg');tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(30,30);const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:tex}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const texP=new THREE.TextureLoader().load('https://threejs.org/examples/textures/terrain/grasslight-big.jpg');texP.wrapS=texP.wrapT=THREE.RepeatWrapping;texP.repeat.set(30,30);const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:texP}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // paths
 const path=new THREE.Mesh(new THREE.PlaneGeometry(6,200),new THREE.MeshStandardMaterial({color:0xc2b280}));path.rotation.x=-Math.PI/2;path.position.y=.01;scene.add(path);
 const path2=path.clone();path2.rotation.z=Math.PI/2;scene.add(path2);
@@ -35,8 +35,8 @@ const loader=new GLTFLoader();
 loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);g.scene.rotation.y=Math.PI;yo.add(g.scene);yo.children.forEach(c=>{if(c!==g.scene)c.visible=false});
  const mix=new THREE.AnimationMixer(g.scene);const mk=n=>{const c=g.animations.find(a=>new RegExp(n,'i').test(a.name));return c?mix.clipAction(c):null};yo.userData.idle=mk('idle');yo.userData.walk=mk('walk');yo.userData.run=mk('run');yo.userData.act=yo.userData.idle||yo.userData.walk;if(yo.userData.act)yo.userData.act.play();yo.userData.mix=mix;yo.userData.cur='idle';yo.userData.bones={};g.scene.traverse(o=>{if(o.isBone)yo.userData.bones[o.name]=o})},undefined,()=>{});
 // parkour plataformas reales textura
-const parkour=[];const tex=new THREE.TextureLoader().load('https://threejs.org/examples/textures/terrain/grasslight-big.jpg');
-for(let i=0;i<20;i++){const s=3-i*0.05;const m=new THREE.Mesh(new THREE.BoxGeometry(s,0.4,s),new THREE.MeshStandardMaterial({map:tex}));m.position.set(i*4,1+i*0.8,Math.sin(i)*6);m.castShadow=m.receiveShadow=true;scene.add(m);parkour.push(m)}
+const parkour=[];
+for(let i=0;i<20;i++){const s=3-i*0.05;const m=new THREE.Mesh(new THREE.BoxGeometry(s,0.4,s),new THREE.MeshStandardMaterial({map:texP}));m.position.set(i*4,1+i*0.8,Math.sin(i)*6);m.castShadow=m.receiveShadow=true;scene.add(m);parkour.push(m)}
 loader.load('https://threejs.org/examples/models/gltf/Tree.glb',g=>{for(let i=0;i<40;i++){const t=g.scene.clone();t.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);t.scale.setScalar(2);scene.add(t)}},undefined,()=>{});
 let nombre='',otros={},ws,yaw=0,pitch=.35,keys={},joy={x:0,y:0},t=0,vy=0;
 document.getElementById('nombre').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('entrar').click()});document.getElementById('entrar').onclick=()=>{
@@ -81,4 +81,4 @@ const armL=find('leftarm$|leftupperarm');}}const sw=moving?Math.sin(t*10)*.7:Mat
  Object.values(otros).forEach(o=>{if(o.userData.mix){const d=o.position.distanceTo(o.userData.last||o.position);const want=d>0.005?'walk':'idle';if(o.userData.cur!==want){const nx=o.userData[want]||o.userData.walk;if(nx){nx.reset().fadeIn(.2).play();if(o.userData.act&&o.userData.act!==nx)o.userData.act.fadeOut(.2);o.userData.act=nx;o.userData.cur=want}}o.userData.last=o.position.clone();o.userData.mix.update(dt)}});ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>87&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=88;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>88&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=89;</script></body></html>
