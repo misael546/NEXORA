@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>NEXORA Mina — Pixel online</title><style>*{margin:0;box-sizing:border-box;user-select:none;-webkit-user-select:none}body{background:#1a1410;overflow:hidden;font-family:system-ui;color:#fff}canvas{display:block;width:100dvw;height:100dvh;touch-action:none;image-rendering:pixelated}#hud{position:fixed;top:8px;left:8px;z-index:5;text-shadow:0 1px 3px #000}#lobby{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9}input{padding:12px;border-radius:10px;border:0;font-size:16px}button{padding:14px 34px;border-radius:12px;border:0;background:#b45309;color:#fff;font-size:18px}</style></head><body>
+<div id="lobby"><h1>⛏️ NEXORA Mina</h1><p>Pixel art online · toca un cuadro pa moverte</p><input id="nombre" placeholder="Tu nombre" maxlength="16"><button id="entrar">Entrar a la mina</button></div>
+<div id="hud" hidden><b id="hn"></b> · Nivel <b id="nv">1</b> · ❤️ <span id="hp">100</span></div>
+<canvas id="cv"></canvas>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+const T=48,COLS=60,ROWS=60;let yo={tx:2,ty:2,x:2*T,y:2*T,nv:1,xp:0,hp:100,nombre:''},destino=null,otros={},ratas=[];
+function pared(x,y){return x<1||y<1||x>=COLS-1||y>=ROWS-1||((x*7+y*13)%17===0&&!(x<6&&y<6))}
+for(let i=0;i<30;i++){let x,y;do{x=3+Math.floor(Math.random()*50);y=3+Math.floor(Math.random()*50)}while(pared(x,y));ratas.push({tx:x,ty:y,hp:50,nv:1+Math.floor(Math.random()*8)})}
+cv.onpointerdown=e=>{
+ const cx=yo.x-W/2,cy=yo.y-H/2;
+ const tx=Math.floor((e.clientX+cx)/T),ty=Math.floor((e.clientY+cy)/T);
+ if(!pared(tx,ty))destino={tx,ty};
+ ratas.forEach(r=>{if(r.tx===tx&&r.ty===ty&&Math.abs(r.tx-yo.tx)+Math.abs(r.ty-yo.ty)<=1){r.hp-=20;if(r.hp<=0){yo.xp+=30*r.nv;if(yo.xp>=yo.nv*50){yo.xp=0;yo.nv++;document.getElementById('nv').textContent=yo.nv}r.hp=50*r.nv}}});
+};
+let ws,last=0;
+document.getElementById('entrar').onclick=()=>{
+ yo.nombre=document.getElementById('nombre').value.trim()||'Jugador';
+ document.getElementById('lobby').style.display='none';document.getElementById('hud').hidden=false;
+ document.getElementById('hn').textContent=yo.nombre;
+ try{const s=JSON.parse(localStorage.getItem('mina-save')||'null');if(s)Object.assign(yo,s)}catch(_){}
+ setInterval(()=>{try{localStorage.setItem('mina-save',JSON.stringify({tx:yo.tx,ty:yo.ty,nv:yo.nv,xp:yo.xp,hp:yo.hp,nombre:yo.nombre}))}catch(_){}},3000);
+ try{ws=new WebSocket('wss://nexora-game.yonisbocel2.workers.dev/ws');
+  ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='state'&&m.players)m.players.forEach(p=>{if(p.name!==yo.nombre)otros[p.name]={x:p.x,y:p.y,nombre:p.name}})}catch(_){}};
+  setInterval(()=>{if(ws.readyState===1)ws.send(JSON.stringify({type:'move',name:yo.nombre,x:yo.x,y:yo.y}))},200);}catch(_){}
+ requestAnimationFrame(loop)};
+function loop(now){requestAnimationFrame(loop);if(now-last>180){last=now;
+ if(destino&&(yo.tx!==destino.tx||yo.ty!==destino.ty)){
+  let nx=yo.tx+Math.sign(destino.tx-yo.tx),ny=yo.ty;
+  if(pared(nx,ny)){nx=yo.tx;ny=yo.ty+Math.sign(destino.ty-yo.ty)}
+  if(!pared(nx,ny)){yo.tx=nx;yo.ty=ny}else destino=null;
+ }}
+ yo.x+=(yo.tx*T-yo.x)*.25;yo.y+=(yo.ty*T-yo.y)*.25;
+ const cx=yo.x-W/2+T/2,cy=yo.y-H/2+T/2;
+ ctx.fillStyle='#120d0a';ctx.fillRect(0,0,W,H);
+ const x0=Math.max(0,Math.floor(cx/T)),x1=Math.min(COLS,x0+Math.ceil(W/T)+2);
+ const y0=Math.max(0,Math.floor(cy/T)),y1=Math.min(ROWS,y0+Math.ceil(H/T)+2);
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+  const px=x*T-cx,py=y*T-cy;
+  if(pared(x,y)){ctx.fillStyle='#3f342c';ctx.fillRect(px,py,T,T);ctx.fillStyle='#574a3f';ctx.fillRect(px,py,T,10)}
+  else{ctx.fillStyle=(x+y)%2?'#6b5844':'#63503d';ctx.fillRect(px,py,T,T)}
+  ctx.strokeStyle='rgba(0,0,0,.25)';ctx.strokeRect(px+.5,py+.5,T-1,T-1);
+ }
+ if(destino){ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.strokeRect(destino.tx*T-cx+3,destino.ty*T-cy+3,T-6,T-6)}
+ ctx.font='30px serif';ctx.textAlign='center';
+ ratas.forEach(r=>{ctx.fillText('🐀',r.tx*T-cx+T/2,r.ty*T-cy+T/2+10);
+  ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText('Nv'+r.nv,r.tx*T-cx+T/2,r.ty*T-cy+12);ctx.font='30px serif'});
+ Object.values(otros).forEach(o=>{ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(o.x-cx+T/2,o.y-cy+T/2,16,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.fillText(o.nombre,o.x-cx+T/2,o.y-cy-4);ctx.font='30px serif'});
+ ctx.fillText('🧑‍⛏️',W/2,H/2+12);
+ ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText(yo.nombre+' · Nv '+yo.nv,W/2,H/2-26);
+}
+</script></body></html>
