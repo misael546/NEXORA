@@ -32,7 +32,7 @@ function personaje(color){const g=new THREE.Group();
  g.userData={brazoL,brazoR,piernaL,piernaR};return g}
 const yo=new THREE.Group();yo.userData={};scene.add(yo);
 const loader=new GLTFLoader();
-loader.load('https://threejs.org/examples/models/gltf/Xbot.glb',g=>{g.scene.scale.setScalar(1.8);yo.add(g.scene);yo.children.forEach(c=>{if(c!==g.scene)c.visible=false});
+loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);yo.add(g.scene);yo.children.forEach(c=>{if(c!==g.scene)c.visible=false});
  const mix=new THREE.AnimationMixer(g.scene);const act=mix.clipAction(g.animations.find(a=>a.name==='Walking')||g.animations[0]);act.play();yo.userData.act=act;yo.userData.mix=mix},undefined,()=>{});
 loader.load('https://threejs.org/examples/models/gltf/Tree.glb',g=>{for(let i=0;i<15;i++){const t=g.scene.clone();t.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);t.scale.setScalar(2);scene.add(t)}},undefined,()=>{});
 let nombre='',otros={},ws,yaw=0,pitch=.35,keys={},joy={x:0,y:0},t=0;
@@ -43,7 +43,7 @@ document.getElementById('nombre').addEventListener('keydown',e=>{if(e.key==='Ent
  document.getElementById('hn').textContent=nombre;
  try{ws=new WebSocket('wss://nexora-game.yonisbocel2.workers.dev/ws');
   ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='state'&&m.players)m.players.forEach(p=>{if(p.name===nombre||p.x>500)return;
-   if(!otros[p.name]){otros[p.name]=new THREE.Group();loader.load('https://threejs.org/examples/models/gltf/Xbot.glb',g=>{g.scene.scale.setScalar(1.8);otros[p.name].add(g.scene)});scene.add(otros[p.name])}
+   if(!otros[p.name]){otros[p.name]=new THREE.Group();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);otros[p.name].add(g.scene)});scene.add(otros[p.name])}
    otros[p.name].position.set(p.x/50,0,p.y/50)})}catch(_){}};
   setInterval(()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'move',name:nombre,x:yo.position.x*50,y:yo.position.z*50}))},200);
  }catch(_){}};
@@ -74,4 +74,4 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>19&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=20;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>20&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=21;</script></body></html>
