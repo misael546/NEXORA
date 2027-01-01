@@ -33,7 +33,7 @@ function personaje(color){const g=new THREE.Group();
 const yo=new THREE.Group();yo.userData={};scene.add(yo);
 const loader=new GLTFLoader();
 loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);g.scene.rotation.y=Math.PI;yo.add(g.scene);yo.children.forEach(c=>{if(c!==g.scene)c.visible=false});
- const mix=new THREE.AnimationMixer(g.scene);const act=mix.clipAction(g.animations.find(a=>/walk/i.test(a.name))||g.animations[0]);act.play();yo.userData.act=act;yo.userData.mix=mix},undefined,()=>{});
+ const mix=new THREE.AnimationMixer(g.scene);const mk=n=>{const c=g.animations.find(a=>new RegExp(n,'i').test(a.name));return c?mix.clipAction(c):null};yo.userData.idle=mk('idle');yo.userData.walk=mk('walk');yo.userData.run=mk('run');yo.userData.act=yo.userData.idle||yo.userData.walk;if(yo.userData.act)yo.userData.act.play();yo.userData.mix=mix;yo.userData.cur='idle'},undefined,()=>{});
 loader.load('https://threejs.org/examples/models/gltf/Tree.glb',g=>{for(let i=0;i<40;i++){const t=g.scene.clone();t.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);t.scale.setScalar(2);scene.add(t)}},undefined,()=>{});
 let nombre='',otros={},ws,yaw=0,pitch=.35,keys={},joy={x:0,y:0},t=0,vy=0;
 document.getElementById('nombre').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('entrar').click()});document.getElementById('entrar').onclick=()=>{
@@ -43,7 +43,7 @@ document.getElementById('nombre').addEventListener('keydown',e=>{if(e.key==='Ent
  document.getElementById('hn').textContent=nombre;yo.position.set(Math.random()*40-20,0,Math.random()*40-20);
  try{ws=new WebSocket('wss://nexora-game.yonisbocel2.workers.dev/ws');ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:nombre,x:0,y:0}));
   ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='state'&&m.players){document.getElementById('jugadores').innerHTML='<b>Jugadores</b><br>'+m.players.map(p=>p.name).join('<br>');m.players.forEach(p=>{if(p.name===nombre)return;
-   if(!otros[p.name]){otros[p.name]=new THREE.Group();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);otros[p.name].add(g.scene);const m=new THREE.AnimationMixer(g.scene);const a=m.clipAction(g.animations.find(x=>/walk/i.test(x.name))||g.animations[0]);a.play();otros[p.name].userData.mix=m;otros[p.name].userData.act=a});scene.add(otros[p.name])}
+   if(!otros[p.name]){otros[p.name]=new THREE.Group();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);otros[p.name].add(g.scene);const m=new THREE.AnimationMixer(g.scene);const mk2=n=>{const c=g.animations.find(x=>new RegExp(n,'i').test(x.name));return c?m.clipAction(c):null};otros[p.name].userData.idle=mk2('idle');otros[p.name].userData.walk=mk2('walk');otros[p.name].userData.act=otros[p.name].userData.idle||otros[p.name].userData.walk;if(otros[p.name].userData.act)otros[p.name].userData.act.play();otros[p.name].userData.mix=m;otros[p.name].userData.cur='idle'});scene.add(otros[p.name])}
    otros[p.name].position.set(p.x/50,0,p.y/50)})}}catch(_){}};
   setInterval(()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'move',name:nombre,x:yo.position.x*50,y:yo.position.z*50}))},50);
  }catch(_){}};
@@ -66,12 +66,12 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  const moving=Math.hypot(mx,mz)>.1;
  if(moving){const fwd=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const dir=fwd.multiplyScalar(-mz).add(right.multiplyScalar(mx)).normalize();const vel=keys['shift']?10:5.5;yo.position.addScaledVector(dir,vel*dt);const ang=Math.atan2(dir.x,dir.z);yo.rotation.y+=( ((ang-yo.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*12);
   yo.position.x=Math.max(-95,Math.min(95,yo.position.x));yo.position.z=Math.max(-95,Math.min(95,yo.position.z));}
- if(yo.userData.mix){yo.userData.mix.update(dt);if(yo.userData.act)yo.userData.act.enabled=true;yo.userData.act.timeScale=moving?(keys['shift']?1.8:1):0.2}const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
+ if(yo.userData.mix){const want=!moving?'idle':(keys['shift']&&yo.userData.run?'run':'walk');if(yo.userData.cur!==want){const nx=yo.userData[want]||yo.userData.walk;if(nx){nx.reset().fadeIn(.2).play();if(yo.userData.act&&yo.userData.act!==nx)yo.userData.act.fadeOut(.2);yo.userData.act=nx;yo.userData.cur=want}}yo.userData.mix.update(dt)}const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
  
  // third person camera
  if(keys[' ']&&yo.position.y<=0)vy=7;vy-=20*dt;yo.position.y=Math.max(0,yo.position.y+vy*dt);const dist=9;cam.position.set(yo.position.x-Math.sin(yaw)*dist*Math.cos(pitch),yo.position.y+2+Math.sin(pitch)*dist,yo.position.z+Math.cos(yaw)*dist*Math.cos(pitch));
  cam.lookAt(yo.position.x,yo.position.y+1.8,yo.position.z);
- Object.values(otros).forEach(o=>{if(o.userData.mix){const d=o.position.distanceTo(o.userData.last||o.position);if(o.userData.act)o.userData.act.timeScale=d>0.01?1:0.01;o.userData.last=o.position.clone();o.userData.mix.update(dt)}});ren.render(scene,cam)}
+ Object.values(otros).forEach(o=>{if(o.userData.mix){const d=o.position.distanceTo(o.userData.last||o.position);const want=d>0.005?'walk':'idle';if(o.userData.cur!==want){const nx=o.userData[want]||o.userData.walk;if(nx){nx.reset().fadeIn(.2).play();if(o.userData.act&&o.userData.act!==nx)o.userData.act.fadeOut(.2);o.userData.act=nx;o.userData.cur=want}}o.userData.last=o.position.clone();o.userData.mix.update(dt)}});ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>72&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=73;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>73&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=74;</script></body></html>
