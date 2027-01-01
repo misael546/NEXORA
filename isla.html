@@ -5,9 +5,9 @@
 <canvas id="cv"></canvas>
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
-const WORLD=3000;let yo={x:1500,y:1500,nv:1,xp:0,hp:100,ham:100,mad:0,vel:3,fza:1,nombre:''},otros={},arboles=[],frutas=[];
-for(let i=0;i<220;i++)arboles.push({x:Math.random()*WORLD,y:Math.random()*WORLD,r:26+Math.random()*20});
-for(let i=0;i<90;i++)frutas.push({x:Math.random()*WORLD,y:Math.random()*WORLD});
+const WORLD=20000;let yo={x:10000,y:10000,nv:1,xp:0,hp:100,ham:100,mad:0,vel:3,fza:1,nombre:''},otros={},arboles=[],frutas=[];
+for(let i=0;i<2500;i++)arboles.push({x:Math.random()*WORLD,y:Math.random()*WORLD,r:26+Math.random()*20});
+for(let i=0;i<800;i++)frutas.push({x:Math.random()*WORLD,y:Math.random()*WORLD});
 let joy={on:false,sx:0,sy:0,dx:0,dy:0},keys={};
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 cv.onpointerdown=e=>{joy={on:true,sx:e.clientX,sy:e.clientY,dx:0,dy:0}};
