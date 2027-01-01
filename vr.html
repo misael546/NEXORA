@@ -2,7 +2,7 @@
 <style>body{margin:0;overflow:hidden;background:#87ceeb;font-family:system-ui;color:#fff}#hud{position:fixed;top:8px;left:8px;z-index:5;background:rgba(0,0,0,.55);padding:8px;border-radius:10px}#lobby{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#0f172a,#1e3a5f);gap:12px}input,button{font-size:18px;padding:12px;border-radius:10px;border:0}button{background:#22c55e;color:#fff;font-weight:700}#joy{position:fixed;left:20px;bottom:20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.2);z-index:5;touch-action:none}#stick{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#fff}</style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script></head><body>
 <div id="lobby"><h1>🌍 NEXORA 3D Online</h1><p>Tercera persona · online</p><input id="nombre" placeholder="Tu nombre" maxlength="16"><button id="entrar">Entrar</button></div>
-<div id="hud" hidden>🌍 <b id="hn"></b><br>Joystick caminar · resto de pantalla cámara</div>
+<div id="hud" hidden>🌍 <b id="hn"></b><br>PC: WASD caminar · mouse arrastrar cámara · Shift correr</div>
 <div id="joy" hidden><div id="stick"></div></div>
 <script type="module">
 import * as THREE from 'three';import {GLTFLoader} from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -50,7 +50,7 @@ document.getElementById('entrar').onclick=()=>{
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let drag=null;
-ren.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth/2)return;drag={x:e.clientX,y:e.clientY}});
+ren.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-drag.x)*0.008;pitch=Math.max(.05,Math.min(1.2,pitch+(e.clientY-drag.y)*0.008));drag={x:e.clientX,y:e.clientY}}});
 addEventListener('pointerup',()=>drag=null);
 // joystick
@@ -64,7 +64,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  if(keys['w']||keys['arrowup'])mz-=1;if(keys['s']||keys['arrowdown'])mz+=1;
  if(keys['a']||keys['arrowleft'])mx-=1;if(keys['d']||keys['arrowright'])mx+=1;
  const moving=Math.hypot(mx,mz)>.1;
- if(moving){const ang=Math.atan2(mx,-mz)+yaw;yo.position.x+=Math.sin(ang)*7*dt;yo.position.z-=Math.cos(ang)*7*dt;yo.rotation.y=ang;
+ if(moving){const ang=Math.atan2(mx,-mz)+yaw;const vel=keys['shift']?12:7;yo.position.x+=Math.sin(ang)*vel*dt;yo.position.z-=Math.cos(ang)*vel*dt;yo.rotation.y=ang;
   yo.position.x=Math.max(-95,Math.min(95,yo.position.x));yo.position.z=Math.max(-95,Math.min(95,yo.position.z));}
  if(yo.userData.mix)yo.userData.mix.update(dt);const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
  yo.userData.brazoL.rotation.x=sw;yo.userData.brazoR.rotation.x=-sw;
