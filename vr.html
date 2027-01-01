@@ -51,7 +51,7 @@ addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let drag=null;
 ren.domElement.addEventListener('pointerdown',e=>{if(e.clientX<170&&e.clientY>innerHeight-170)return;drag={x:e.clientX,y:e.clientY}});
-addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-drag.x)*.005;pitch=Math.max(.05,Math.min(1.2,pitch+(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY}}});
+addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-drag.x)*0.012;pitch=Math.max(.05,Math.min(1.2,pitch+(e.clientY-drag.y)*0.012));drag={x:e.clientX,y:e.clientY}}});
 addEventListener('pointerup',()=>drag=null);
 // joystick
 const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');let joyId=null;
