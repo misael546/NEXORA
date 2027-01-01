@@ -74,4 +74,4 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const m=t.match(/VERSION=(\d+)/);if(m&&+m[1]>11)location.reload()}catch(_){}},15000);const VERSION=11;</script></body></html>
