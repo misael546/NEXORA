@@ -8,7 +8,7 @@
 import * as THREE from 'three';import {GLTFLoader} from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,40,120);
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.domElement.style.touchAction='none';document.body.appendChild(ren.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x446644,1.2));
 const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(20,30,10);scene.add(sun);
 const tex=new THREE.TextureLoader().load('https://threejs.org/examples/textures/terrain/grasslight-big.jpg');tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(30,30);const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:tex}));ground.rotation.x=-Math.PI/2;scene.add(ground);
@@ -51,7 +51,7 @@ addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let drag=null;
 ren.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth/2)return;drag={x:e.clientX,y:e.clientY}});
-addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-drag.x)*0.012;pitch=Math.max(.05,Math.min(1.2,pitch+(e.clientY-drag.y)*0.012));drag={x:e.clientX,y:e.clientY}}});
+addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-drag.x)*0.008;pitch=Math.max(.05,Math.min(1.2,pitch+(e.clientY-drag.y)*0.008));drag={x:e.clientX,y:e.clientY}}});
 addEventListener('pointerup',()=>drag=null);
 // joystick
 const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');let joyId=null;
