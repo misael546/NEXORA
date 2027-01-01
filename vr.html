@@ -5,13 +5,13 @@
 <div id="hud" hidden>🌍 <b id="hn"></b><br>Joystick / WASD caminar<br>Arrastra pa girar cámara</div>
 <div id="joy" hidden><div id="stick"></div></div>
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from 'three';import {GLTFLoader} from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,40,120);
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x446644,1.2));
 const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(20,30,10);scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x4caf50}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+const tex=new THREE.TextureLoader().load('https://threejs.org/examples/textures/terrain/grasslight-big.jpg');tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(30,30);const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:tex}));ground.rotation.x=-Math.PI/2;scene.add(ground);
 // paths
 const path=new THREE.Mesh(new THREE.PlaneGeometry(6,200),new THREE.MeshStandardMaterial({color:0xc2b280}));path.rotation.x=-Math.PI/2;path.position.y=.01;scene.add(path);
 const path2=path.clone();path2.rotation.z=Math.PI/2;scene.add(path2);
@@ -31,6 +31,10 @@ function personaje(color){const g=new THREE.Group();
  const piernaR=piernaL.clone();piernaR.position.x=.25;g.add(piernaR);
  g.userData={brazoL,brazoR,piernaL,piernaR};return g}
 const yo=personaje(0x2563eb);scene.add(yo);
+const loader=new GLTFLoader();
+loader.load('https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb',g=>{g.scene.scale.setScalar(.55);yo.add(g.scene);yo.children.slice(0,6).forEach(c=>c.visible=false);
+ const mix=new THREE.AnimationMixer(g.scene);const act=mix.clipAction(g.animations.find(a=>a.name==='Walking')||g.animations[0]);act.play();yo.userData.mix=mix},undefined,()=>{});
+loader.load('https://threejs.org/examples/models/gltf/Tree.glb',g=>{for(let i=0;i<15;i++){const t=g.scene.clone();t.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);t.scale.setScalar(2);scene.add(t)}},undefined,()=>{});
 let nombre='',otros={},ws,yaw=0,pitch=.35,keys={},joy={x:0,y:0},t=0;
 document.getElementById('entrar').onclick=()=>{
  nombre=document.getElementById('nombre').value.trim()||'Jugador';
@@ -62,7 +66,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  const moving=Math.hypot(mx,mz)>.1;
  if(moving){const ang=Math.atan2(mx,-mz)+yaw;yo.position.x+=Math.sin(ang)*7*dt;yo.position.z-=Math.cos(ang)*7*dt;yo.rotation.y=ang;
   yo.position.x=Math.max(-95,Math.min(95,yo.position.x));yo.position.z=Math.max(-95,Math.min(95,yo.position.z));}
- const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
+ if(yo.userData.mix)yo.userData.mix.update(dt);const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
  yo.userData.brazoL.rotation.x=sw;yo.userData.brazoR.rotation.x=-sw;
  yo.userData.piernaL.rotation.x=-sw;yo.userData.piernaR.rotation.x=sw;
  // third person camera
