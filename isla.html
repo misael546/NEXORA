@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>NEXORA Isla — Supervivencia online</title><style>*{margin:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}body{background:#0b3d5c;overflow:hidden;font-family:system-ui;color:#fff}canvas{display:block;width:100dvw;height:100dvh;touch-action:none}#hud{position:fixed;top:8px;left:8px;z-index:5;text-shadow:0 1px 3px #000;font-size:14px}#bar{width:180px;height:10px;background:rgba(0,0,0,.4);border-radius:5px;margin-top:4px}#xp{height:100%;background:#4ade80;border-radius:5px;width:0}#skills{position:fixed;right:8px;bottom:8px;z-index:5;display:flex;gap:8px}.sk{background:rgba(0,0,0,.45);border:1px solid #fff;border-radius:12px;padding:10px;font-size:13px;color:#fff}#lobby{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9}input{padding:12px;border-radius:10px;border:0;font-size:16px}button.go{padding:14px 34px;border-radius:12px;border:0;background:#22c55e;color:#fff;font-size:18px}</style></head><body>
-<div id="lobby"><h1>🏝️ NEXORA Isla</h1><p>Supervivencia online · sube de nivel y skills</p><input id="nombre" placeholder="Tu nombre" maxlength="16"><button class="go" id="entrar">Entrar a la isla</button></div>
+<div id="lobby"><h1>🏝️ NEXORA Isla</h1><p>PvP online · mata ratas pa subir de nivel<br>Joystick tocando la pantalla o WASD · ⚔️ Atacar</p><input id="nombre" placeholder="Tu nombre" maxlength="16"><button class="go" id="entrar">Entrar a la isla</button></div>
 <div id="hud" hidden><b id="hn"></b> · Nivel <b id="hnv">1</b><div id="bar"><div id="xp"></div></div><div>❤️ <span id="hp">100</span> · 🪵 <span id="mad">0</span></div></div>
 <div id="skills" hidden><button class="sk" id="skVel">⚡ Velocidad</button><button class="sk" id="skFza">💪 Fuerza</button><button class="sk" id="skSal">❤️ Salud</button><button class="sk" id="atk" style="background:rgba(220,38,38,.6)">⚔️ Atacar</button></div>
 <canvas id="cv"></canvas><div id="rank" style="position:fixed;top:126px;right:8px;z-index:5;font-size:12px;text-shadow:0 1px 3px #000;text-align:right"></div>
@@ -49,9 +49,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,((now||perf
  // paredes: solo camino hacia abajo por la izquierda
  if(yo.x>900&&yo.y<2500)yo.x=900;if(m>8){yo.x=Math.max(60,Math.min(WORLD-60,yo.x+mx/m*yo.vel*60*dt));yo.y=Math.max(60,Math.min(WORLD-60,yo.y+my/m*yo.vel*60*dt))}
 
- arboles.forEach(a=>{if(Math.hypot(a.x-yo.x,a.y-yo.y)<a.r+18&&Math.random()<.02*yo.fza){yo.mad++;subirXP(5);document.getElementById('mad').textContent=yo.mad}});
+ arboles.forEach(a=>{if(Math.hypot(a.x-yo.x,a.y-yo.y)<a.r+18&&Math.random()<.02*yo.fza){yo.mad++;document.getElementById('mad').textContent=yo.mad}});
  const cx=yo.x-W/2,cy=yo.y-H/2;
- ctx.fillStyle='#0b6e99';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#0b6e99';ctx.fillRect(0,0,W,H);ctx.fillStyle='#e7d08a';ctx.fillRect(-cx,-cy,WORLD,WORLD);ctx.fillStyle='#7ec850';ctx.fillRect(140-cx,140-cy,WORLD-280,WORLD-280);
  ctx.fillStyle='#e7d08a';ctx.beginPath();ctx.arc(WORLD/2-cx,WORLD/2-cy,WORLD/2,0,7);ctx.fill();
  ctx.fillStyle='#7ec850';ctx.beginPath();ctx.arc(WORLD/2-cx,WORLD/2-cy,WORLD/2-140,0,7);ctx.fill();
  arboles.forEach(a=>{ctx.fillStyle='#5b3a1e';ctx.fillRect(a.x-cx-5,a.y-cy,10,22);ctx.fillStyle='#1e7a34';ctx.beginPath();ctx.arc(a.x-cx,a.y-cy-12,a.r,0,7);ctx.fill()});
