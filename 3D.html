@@ -64,7 +64,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  if(keys['w']||keys['arrowup'])mz-=1;if(keys['s']||keys['arrowdown'])mz+=1;
  if(keys['a']||keys['arrowleft'])mx-=1;if(keys['d']||keys['arrowright'])mx+=1;
  const moving=Math.hypot(mx,mz)>.1;
- if(moving){const ang=Math.atan2(-mx,-mz)+yaw;const vel=keys['shift']?10:5.5;yo.position.x+=Math.sin(ang)*vel*dt;yo.position.z-=Math.cos(ang)*vel*dt;yo.rotation.y+=( ((ang-yo.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*10);
+ if(moving){const ang=Math.atan2(mx,-mz)+yaw;const vel=keys['shift']?10:5.5;yo.position.x+=Math.sin(ang)*vel*dt;yo.position.z-=Math.cos(ang)*vel*dt;yo.rotation.y+=( ((ang-yo.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*10);
   yo.position.x=Math.max(-95,Math.min(95,yo.position.x));yo.position.z=Math.max(-95,Math.min(95,yo.position.z));}
  if(yo.userData.mix){yo.userData.mix.update(dt);if(yo.userData.act)yo.userData.act.timeScale=moving?1:0.01}const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
  
@@ -74,4 +74,4 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>21&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=22;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>22&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=23;</script></body></html>
