@@ -53,7 +53,7 @@ document.getElementById('nombre').addEventListener('keydown',e=>{if(e.key==='Ent
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let drag=null;
-ren.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY}});
+ren.domElement.addEventListener('pointerdown',e=>{if(e.button===2)return;drag={x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(drag){yaw+=(e.clientX-drag.x)*0.008;pitch=Math.max(.1,Math.min(.7,pitch+(e.clientY-drag.y)*0.008));drag={x:e.clientX,y:e.clientY}}});
 addEventListener('pointerup',()=>drag=null);addEventListener('contextmenu',e=>{e.preventDefault();if(!yo.userData.box)yo.userData.box=true;else{yo.userData.combo=((yo.userData.combo||0)+1)%3;yo.userData.hit=Date.now()}});
 // joystick
@@ -81,4 +81,4 @@ const pieL=find('leftleg$|leftupleg');const pieR=find('rightleg$|rightupleg');if
  Object.values(otros).forEach(o=>{if(o.userData.mix){const d=o.position.distanceTo(o.userData.last||o.position);const want=d>0.005?'walk':'idle';if(o.userData.cur!==want){const nx=o.userData[want]||o.userData.walk;if(nx){nx.reset().fadeIn(.2).play();if(o.userData.act&&o.userData.act!==nx)o.userData.act.fadeOut(.2);o.userData.act=nx;o.userData.cur=want}}o.userData.last=o.position.clone();o.userData.mix.update(dt)}});ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>99&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=100;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>100&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=101;</script></body></html>
