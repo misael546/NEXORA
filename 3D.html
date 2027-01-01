@@ -43,7 +43,7 @@ document.getElementById('nombre').addEventListener('keydown',e=>{if(e.key==='Ent
  document.getElementById('hn').textContent=nombre;
  try{ws=new WebSocket('wss://nexora-game.yonisbocel2.workers.dev/ws');ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:nombre,x:0,y:0}));
   ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='state'&&m.players){document.getElementById('jugadores').innerHTML='<b>Jugadores</b><br>'+m.players.map(p=>p.name).join('<br>');m.players.forEach(p=>{if(p.name===nombre||p.x>500)return;
-   if(!otros[p.name]){otros[p.name]=new THREE.Group();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);otros[p.name].add(g.scene)});scene.add(otros[p.name])}
+   if(!otros[p.name]){otros[p.name]=new THREE.Group();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);otros[p.name].add(g.scene);const m=new THREE.AnimationMixer(g.scene);m.clipAction(g.animations.find(a=>/walk/i.test(a.name))||g.animations[0]).play();otros[p.name].userData.mix=m});scene.add(otros[p.name])}
    otros[p.name].position.set(p.x/50,0,p.y/50)})}}catch(_){}};
   setInterval(()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'move',name:nombre,x:yo.position.x*50,y:yo.position.z*50}))},200);
  }catch(_){}};
@@ -74,4 +74,4 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>40&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=41;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>41&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=42;</script></body></html>
