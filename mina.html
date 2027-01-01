@@ -26,9 +26,10 @@ document.getElementById('entrar').onclick=()=>{
  requestAnimationFrame(loop)};
 function loop(now){requestAnimationFrame(loop);if(now-last>180){last=now;
  if(destino&&(yo.tx!==destino.tx||yo.ty!==destino.ty)){
-  let nx=yo.tx+Math.sign(destino.tx-yo.tx),ny=yo.ty;
-  if(pared(nx,ny)){nx=yo.tx;ny=yo.ty+Math.sign(destino.ty-yo.ty)}
-  if(!pared(nx,ny)){yo.tx=nx;yo.ty=ny}else destino=null;
+  const dx=Math.sign(destino.tx-yo.tx),dy=Math.sign(destino.ty-yo.ty);
+  const opts=[[yo.tx+dx,yo.ty],[yo.tx,yo.ty+dy],[yo.tx-dx,yo.ty],[yo.tx,yo.ty-dy]];
+  const ok=opts.find(o=>!pared(o[0],o[1])&&(o[0]!==yo.tx||o[1]!==yo.ty));
+  if(ok){yo.tx=ok[0];yo.ty=ok[1]}else destino=null;
  }}
  yo.x+=(yo.tx*T-yo.x)*.25;yo.y+=(yo.ty*T-yo.y)*.25;
  const cx=yo.x-W/2+T/2,cy=yo.y-H/2+T/2;
