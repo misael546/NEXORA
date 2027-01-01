@@ -8,7 +8,7 @@
 import * as THREE from 'three';import {GLTFLoader} from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,40,120);
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;ren.domElement.style.touchAction='none';document.body.appendChild(ren.domElement);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.domElement.style.touchAction='none';document.body.appendChild(ren.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x446644,1.2));
 const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(20,30,10);sun.castShadow=true;scene.add(sun);
 const tex=new THREE.TextureLoader().load('https://threejs.org/examples/textures/terrain/grasslight-big.jpg');tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(30,30);const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:tex}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
@@ -74,4 +74,4 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>30&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=31;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>31&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=32;</script></body></html>
