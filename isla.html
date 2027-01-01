@@ -62,13 +62,13 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,((now||perf
   ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText('Nv'+r.nv,r.x-cx,r.y-cy-18)});
  Object.values(otros).forEach(o=>{ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(o.x-cx,o.y-cy,16,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText(o.nombre,o.x-cx,o.y-cy-22)});
- const bob=Math.sin(Date.now()/180)*1.2,px=W/2,py=H/2+bob;ctx.save();ctx.translate(px,py);ctx.scale(.62,.62);ctx.translate(-px,-py);
+ const paso=Math.sin(Date.now()/140),bob=Math.abs(paso)*2,px=W/2,py=H/2+bob;ctx.save();ctx.translate(px,py);ctx.scale(.62,.62);ctx.translate(-px,-py);
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(px,H/2+38,20,7,0,0,7);ctx.fill();
- ctx.fillStyle='#1e3a5f';ctx.fillRect(px-12,py+16,10,20);ctx.fillRect(px+2,py+16,10,20);
+ ctx.fillStyle='#1e3a5f';ctx.fillRect(px-12,py+16+paso*4,10,20);ctx.fillRect(px+2,py+16-paso*4,10,20);
  ctx.fillStyle='#111';ctx.fillRect(px-13,py+34,12,5);ctx.fillRect(px+1,py+34,12,5);
  ctx.fillStyle='#dc2626';ctx.beginPath();ctx.roundRect(px-16,py-8,32,28,8);ctx.fill();
  ctx.fillStyle='#facc15';ctx.fillRect(px-16,py+8,32,5);
- ctx.fillStyle='#f2c79b';ctx.fillRect(px-22,py-6,7,22);ctx.fillRect(px+15,py-6,7,22);
+ ctx.fillStyle='#f2c79b';ctx.fillRect(px-22,py-6-paso*4,7,22);ctx.fillRect(px+15,py-6+paso*4,7,22);ctx.fillStyle='#facc15';ctx.fillRect(px-4,py-2,8,8);
  ctx.beginPath();ctx.arc(px,py-20,14,0,7);ctx.fill();
  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(px,py-25,14,Math.PI,0);ctx.fill();ctx.fillRect(px-14,py-26,28,6);
  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px-5,py-19,2,0,7);ctx.arc(px+5,py-19,2,0,7);ctx.fill();
