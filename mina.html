@@ -13,7 +13,7 @@ cv.onpointerdown=e=>{
  const cx=yo.x-W/2,cy=yo.y-H/2;
  const tx=Math.floor((e.clientX+cx)/T),ty=Math.floor((e.clientY+cy)/T);
  if(!pared(tx,ty))destino={tx,ty};
- ratas.forEach(r=>{if(r.tx===tx&&r.ty===ty)objetivo=r});if(r.hp<=0){yo.xp+=30*r.nv;if(yo.xp>=yo.nv*50){yo.xp=0;yo.nv++;document.getElementById('nv').textContent=yo.nv}r.hp=50*r.nv}}});
+ ratas.forEach(r=>{if(r.tx===tx&&r.ty===ty)objetivo=r});
 };
 let ws,last=0;
 document.getElementById('entrar').onclick=()=>{
