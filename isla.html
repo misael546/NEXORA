@@ -2,7 +2,7 @@
 <div id="lobby"><h1>🏝️ NEXORA Isla</h1><p>Supervivencia online · sube de nivel y skills</p><input id="nombre" placeholder="Tu nombre" maxlength="16"><button class="go" id="entrar">Entrar a la isla</button></div>
 <div id="hud" hidden><b id="hn"></b> · Nivel <b id="hnv">1</b><div id="bar"><div id="xp"></div></div><div>❤️ <span id="hp">100</span> · 🪵 <span id="mad">0</span></div></div>
 <div id="skills" hidden><button class="sk" id="skVel">⚡ Velocidad</button><button class="sk" id="skFza">💪 Fuerza</button><button class="sk" id="skSal">❤️ Salud</button><button class="sk" id="atk" style="background:rgba(220,38,38,.6)">⚔️ Atacar</button></div>
-<canvas id="cv"></canvas>
+<canvas id="cv"></canvas><canvas id="mini" width="110" height="110" style="position:fixed;top:8px;right:8px;z-index:5;border-radius:50%;background:rgba(11,110,153,.7)"></canvas><div id="rank" style="position:fixed;top:126px;right:8px;z-index:5;font-size:12px;text-shadow:0 1px 3px #000;text-align:right"></div>
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
 const WORLD=20000;let yo={x:10000,y:10000,nv:1,xp:0,hp:100,ham:100,mad:0,vel:3,fza:1,nombre:''},otros={},arboles=[],frutas=[];
@@ -19,8 +19,10 @@ document.getElementById('skVel').onclick=()=>{if(yo.nv>1){yo.vel+=.5;yo.nv--;doc
 document.getElementById('skFza').onclick=()=>{if(yo.nv>1){yo.fza++;yo.nv--;document.getElementById('hnv').textContent=yo.nv}};
 document.getElementById('skSal').onclick=()=>{yo.hp=Math.min(100,yo.hp+40)};
 document.getElementById('atk').onclick=()=>{let cerca=null,dmin=120;
+ bots.forEach(b=>{b.a+=(Math.random()-.5)*.1;b.x+=Math.cos(b.a)*1.4;b.y+=Math.sin(b.a)*1.4;otros[b.nombre]=b});
  Object.values(otros).forEach(o=>{const d=Math.hypot(o.x-yo.x,o.y-yo.y);if(d<dmin){dmin=d;cerca=o}});
  if(cerca&&ws&&ws.readyState===1){ws.send(JSON.stringify({type:'hit',to:cerca.nombre,from:yo.nombre,dmg:10*yo.fza}));subirXP(15)}};
+let bots=[];for(let i=0;i<12;i++)bots.push({x:9000+Math.random()*2000,y:9000+Math.random()*2000,nombre:'Bot'+(i+1),nv:1+Math.floor(Math.random()*5),a:Math.random()*7});
 let ws;
 document.getElementById('entrar').onclick=()=>{
  yo.nombre=document.getElementById('nombre').value.trim()||'Jugador';
@@ -43,10 +45,18 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,((now||perf
  ctx.fillStyle='#e7d08a';ctx.beginPath();ctx.arc(WORLD/2-cx,WORLD/2-cy,WORLD/2,0,7);ctx.fill();
  ctx.fillStyle='#7ec850';ctx.beginPath();ctx.arc(WORLD/2-cx,WORLD/2-cy,WORLD/2-140,0,7);ctx.fill();
  arboles.forEach(a=>{ctx.fillStyle='#5b3a1e';ctx.fillRect(a.x-cx-5,a.y-cy,10,22);ctx.fillStyle='#1e7a34';ctx.beginPath();ctx.arc(a.x-cx,a.y-cy-12,a.r,0,7);ctx.fill()});
+ bots.forEach(b=>{b.a+=(Math.random()-.5)*.1;b.x+=Math.cos(b.a)*1.4;b.y+=Math.sin(b.a)*1.4;otros[b.nombre]=b});
  Object.values(otros).forEach(o=>{ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(o.x-cx,o.y-cy,16,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText(o.nombre,o.x-cx,o.y-cy-22)});
  ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(W/2,H/2,18,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
  ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(yo.nombre+' · Nv '+yo.nv,W/2,H/2-26);
+ const mm=document.getElementById('mini').getContext('2d');mm.clearRect(0,0,110,110);
+ mm.fillStyle='#7ec850';mm.beginPath();mm.arc(55,55,50,0,7);mm.fill();
+ mm.fillStyle='#2563eb';mm.beginPath();mm.arc(yo.x/WORLD*110,yo.y/WORLD*110,4,0,7);mm.fill();
+ mm.fillStyle='#dc2626';Object.values(otros).forEach(o=>{mm.beginPath();mm.arc(o.x/WORLD*110,o.y/WORLD*110,3,0,7);mm.fill()});
+ const todos=[{nombre:yo.nombre,nv:yo.nv},...Object.values(otros).map(o=>({nombre:o.nombre,nv:o.nv||1}))].sort((a,b)=>b.nv-a.nv).slice(0,5);
+ document.getElementById('rank').innerHTML='🏆 '+todos.map(t=>t.nombre+' Nv'+t.nv).join('<br>');
+ const noche=(Date.now()/60000)%2>1;if(noche){ctx.fillStyle='rgba(10,10,60,.35)';ctx.fillRect(0,0,W,H)}
  if(joy.on){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(joy.sx,joy.sy,44,0,7);ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(joy.sx+joy.dx*.5,joy.sy+joy.dy*.5,20,0,7);ctx.fill()}
 }
