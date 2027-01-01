@@ -32,7 +32,7 @@ function personaje(color){const g=new THREE.Group();
  g.userData={brazoL,brazoR,piernaL,piernaR};return g}
 const yo=personaje(0x2563eb);scene.add(yo);
 const loader=new GLTFLoader();
-loader.load('https://threejs.org/examples/models/gltf/Xbot.glb',g=>{g.scene.scale.setScalar(1.8);yo.add(g.scene);yo.children.slice(0,6).forEach(c=>c.visible=false);
+loader.load('https://threejs.org/examples/models/gltf/Xbot.glb',g=>{g.scene.scale.setScalar(1.8);yo.add(g.scene);yo.children.forEach(c=>{if(c!==g.scene)c.visible=false});
  const mix=new THREE.AnimationMixer(g.scene);const act=mix.clipAction(g.animations.find(a=>a.name==='Walking')||g.animations[0]);act.play();yo.userData.mix=mix},undefined,()=>{});
 loader.load('https://threejs.org/examples/models/gltf/Tree.glb',g=>{for(let i=0;i<15;i++){const t=g.scene.clone();t.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);t.scale.setScalar(2);scene.add(t)}},undefined,()=>{});
 let nombre='',otros={},ws,yaw=0,pitch=.35,keys={},joy={x:0,y:0},t=0;
