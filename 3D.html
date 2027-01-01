@@ -43,7 +43,7 @@ document.getElementById('nombre').addEventListener('keydown',e=>{if(e.key==='Ent
  document.getElementById('hn').textContent=nombre;
  try{ws=new WebSocket('wss://nexora-game.yonisbocel2.workers.dev/ws');ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:nombre,x:0,y:0}));
   ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='state'&&m.players){document.getElementById('jugadores').innerHTML='<b>Jugadores</b><br>'+m.players.map(p=>p.name).join('<br>');m.players.forEach(p=>{if(p.name===nombre||p.x>500)return;
-   if(!otros[p.name]){otros[p.name]=new THREE.Group();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);otros[p.name].add(g.scene);const m=new THREE.AnimationMixer(g.scene);m.clipAction(g.animations.find(a=>/walk/i.test(a.name))||g.animations[0]).play();otros[p.name].userData.mix=m});scene.add(otros[p.name])}
+   if(!otros[p.name]){otros[p.name]=new THREE.Group();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);otros[p.name].add(g.scene);const m=new THREE.AnimationMixer(g.scene);const a=m.clipAction(g.animations.find(x=>/walk/i.test(x.name))||g.animations[0]);a.play();otros[p.name].userData.mix=m;otros[p.name].userData.act=a});scene.add(otros[p.name])}
    otros[p.name].position.set(p.x/50,0,p.y/50)})}}catch(_){}};
   setInterval(()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'move',name:nombre,x:yo.position.x*50,y:yo.position.z*50}))},50);
  }catch(_){}};
@@ -71,7 +71,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  // third person camera
  if(keys[' ']&&yo.position.y<=0)vy=7;vy-=20*dt;yo.position.y=Math.max(0,yo.position.y+vy*dt);const dist=9;cam.position.set(yo.position.x-Math.sin(yaw)*dist*Math.cos(pitch),yo.position.y+2+Math.sin(pitch)*dist,yo.position.z+Math.cos(yaw)*dist*Math.cos(pitch));
  cam.lookAt(yo.position.x,yo.position.y+1.8,yo.position.z);
- Object.values(otros).forEach(o=>o.userData.mix&&o.userData.mix.update(dt));ren.render(scene,cam)}
+ Object.values(otros).forEach(o=>{if(o.userData.mix){const d=o.position.distanceTo(o.userData.last||o.position);if(o.userData.act)o.userData.act.timeScale=d>0.01?1:0.01;o.userData.last=o.position.clone();o.userData.mix.update(dt)}});ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>60&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=61;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>61&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=62;</script></body></html>
