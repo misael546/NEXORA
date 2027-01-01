@@ -20,7 +20,7 @@ document.getElementById('entrar').onclick=()=>{
  yo.nombre=document.getElementById('nombre').value.trim()||'Jugador';yo.clase=document.getElementById('clase').value;
  document.getElementById('lobby').style.display='none';document.getElementById('hud').hidden=false;document.getElementById('btns').hidden=false;document.getElementById('chat').hidden=false;document.getElementById('cl').textContent=yo.clase;
  document.getElementById('hn').textContent=yo.nombre;
- try{const s=JSON.parse(localStorage.getItem('mina-save')||'null');if(s)Object.assign(yo,s)}catch(_){}
+ try{const s=JSON.parse(localStorage.getItem('mina-save')||'null');if(s){const n=yo.nombre,c=yo.clase;Object.assign(yo,s);yo.nombre=n;yo.clase=c}}catch(_){}
  setInterval(()=>{try{localStorage.setItem('mina-save',JSON.stringify({tx:yo.tx,ty:yo.ty,nv:yo.nv,xp:yo.xp,hp:yo.hp,mp:yo.mp,oro:yo.oro,poc:yo.poc,clase:yo.clase,nombre:yo.nombre}))}catch(_){}},3000);
  try{ws=new WebSocket('wss://nexora-game.yonisbocel2.workers.dev/ws');
   ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='state'&&m.players)m.players.forEach(p=>{if(p.name!==yo.nombre)otros[p.name]={x:p.x,y:p.y,nombre:p.name}})}catch(_){}};
@@ -44,7 +44,7 @@ function loop(now){requestAnimationFrame(loop);if(now-last>180){last=now;
   if(ok){dir=ok[0]>yo.tx?2:ok[0]<yo.tx?3:ok[1]>yo.ty?0:1;yo.tx=ok[0];yo.ty=ok[1]}else destino=null;
  }}
  yo.x+=(yo.tx*T-yo.x)*.25;yo.y+=(yo.ty*T-yo.y)*.25;
- const cx=yo.x-W/2+T/2,cy=yo.y-H/2+T/2;
+ const cx=Math.max(0,Math.min(COLS*T-W,yo.x-W/2+T/2)),cy=Math.max(0,Math.min(ROWS*T-H,yo.y-H/2+T/2));
  ctx.fillStyle='#120d0a';ctx.fillRect(0,0,W,H);
  const x0=Math.max(0,Math.floor(cx/T)),x1=Math.min(COLS,x0+Math.ceil(W/T)+2);
  const y0=Math.max(0,Math.floor(cy/T)),y1=Math.min(ROWS,y0+Math.ceil(H/T)+2);
@@ -60,7 +60,7 @@ function loop(now){requestAnimationFrame(loop);if(now-last>180){last=now;
   ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText(r.tipo+' Lv.'+r.nv,r.tx*T-cx+T/2,r.ty*T-cy+12);ctx.font='30px serif'});
  Object.values(otros).forEach(o=>{ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(o.x-cx+T/2,o.y-cy+T/2,16,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.fillText(o.nombre,o.x-cx+T/2,o.y-cy-4);ctx.font='30px serif'});
- ctx.strokeStyle='#facc15';ctx.lineWidth=2;ctx.strokeRect(W/2-T/2,H/2-T/2,T,T);if(Date.now()-atkT<300&&atkImg.complete)ctx.drawImage(atkImg,W/2-24,H/2-36,48,48);else if(minero.complete){ctx.save();if(dir===3){ctx.translate(W,0);ctx.scale(-1,1)}const bob=destino?Math.abs(Math.sin(Date.now()/90))*5:0;ctx.drawImage(minero,W/2-24,H/2-36-bob,48,48);ctx.restore()}
- danios=danios.filter(d=>Date.now()-d.t<800);danios.forEach(d=>{ctx.fillStyle='#fde047';ctx.font='bold 16px system-ui';ctx.fillText('-'+d.v,d.x-cx+T/2,d.y-cy-(Date.now()-d.t)/30)});ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText(yo.nombre+' · Nv '+yo.nv,W/2,H/2-26);
+ ctx.strokeStyle='#facc15';ctx.lineWidth=2;const pxp=yo.x-cx+T/2,pyp=yo.y-cy+T/2;ctx.strokeRect(pxp-T/2,pyp-T/2,T,T);if(Date.now()-atkT<300&&atkImg.complete)ctx.drawImage(atkImg,pxp-24,pyp-36,48,48);else if(minero.complete){ctx.save();if(dir===3){ctx.translate(pxp*2,0);ctx.scale(-1,1)}const bob=destino?Math.abs(Math.sin(Date.now()/90))*5:0;ctx.drawImage(minero,pxp-24,pyp-36-bob,48,48);ctx.restore()}
+ danios=danios.filter(d=>Date.now()-d.t<800);danios.forEach(d=>{ctx.fillStyle='#fde047';ctx.font='bold 16px system-ui';ctx.fillText('-'+d.v,d.x-cx+T/2,d.y-cy-(Date.now()-d.t)/30)});ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText(yo.nombre+' · Lv.'+yo.nv,pxp,pyp-40);
 }
 </script></body></html>
