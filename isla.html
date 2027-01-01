@@ -19,10 +19,16 @@ document.getElementById('skVel').onclick=()=>{if(yo.nv>1){yo.vel+=.5;yo.nv--;doc
 document.getElementById('skFza').onclick=()=>{if(yo.nv>1){yo.fza++;yo.nv--;document.getElementById('hnv').textContent=yo.nv}};
 document.getElementById('skSal').onclick=()=>{yo.hp=Math.min(100,yo.hp+40)};
 document.getElementById('atk').onclick=()=>{let cerca=null,dmin=120;
- bots.forEach(b=>{b.a+=(Math.random()-.5)*.1;b.x+=Math.cos(b.a)*1.4;b.y+=Math.sin(b.a)*1.4;otros[b.nombre]=b});
+ ratas.forEach(r=>{const d=Math.hypot(yo.x-r.x,yo.y-r.y);
+  if(d<320){r.x+=(yo.x-r.x)/d*1.8;r.y+=(yo.y-r.y)/d*1.8;if(d<40&&Math.random()<.03){yo.hp-=5*r.nv;document.getElementById('hp').textContent=yo.hp;if(yo.hp<=0){yo.hp=100;yo.x=10000;yo.y=10000}}}
+  else{r.x+=(r.hx-r.x)*.01;r.y+=(r.hy-r.y)*.01}
+  ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('🐀',r.x-cx,r.y-cy+10);
+  ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText('Nv'+r.nv,r.x-cx,r.y-cy-18)});
  Object.values(otros).forEach(o=>{const d=Math.hypot(o.x-yo.x,o.y-yo.y);if(d<dmin){dmin=d;cerca=o}});
+ let rataCerca=null,rd=120;ratas.forEach(r=>{const d=Math.hypot(r.x-yo.x,r.y-yo.y);if(d<rd){rd=d;rataCerca=r}});
+ if(rataCerca){rataCerca.hp-=10*yo.fza;subirXP(15);if(rataCerca.hp<=0){subirXP(30* rataCerca.nv);rataCerca.hp=50*rataCerca.nv;rataCerca.x=rataCerca.hx;rataCerca.y=rataCerca.hy}return}
  if(cerca&&ws&&ws.readyState===1){ws.send(JSON.stringify({type:'hit',to:cerca.nombre,from:yo.nombre,dmg:10*yo.fza}));subirXP(15)}};
-let bots=[];for(let i=0;i<12;i++)bots.push({x:9000+Math.random()*2000,y:9000+Math.random()*2000,nombre:'Bot'+(i+1),nv:1+Math.floor(Math.random()*5),a:Math.random()*7});
+let ratas=[];for(let i=0;i<40;i++){const hx=2000+Math.random()*16000,hy=2000+Math.random()*16000;ratas.push({x:hx,y:hy,hx,hy,hp:50,nv:1+Math.floor(Math.random()*8)})}
 let ws;
 document.getElementById('entrar').onclick=()=>{
  yo.nombre=document.getElementById('nombre').value.trim()||'Jugador';
@@ -45,7 +51,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,((now||perf
  ctx.fillStyle='#e7d08a';ctx.beginPath();ctx.arc(WORLD/2-cx,WORLD/2-cy,WORLD/2,0,7);ctx.fill();
  ctx.fillStyle='#7ec850';ctx.beginPath();ctx.arc(WORLD/2-cx,WORLD/2-cy,WORLD/2-140,0,7);ctx.fill();
  arboles.forEach(a=>{ctx.fillStyle='#5b3a1e';ctx.fillRect(a.x-cx-5,a.y-cy,10,22);ctx.fillStyle='#1e7a34';ctx.beginPath();ctx.arc(a.x-cx,a.y-cy-12,a.r,0,7);ctx.fill()});
- bots.forEach(b=>{b.a+=(Math.random()-.5)*.1;b.x+=Math.cos(b.a)*1.4;b.y+=Math.sin(b.a)*1.4;otros[b.nombre]=b});
+ ratas.forEach(r=>{const d=Math.hypot(yo.x-r.x,yo.y-r.y);
+  if(d<320){r.x+=(yo.x-r.x)/d*1.8;r.y+=(yo.y-r.y)/d*1.8;if(d<40&&Math.random()<.03){yo.hp-=5*r.nv;document.getElementById('hp').textContent=yo.hp;if(yo.hp<=0){yo.hp=100;yo.x=10000;yo.y=10000}}}
+  else{r.x+=(r.hx-r.x)*.01;r.y+=(r.hy-r.y)*.01}
+  ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('🐀',r.x-cx,r.y-cy+10);
+  ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText('Nv'+r.nv,r.x-cx,r.y-cy-18)});
  Object.values(otros).forEach(o=>{ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(o.x-cx,o.y-cy,16,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText(o.nombre,o.x-cx,o.y-cy-22)});
  ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(W/2,H/2,18,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
