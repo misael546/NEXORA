@@ -50,12 +50,12 @@ document.getElementById('entrar').onclick=()=>{
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let drag=null;
-ren.domElement.addEventListener('pointerdown',e=>drag={x:e.clientX,y:e.clientY});
+ren.domElement.addEventListener('pointerdown',e=>{if(e.clientX<170&&e.clientY>innerHeight-170)return;drag={x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-drag.x)*.005;pitch=Math.max(.05,Math.min(1.2,pitch+(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY}}});
 addEventListener('pointerup',()=>drag=null);
 // joystick
 const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');let joyId=null;
-joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId)});
+joyEl.addEventListener('pointerdown',e=>{e.stopPropagation();joyId=e.pointerId;joyEl.setPointerCapture(joyId)});
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60);const d=Math.hypot(dx,dy);if(d>40){dx*=40/d;dy*=40/d}stick.style.left=40+dx+'px';stick.style.top=40+dy+'px';joy={x:dx/40,y:dy/40}});
 joyEl.addEventListener('pointerup',()=>{joyId=null;joy={x:0,y:0};stick.style.left='40px';stick.style.top='40px'});
 const clock=new THREE.Clock();
