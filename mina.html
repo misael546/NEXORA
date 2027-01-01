@@ -60,7 +60,7 @@ function loop(now){requestAnimationFrame(loop);if(now-last>180){last=now;
   ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText(r.tipo+' Lv.'+r.nv,r.tx*T-cx+T/2,r.ty*T-cy+12);ctx.font='30px serif'});
  Object.values(otros).forEach(o=>{ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(o.x-cx+T/2,o.y-cy+T/2,16,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.fillText(o.nombre,o.x-cx+T/2,o.y-cy-4);ctx.font='30px serif'});
- ctx.strokeStyle='#facc15';ctx.lineWidth=2;const pxp=yo.x-cx+T/2,pyp=yo.y-cy+T/2;ctx.strokeRect(pxp-T/2,pyp-T/2,T,T);if(Date.now()-atkT<300&&atkImg.complete)ctx.drawImage(atkImg,pxp-24,pyp-36,48,48);else if(minero.complete){ctx.save();if(dir===3){ctx.translate(pxp*2,0);ctx.scale(-1,1)}const bob=destino?Math.abs(Math.sin(Date.now()/90))*5:0;ctx.drawImage(minero,pxp-24,pyp-36-bob,48,48);ctx.restore()}
+ ctx.strokeStyle='#facc15';ctx.lineWidth=2;const pxp=yo.x-cx+T/2,pyp=yo.y-cy+T/2;ctx.strokeRect(pxp-T/2,pyp-T/2,T,T);if(Date.now()-atkT<300&&atkImg.complete)ctx.drawImage(atkImg,pxp-24,pyp-36,48,48);else if(minero.complete){ctx.save();if(dir===3){ctx.translate(pxp*2,0);ctx.scale(-1,1)}const bob=0;ctx.drawImage(minero,pxp-24,pyp-36-bob,48,48);ctx.restore()}
  danios=danios.filter(d=>Date.now()-d.t<800);danios.forEach(d=>{ctx.fillStyle='#fde047';ctx.font='bold 16px system-ui';ctx.fillText('-'+d.v,d.x-cx+T/2,d.y-cy-(Date.now()-d.t)/30)});ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText(yo.nombre+' · Lv.'+yo.nv,pxp,pyp-40);
 }
 </script></body></html>
