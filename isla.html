@@ -66,7 +66,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,((now||perf
  const spr=!window._moviendo?skinIdle:window._dir===1||window._dir===-1?skinDer:window._dir===2?skinAbajo:window._dir===3?skinArriba:skin;
  if(spr.complete&&spr.naturalWidth){const fw=spr===skinIdle?spr.naturalWidth:spr.naturalWidth/4,fr=window._moviendo?Math.floor(Date.now()/180)%4:0;
   ctx.save();if(window._dir<0){ctx.translate(px,0);ctx.scale(-1,1);ctx.translate(-px,0)}
-  const dw=spr===skinIdle?58:82;ctx.drawImage(spr,fr*fw,0,fw,spr.naturalHeight,px-dw/2,py-62,dw,82);ctx.restore()}
+  const dw=82;ctx.drawImage(spr,fr*fw,0,fw,spr.naturalHeight,px-dw/2,py-62,dw,82);ctx.restore()}
  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(px-26,py-52,52,6);
  ctx.fillStyle='#4ade80';ctx.fillRect(px-26,py-52,52*(yo.xp/(yo.nv*50)),6);
  ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(yo.nombre+' · Nv '+yo.nv,W/2,H/2-26);
