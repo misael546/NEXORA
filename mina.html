@@ -51,7 +51,7 @@ function loop(now){requestAnimationFrame(loop);if(now-last>180){last=now;
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
   const px=x*T-cx,py=y*T-cy;
   if(pared(x,y)){ctx.fillStyle='#4a4a4a';ctx.fillRect(px,py,T,T);ctx.fillStyle='#333';ctx.fillRect(px,py,T,10)}
-  else{ctx.fillStyle=y>50?((x+y)%2?'#9a8a68':'#8a7a5c'):((x*3+y*7)%5===0?'#5c5c5c':(x+y)%2?'#737373':'#6a6a6a');ctx.fillRect(px,py,T,T);if(y>50&&(x%8===2)&&(y%4===0)){ctx.font='34px serif';ctx.fillText('🏠',px+T/2,py+T/2+12)}}
+  else{ctx.fillStyle=y>50?((x+y)%2?'#9a8a68':'#8a7a5c'):((x*3+y*7)%5===0?'#5c5c5c':(x+y)%2?'#737373':'#6a6a6a');ctx.fillRect(px,py,T,T);if((x%10===5)&&(y%10===5)){ctx.font='24px serif';ctx.fillText('🔥',px+T/2,py+T/2+8)}if(y>50&&(x%8===2)&&(y%4===0)){ctx.font='34px serif';ctx.fillText('🏠',px+T/2,py+T/2+12)}}
   if(tileImg.complete&&y<=50)ctx.drawImage(tileImg,px,py,T,T);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.strokeRect(px+.5,py+.5,T-1,T-1);
  }
  if(destino){ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.strokeRect(destino.tx*T-cx+3,destino.ty*T-cy+3,T-6,T-6)}
