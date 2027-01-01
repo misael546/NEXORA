@@ -45,7 +45,7 @@ document.getElementById('entrar').onclick=()=>{
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,((now||performance.now())-last)/1000);last=now||performance.now();
  let mx=joy.dx,my=joy.dy;if(keys.a||keys.arrowleft)mx-=60;if(keys.d||keys.arrowright)mx+=60;if(keys.w||keys.arrowup)my-=60;if(keys.s||keys.arrowdown)my+=60;
- const m=Math.hypot(mx,my);
+ const m=Math.hypot(mx,my);window._moviendo=m>8;
  // paredes: solo camino hacia abajo por la izquierda
  if(yo.x>900&&yo.y<2500)yo.x=900;if(m>8){yo.x=Math.max(60,Math.min(WORLD-60,yo.x+mx/m*yo.vel*60*dt));yo.y=Math.max(60,Math.min(WORLD-60,yo.y+my/m*yo.vel*60*dt))}
 
@@ -63,7 +63,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,((now||perf
  Object.values(otros).forEach(o=>{ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(o.x-cx,o.y-cy,16,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText(o.nombre,o.x-cx,o.y-cy-22)});
  const px=W/2,py=H/2;
- if(skin.complete&&skin.naturalWidth){const fw=skin.naturalWidth/4,fr=Math.floor(Date.now()/180)%4;
+ if(skin.complete&&skin.naturalWidth){const fw=skin.naturalWidth/4,fr=window._moviendo?Math.floor(Date.now()/180)%4:0;
   ctx.drawImage(skin,fr*fw,0,fw,skin.naturalHeight,px-28,py-42,56,56)}
  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(px-26,py-52,52,6);
  ctx.fillStyle='#4ade80';ctx.fillRect(px-26,py-52,52*(yo.xp/(yo.nv*50)),6);
