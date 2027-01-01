@@ -33,7 +33,7 @@ function personaje(color){const g=new THREE.Group();
 const yo=new THREE.Group();yo.userData={};scene.add(yo);
 const loader=new GLTFLoader();
 loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{g.scene.scale.setScalar(1.8);g.scene.rotation.y=Math.PI;yo.add(g.scene);yo.children.forEach(c=>{if(c!==g.scene)c.visible=false});
- const mix=new THREE.AnimationMixer(g.scene);const mk=n=>{const c=g.animations.find(a=>new RegExp(n,'i').test(a.name));return c?mix.clipAction(c):null};yo.userData.idle=mk('idle');yo.userData.walk=mk('walk');yo.userData.run=mk('run');yo.userData.act=yo.userData.idle||yo.userData.walk;if(yo.userData.act)yo.userData.act.play();yo.userData.mix=mix;yo.userData.cur='idle'},undefined,()=>{});
+ const mix=new THREE.AnimationMixer(g.scene);const mk=n=>{const c=g.animations.find(a=>new RegExp(n,'i').test(a.name));return c?mix.clipAction(c):null};yo.userData.idle=mk('idle');yo.userData.walk=mk('walk');yo.userData.run=mk('run');yo.userData.act=yo.userData.idle||yo.userData.walk;if(yo.userData.act)yo.userData.act.play();yo.userData.mix=mix;yo.userData.cur='idle';yo.userData.bones={};g.scene.traverse(o=>{if(o.isBone)yo.userData.bones[o.name]=o})},undefined,()=>{});
 loader.load('https://threejs.org/examples/models/gltf/Tree.glb',g=>{for(let i=0;i<40;i++){const t=g.scene.clone();t.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);t.scale.setScalar(2);scene.add(t)}},undefined,()=>{});
 let nombre='',otros={},ws,yaw=0,pitch=.35,keys={},joy={x:0,y:0},t=0,vy=0;
 document.getElementById('nombre').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('entrar').click()});document.getElementById('entrar').onclick=()=>{
@@ -66,7 +66,11 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  const moving=Math.hypot(mx,mz)>.1;
  if(moving){const fwd=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const dir=fwd.multiplyScalar(-mz).add(right.multiplyScalar(mx)).normalize();const vel=keys['shift']?10:5.5;yo.position.addScaledVector(dir,vel*dt);const ang=Math.atan2(dir.x,dir.z);yo.rotation.y+=( ((ang-yo.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*12);
   yo.position.x=Math.max(-95,Math.min(95,yo.position.x));yo.position.z=Math.max(-95,Math.min(95,yo.position.z));}
- if(yo.userData.mix){const want=(Date.now()-(yo.userData.hit||0)<500)?'run':yo.position.y>0.1?'run':!moving?'idle':(keys['shift']&&yo.userData.run?'run':'walk');if(yo.userData.cur!==want){const nx=yo.userData[want]||yo.userData.walk;if(nx){nx.reset().fadeIn(.2).play();if(yo.userData.act&&yo.userData.act!==nx)yo.userData.act.fadeOut(.2);yo.userData.act=nx;yo.userData.cur=want}}yo.userData.mix.update(dt)}const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
+ if(yo.userData.mix){const want=(Date.now()-(yo.userData.hit||0)<500)?'run':yo.position.y>0.1?'run':!moving?'idle':(keys['shift']&&yo.userData.run?'run':'walk');if(yo.userData.cur!==want){const nx=yo.userData[want]||yo.userData.walk;if(nx){nx.reset().fadeIn(.2).play();if(yo.userData.act&&yo.userData.act!==nx)yo.userData.act.fadeOut(.2);yo.userData.act=nx;yo.userData.cur=want}}yo.userData.mix.update(dt);const B=yo.userData.bones||{};const find=s=>Object.values(B).find(b=>new RegExp(s,'i').test(b.name));
+const crouch=keys['control'];const hit=Date.now()-(yo.userData.hit||0)<400;const air=yo.position.y>0.1;
+if(crouch||hit||air){const hips=find('hips');if(hips&&crouch)hips.position.y*=.65;
+const armR=find('rightarm$|rightupperarm');if(armR&&hit)armR.rotation.x-=2;
+const armL=find('leftarm$|leftupperarm');if(armL&&air)armL.rotation.z+=1;if(armR&&air)armR.rotation.z-=1;}}const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
  
  // third person camera
  if(keys[' ']&&yo.position.y<=0)vy=7;vy-=20*dt;yo.position.y=Math.max(0,yo.position.y+vy*dt);const dist=9;cam.position.set(yo.position.x-Math.sin(yaw)*dist*Math.cos(pitch),yo.position.y+2+Math.sin(pitch)*dist,yo.position.z+Math.cos(yaw)*dist*Math.cos(pitch));
@@ -74,4 +78,4 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  Object.values(otros).forEach(o=>{if(o.userData.mix){const d=o.position.distanceTo(o.userData.last||o.position);const want=d>0.005?'walk':'idle';if(o.userData.cur!==want){const nx=o.userData[want]||o.userData.walk;if(nx){nx.reset().fadeIn(.2).play();if(o.userData.act&&o.userData.act!==nx)o.userData.act.fadeOut(.2);o.userData.act=nx;o.userData.cur=want}}o.userData.last=o.position.clone();o.userData.mix.update(dt)}});ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>76&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=77;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>77&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=78;</script></body></html>
