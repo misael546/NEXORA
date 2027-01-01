@@ -66,7 +66,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  const moving=Math.hypot(mx,mz)>.1;
  if(moving){const fwd=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const dir=fwd.multiplyScalar(-mz).add(right.multiplyScalar(mx)).normalize();const vel=keys['shift']?10:5.5;yo.position.addScaledVector(dir,vel*dt);const ang=Math.atan2(dir.x,dir.z);yo.rotation.y+=( ((ang-yo.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*12);
   yo.position.x=Math.max(-95,Math.min(95,yo.position.x));yo.position.z=Math.max(-95,Math.min(95,yo.position.z));}
- if(yo.userData.mix){yo.userData.mix.update(dt);if(yo.userData.act)yo.userData.act.timeScale=yo.position.y>0?0.01:moving?(keys['shift']?1.8:1):0.01}const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
+ if(yo.userData.mix){yo.userData.mix.update(dt);if(yo.userData.act)yo.userData.act.timeScale=yo.position.y>0?0:moving?(keys['shift']?1.8:1):0;if(!moving)yo.userData.act.time=0}const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
  
  // third person camera
  if(keys[' ']&&yo.position.y<=0)vy=7;vy-=20*dt;yo.position.y=Math.max(0,yo.position.y+vy*dt);const dist=9;cam.position.set(yo.position.x-Math.sin(yaw)*dist*Math.cos(pitch),yo.position.y+2+Math.sin(pitch)*dist,yo.position.z+Math.cos(yaw)*dist*Math.cos(pitch));
@@ -74,4 +74,4 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  Object.values(otros).forEach(o=>{if(o.userData.mix){const d=o.position.distanceTo(o.userData.last||o.position);if(o.userData.act)o.userData.act.timeScale=d>0.01?1:0.01;o.userData.last=o.position.clone();o.userData.mix.update(dt)}});ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>62&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=63;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>63&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=64;</script></body></html>
