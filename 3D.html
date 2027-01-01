@@ -71,7 +71,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  // third person camera
  const dist=9;cam.position.set(yo.position.x-Math.sin(yaw)*dist*Math.cos(pitch),yo.position.y+2+Math.sin(pitch)*dist,yo.position.z+Math.cos(yaw)*dist*Math.cos(pitch));
  cam.lookAt(yo.position.x,yo.position.y+1.8,yo.position.z);
- ren.render(scene,cam)}
+ Object.values(otros).forEach(o=>o.userData.mix&&o.userData.mix.update(dt));ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>43&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=44;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>44&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=45;</script></body></html>
