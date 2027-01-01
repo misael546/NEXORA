@@ -73,9 +73,9 @@ const armR=find('rightarm$|rightupperarm');if(armR&&hit)armR.rotation.x-=Math.si
 const armL=find('leftarm$|leftupperarm');}}const sw=moving?Math.sin(t*10)*.7:Math.sin(t*2)*.08;
  
  // third person camera
- if(keys[' ']&&yo.position.y<=0)vy=7;vy-=20*dt;yo.position.y=Math.max(0,yo.position.y+vy*dt);const dist=9;cam.position.set(yo.position.x-Math.sin(yaw)*dist*Math.cos(pitch),yo.position.y+2+Math.sin(pitch)*dist,yo.position.z+Math.cos(yaw)*dist*Math.cos(pitch));
- cam.lookAt(yo.position.x,yo.position.y+1.8,yo.position.z);
+ if(keys[' ']&&yo.position.y<=0){vy=7;yo.userData.marometa=Date.now()}vy-=20*dt;yo.position.y=Math.max(0,yo.position.y+vy*dt);const dist=9;cam.position.set(yo.position.x-Math.sin(yaw)*dist*Math.cos(pitch),yo.position.y+2+Math.sin(pitch)*dist,yo.position.z+Math.cos(yaw)*dist*Math.cos(pitch));
+ cam.lookAt(yo.position.x,yo.position.y+1.8,yo.position.z);const mt=(Date.now()-(yo.userData.marometa||0))/700;yo.rotation.x=mt<1?-mt*Math.PI*2:0;
  Object.values(otros).forEach(o=>{if(o.userData.mix){const d=o.position.distanceTo(o.userData.last||o.position);const want=d>0.005?'walk':'idle';if(o.userData.cur!==want){const nx=o.userData[want]||o.userData.walk;if(nx){nx.reset().fadeIn(.2).play();if(o.userData.act&&o.userData.act!==nx)o.userData.act.fadeOut(.2);o.userData.act=nx;o.userData.cur=want}}o.userData.last=o.position.clone();o.userData.mix.update(dt)}});ren.render(scene,cam)}
 loop();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>84&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=85;</script></body></html>
+setInterval(async()=>{try{const r=await fetch(location.pathname+'?check='+Date.now());const t=await r.text();const ms=[...t.matchAll(/VERSION=(\d+)/g)];const v=ms.length?+ms[ms.length-1][1]:0;if(v>85&&!sessionStorage.getItem('vr-'+v)){sessionStorage.setItem('vr-'+v,'1');location.reload()}}catch(_){}},15000);const VERSION=86;</script></body></html>
